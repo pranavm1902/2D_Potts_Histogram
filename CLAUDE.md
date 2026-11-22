@@ -57,6 +57,9 @@ Keep the physics conventions below consistent across all new code.
     states towards order: at L=4 it gave c about 40% low.
   - All data produced before this fix, including the original `beta_and_C.csv` files, carry
     that bias.
+    - Biased q=2 files: `beta_and_C.csv`, `beta_C_chi_M2.csv` and `at_beta_c_biased.csv`.
+    - Fixed q=2 files: `*_fixedsweep.csv`.
+    - The biased files are kept for comparison only.
   - `Numba_Optimized/test_exact_L4.py` checks sampling against exact 4×4 enumeration. Re-run it
     after any change to the update or measurement loop.
 - **Order parameter:** m = (q·ρ_max − 1)/(q − 1), where ρ_max is the fraction of spins in the
