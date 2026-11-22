@@ -6,8 +6,9 @@ transition temperature and extracting critical exponents via finite-size scaling
 ## Rules
 
 - **Git:** never commit to `master`. All work goes on a feature branch.
-- **`data/` is read-only.** Never modify, overwrite, or delete anything under `data/`. New outputs
-  go in a new location (agree on the path with the user first).
+- **Existing files in `data/` are untouchable.** Never modify, overwrite, rename, or delete any
+  file already in `data/`. New files may be written into `data/`, but never to a path that
+  already exists. Check before saving.
 - **Core modules need permission.** `Numba_Optimized/Wolff2DPotts.py` and
   `Numba_Optimized/Wolff2DHistogram.py` may be edited, but only after asking the user.
 - **New analysis code goes in new files.** Write a new `.py` file or `.ipynb` notebook; do not
@@ -61,10 +62,11 @@ Keep the physics conventions below consistent across all new code.
 - **Histograms:** bins are indexed by energy and reweighted at bin centers.
   - The bin range must span the ground-state energy −Σ J_ij, which is −2L² for uniform J. Use
     `compute_bin_size(J)` or `E_min = -2*L*L`, with `delta_E = 1` for uniform J.
-  - The scratch notebook used `min_E = -L*L`. Energies below −L² then get negative bin indices,
-    which Numba silently wraps around, shifting every energy by L²+2. That shift cancels in the
-    reweighting, so C, χ and β_peak (the existing `data/` values) are unaffected, but ⟨E⟩ comes
-    out wrong. If energies straddle −L², the histogram is corrupted outright.
+  - The existing `data/` values were produced with `min_E = -L*L` (since fixed in the scratch
+    notebook). Energies below −L² then got negative bin indices, which Numba silently wraps
+    around, shifting every energy by L²+2. That shift cancels in the reweighting, so C, χ and
+    β_peak are unaffected, but ⟨E⟩ comes out wrong. If energies straddle −L², the histogram is
+    corrupted outright.
   - For random J, bin-center reweighting is approximate.
 - **Error bars:** `beta_std` and `C_std` in the data files are the standard deviation over the
   parallel workers (5 by default), not the standard error of the mean. Be explicit about which
