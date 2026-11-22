@@ -169,3 +169,30 @@ T_c from the peak shift, with 1/ν fixed to the D-peak value (exact T_c = 1.1345
 
 With L ≥ 32 most deviations shrink, but a few stay at 3–5σ: β/ν at the χ peak, ν at β_c, and
 ν and T_c from the D peak.
+
+### Reproducing the run-2 fits
+
+Only the `*_histograms.npz` files are needed. Run from `Numba_Optimized/`:
+
+```bash
+/opt/miniconda3/envs/al_group_v2/bin/python fss_histogram_analysis.py 2 <out_dir> \
+  C=../data/ConstantJ/q2/run2_Cpeak_histograms.npz \
+  chi=../data/ConstantJ/q2/run2_chipeak_histograms.npz \
+  D=../data/ConstantJ/q2/run2_Dpeak_histograms.npz \
+  bc=../data/ConstantJ/q2/run2_at_beta_c_histograms.npz,../data/ConstantJ/q2/run2_seek_at_beta_c_histograms.npz
+```
+
+- It re-reweights every worker's histogram and reads each peak from its own run. The β_c
+  values pool the 16 workers of the two β_c runs.
+- It prints the fits above and the T_c peak-shift fits, with deviations in σ and χ²/dof.
+- `out_dir` can be a scratch directory or this folder. Existing summaries are skipped, never
+  overwritten.
+- Add `Lmin=32` for the L ≥ 32 fits.
+- Faster, with no reweighting: fit the `*_summary.csv` columns instead, using `fit` from
+  `Numba_Optimized/fss_analysis.py`.
+  - Use the suffix that matches the run: `*_Cpk` from the C run, `*_chipk` from the χ run and
+    `*_Dpk` from the D run. For β_c, pool `*_bc` from both β_c summaries.
+  - Errors are std/√workers: √8 for a peak run, √16 for pooled β_c.
+  - χ is per-spin L²·chi, and c = C/L².
+- The `run2_*.csv` files are the simulation scripts' own output, kept as a record. The fits don't
+  use them.
