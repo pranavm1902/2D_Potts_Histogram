@@ -58,7 +58,10 @@ found from the data, so no prior knowledge of β_c is needed and the method carr
    - Each peak comes only from its own run.
    - At each of the three peaks it fits:
      - c = C/L² against ln L for q = 2 (exact slope (8/π)(ln(1+√2)/2)² ≈ 0.4945), or as
-       L^(α/ν) for q = 3, 4;
+       L^(α/ν) for q = 3, 4. For q = 3, 4 it also fits a power law plus a constant background,
+       ln c = ln(A·L^(α/ν) + B), in log-log over all L. That fit has three parameters, and q = 3
+       needs B < 0. It is a consistency check on α/ν (errors about ±0.12 at these L), not a
+       precise measurement;
      - L²·chi ~ L^(γ/ν), always including the L² factor;
      - ⟨m²⟩ ~ L^(−2β/ν);
      - D ~ L^(1/ν).
@@ -67,7 +70,8 @@ found from the data, so no prior knowledge of β_c is needed and the method carr
    - Exponents from the three peaks should agree up to corrections to scaling.
    - It flags peaks on the reweighting-window edge and drops those workers from that peak, since an
      edge-flagged peak is never a real peak. Report how many were dropped.
-   - `Lmin=` restricts the fits to larger L.
+   - `Lmin=` restricts the two-parameter fits to L ≥ Lmin. It defaults to 32 (drop L = 24) for
+     q = 3, 4 and to no cut for q = 2. The background fit always uses every L.
 3. **Save and log:** save validated outputs to new files in `data/ConstantJ/q{q}/` and add each
    one to `data/worklog.md`.
 

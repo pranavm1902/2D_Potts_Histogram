@@ -267,3 +267,33 @@ background, c = A·L^(α/ν) + B, brings it in line:
   the C, χ and D peaks].
 
 The background fit is a scratch check only; it is not yet part of `fss_histogram_analysis.py`.
+
+### q = 3 analysis update: background fit and L ≥ 32 default (2026-11-22)
+
+`fss_histogram_analysis.py` has two changes:
+- **Background fit:** it now also fits ln c = ln(A·L^(α/ν) + B), in log-log over all L.
+- **Default L range:** for q = 3, 4 the two-parameter fits now default to `Lmin=32`, dropping
+  L = 24. q = 2 keeps every L. The reproduce command above therefore gives these numbers by
+  default.
+
+Results, with the background fit over all L and the other fits over L ≥ 32:
+
+| Quantity (exact) | C peak | χ peak | D peak |
+|---|---|---|---|
+| α/ν, pure power law, L ≥ 32 (0.4) | 0.434(18) 1.9σ [0.6] | 0.513(15) 7.5σ [4.2] | 0.515(15) 7.8σ [0.2] |
+| α/ν, + background B, all L (0.4) | 0.28(13) 0.9σ [2.3] | 0.45(14) 0.3σ [5.3] | 0.43(12) 0.3σ [0.02] |
+| γ/ν (1.7333) | 1.748(23) 0.6σ [0.1] | 1.761(9) 3.3σ [2.3] | 1.772(11) 3.4σ [1.0] |
+| β/ν (0.1333) | 0.131(12) 0.2σ [0.3] | 0.1283(33) 1.5σ [1.7] | 0.128(12) 0.4σ [0.5] |
+| ν (0.8333) | 0.842(26) 0.3σ [0.5] | 0.812(9) 2.4σ [1.7] | 0.819(9) 1.7σ [0.01] |
+
+T_c from the peak shift, with 1/ν fixed to the D-peak value 1.2215 (exact T_c = 0.99497):
+
+| Peak | T_c |
+|---|---|
+| C peak | 0.99499(21) |
+| χ peak | 0.99510(9) |
+| D peak | 0.99504(17) |
+
+- **Background B:** every fit finds B < 0, which is why the pure power law overestimates α/ν.
+- **Errors on the background α/ν:** ±0.12–0.14, so it shows consistency with 0.4 rather than
+  measuring it precisely.
