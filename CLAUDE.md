@@ -49,14 +49,23 @@ Keep the physics conventions below consistent across all new code.
   square lattice, N = L².
 - **Couplings:** `J[2, L, L]` uses layer 0 for the bond (a,b)–(a+1,b) and layer 1 for the bond
   (a,b)–(a,b+1). Every J_ij > 0 (ferromagnetic). J may be random.
-- **Wolff bond probability:** p = 1 − exp(−β J_ij). One "sweep" is Wolff clusters until
-  ≥ 0.7·L² spins have flipped.
+- **Wolff bond probability:** p = 1 − exp(−β J_ij).
+- **Sweeps:** a measurement sweep (`lattice_sweep`) is a *fixed* number of clusters,
+  n_clusters = ceil(0.7·L²/⟨|cluster|⟩), estimated during `thermalize`.
+  - Never measure after a sweep whose length depends on the clusters drawn (the old "flip until
+    ≥ 0.7·L² spins" rule, now `adaptive_sweep`). That stopping rule biases the sampled
+    states towards order: at L=4 it gave c about 40% low.
+  - All data produced before this fix, including the original `beta_and_C.csv` files, carry
+    that bias.
+  - `Numba_Optimized/test_exact_L4.py` checks sampling against exact 4×4 enumeration. Re-run it
+    after any change to the update or measurement loop.
 - **Order parameter:** m = (q·ρ_max − 1)/(q − 1), where ρ_max is the fraction of spins in the
   majority state, so m ∈ [0, 1].
 - **Extensive vs. per-spin:**
   - In `Wolff2DHistogram.py`, E is the total lattice energy.
   - `C = β²(⟨E²⟩ − ⟨E⟩²)` is total; the per-spin value is c = C/L².
-  - `chi = β(⟨m²⟩ − ⟨m⟩²)` uses per-spin m, so the standard susceptibility is χ = L²·`chi`.
+  - `chi = β(⟨m²⟩ − ⟨m⟩²)` as returned by the code. In the user's convention the per-spin
+    susceptibility is χ = L²·`chi`. Always multiply by L² before reporting or fitting χ.
   - `Wolff2DPotts.thermalize_and_measure` returns per-spin quantities.
   - State which normalization is used whenever reporting or plotting.
 - **Histograms:** bins are indexed by energy and reweighted at bin centers.

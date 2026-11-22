@@ -228,20 +228,20 @@ def histogram_thermalize_and_measure(L: int, q: int,
     Here, the wolff_sweep is not useful as measure of time, since we are really looking
     for full lattice sweeps. Hence, the algorithm is modified slightly as follows:
         
-    At the start of each "sweep", initialize a counter N = 0. Update the counter with the number
-    of spins flipped in a cluster after every wolff_sweep. Continue to perform wolff sweeps until
-    N is of the order L^2 (In this case, I choose N ~ 0.7*L^2 arbitrarily.)
+    During thermalization, each "sweep" performs wolff sweeps until N ~ 0.7*L^2 spins have
+    been flipped (chosen arbitrarily). This adaptive stopping rule biases the state, so it is
+    used only to thermalize and to estimate the mean cluster size. Measurement sweeps then
+    perform a fixed number of clusters, n_clusters ~ 0.7*L^2/<cluster size>.
     '''
 
     histogram = np.zeros((4, len(central_energies)))
     delta_E = central_energies[1]-central_energies[0]
     min_left_E = central_energies[0] - delta_E/2
 
-    for i in range(n_therm):
-        lattice_sweep(L, q, add_prob, lattice)
+    n_clusters = thermalize(L, q, add_prob, lattice, n_therm)
 
     for i in range(n_meas):
-        lattice_sweep(L, q, add_prob, lattice)
+        lattice_sweep(L, q, add_prob, lattice, n_clusters)
         if (i%meas_steps) == 0:
             collect_histogram(q, lattice, J_coupling, min_left_E, delta_E, histogram)
 
