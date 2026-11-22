@@ -1,0 +1,204 @@
+import os
+import sys
+import numpy as np
+from scipy.optimize import curve_fit
+from Wolff2DHistogram import *
+from fss_analysis import exact, fit
+
+'''
+Finite-size scaling from saved raw histograms (the *_histograms.npz files written by
+fss_simulate.py and fss_critical_point.py).
+
+For each L and each worker, the histogram collected at beta0 is reweighted over
+beta0 +- 1/sigma_E (n_grid points, as in seek_transition_temperature) to give the curves
+C, chi, <m^2> and D = d ln<m^2>/d beta = <E> - <m^2 E>/<m^2>. All four observables are then
+recorded at:
+    bc   : the exact beta_c = ln(1 + sqrt(q))
+    Cpk  : the C peak
+    chipk: the chi peak
+    Dpk  : the D peak
+A peak that lands on the edge of the window is not a real peak and is flagged.
+
+Each peak is analysed from the run that converged on it (fss_simulate.py with method C, chi
+or D), so the peak lies inside that run's window. The beta_c values are pooled over the
+fss_critical_point.py runs. Fits use the standard error std/sqrt(workers):
+    c = C/L^2              ~ ln L (q = 2) or L^(alpha/nu)
+    L^2 chi                ~ L^(gamma/nu)
+    M2                     ~ L^(-2 beta/nu)
+    D                      ~ L^(1/nu)
+    T_peak(L) = T_c + a L^(-1/nu), with 1/nu fixed to the D-peak estimate
+
+Normalizations: C total (c = C/L^2), per-spin chi = L^2 * chi, D uses the total energy.
+
+Usage: python fss_histogram_analysis.py q out_dir C=<npz> chi=<npz> D=<npz> bc=<npz>[,<npz>...] [Lmin=<L>]
+Writes one summary CSV per input file to out_dir (an existing summary is left untouched).
+Lmin restricts the fits to L >= Lmin; summaries always contain every L.
+'''
+
+n_grid = 401
+nu_exact = {2: 1.0, 3: 5/6, 4: 2/3}
+
+observables = ["C", "chi", "M2", "D"]
+points = ["bc", "Cpk", "chipk", "Dpk"]
+peak_of = {"Cpk": "C", "chipk": "chi", "Dpk": "D"}
+quantities = ([f"{o}_bc" for o in observables]
+              + [f"{k}_{p}" for p in ("Cpk", "chipk", "Dpk") for k in ["beta"] + observables])
+
+
+def analyse_worker(histogram, beta0, beta_c, central_energies):
+    '''Returns (dict of quantities for one worker, dict of edge flags).'''
+
+    P_0, _ = reweight_and_extend_histogram(histogram, beta0, np.array([beta0]), central_energies)
+    E, E_square, _ = compute_extended_heat_capacity_and_energy(P_0, central_energies, np.array([beta0]))
+    window = 1/np.sqrt(E_square[0] - E[0]**2)
+
+    betas = np.append(np.linspace(beta0 - window, beta0 + window, n_grid), beta_c)
+    P, mag_array = reweight_and_extend_histogram(histogram, beta0, betas, central_energies)
+    curves = {"C": compute_extended_heat_capacity_and_energy(P, central_energies, betas)[-1],
+              "chi": compute_extended_magnetization(P, mag_array, betas)[2],
+              "M2": compute_extended_magnetization(P, mag_array, betas)[1],
+              "D": compute_extended_log_derivative(P, mag_array, central_energies)}
+
+    out = {f"{o}_bc": curves[o][-1] for o in observables}
+    edges = {"beta_c outside window": abs(beta_c - beta0) > window}
+    for p, peaked in peak_of.items():
+        idx = np.argmax(curves[peaked][:n_grid])
+        out[f"beta_{p}"] = betas[idx]
+        for o in observables:
+            out[f"{o}_{p}"] = curves[o][idx]
+        edges[p] = idx in (0, n_grid - 1)
+    return out, edges
+
+
+def analyse_file(q, npz_path):
+    '''Returns (L array, per-worker values {quantity: (n_L, workers)}, edge counts per L).'''
+
+    data = np.load(npz_path)
+    L_values = sorted(int(k[1:].split("_")[0]) for k in data.files if k.endswith("_histograms"))
+    beta_c = np.log(1 + np.sqrt(q))
+
+    values = {k: [] for k in quantities}
+    edge_counts = []
+    for L in L_values:
+        histograms = data[f"L{L}_histograms"]
+        beta0 = float(data[f"L{L}_beta0"])
+        central_energies = data[f"L{L}_central_energies"]
+
+        per_worker = {k: [] for k in quantities}
+        counts = {}
+        for histogram in histograms:
+            out, edges = analyse_worker(histogram, beta0, beta_c, central_energies)
+            for k in quantities:
+                per_worker[k].append(out[k])
+            for k, flag in edges.items():
+                counts[k] = counts.get(k, 0) + int(flag)
+        for k in quantities:
+            values[k].append(per_worker[k])
+        edge_counts.append(counts)
+
+    return np.array(L_values, dtype = float), {k: np.array(v) for k, v in values.items()}, edge_counts
+
+
+def save_summary(q, npz_path, out_csv, L, values):
+    if os.path.exists(out_csv):
+        print(f"{out_csv} already exists; not overwritten")
+        return
+    columns = ["L"] + [f"{k}{s}" for k in quantities for s in ("", "_std")]
+    table = np.column_stack([L] + [col for k in quantities
+                                   for col in (values[k].mean(1), values[k].std(1))])
+    header = "\n".join([
+        f"Summary of {os.path.basename(npz_path)} by fss_histogram_analysis.py",
+        f"q = {q}, workers = {values[quantities[0]].shape[1]}, reweighting window beta0 +- 1/sigma_E with {n_grid} points",
+        "*_bc: at beta_c = ln(1+sqrt(q)); *_Cpk, *_chipk, *_Dpk: at the C, chi or D peak; D = d ln<m^2>/d beta (total energy)",
+        "C total (per-spin c = C/L^2); chi as returned by the code (per-spin chi = L^2 * chi); M2 = <m^2>",
+        "*_std = std over workers (not standard error)",
+        ", ".join(columns),
+    ])
+    np.savetxt(out_csv, table, delimiter = ",", header = header)
+    print(f"saved {out_csv}")
+
+
+def fit_fixed_nu_shift(L, beta, beta_err, inv_nu):
+    '''T_peak(L) = T_c + a L^(-1/nu) with 1/nu fixed. Returns (T_c, T_c_err, chi2_red).'''
+    T, T_err = 1/beta, beta_err/beta**2
+    model = lambda L, T_c, a: T_c + a*L**(-inv_nu)
+    popt, pcov = curve_fit(model, L, T, p0 = (T[-1], 0.0), sigma = T_err, absolute_sigma = True)
+    chi2_red = np.sum(((T - model(L, *popt))/T_err)**2)/(len(L) - 2)
+    return popt[0], np.sqrt(pcov[0, 0]), chi2_red
+
+
+def exponent_fits(q, L, mean, err):
+    '''Returns {exponent name: (value, error, chi2_red)} for one evaluation point.'''
+    lnL = np.log(L)
+    out = {}
+    c, c_err = mean["C"]/L**2, err["C"]/L**2
+    if q == 2:
+        out["c slope vs ln L"] = fit(lnL, c, c_err)
+    else:
+        out["alpha/nu"] = fit(lnL, np.log(c), c_err/c)
+    out["gamma/nu"] = fit(lnL, np.log(mean["chi"]*L**2), err["chi"]/mean["chi"])
+    m, m_err, chi2_red = fit(lnL, np.log(mean["M2"]), err["M2"]/mean["M2"])
+    out["beta/nu"] = (-m/2, m_err/2, chi2_red)
+    out["1/nu"] = fit(lnL, np.log(mean["D"]), err["D"]/mean["D"])
+    return out
+
+
+if __name__ == "__main__":
+    q = int(sys.argv[1])
+    out_dir = sys.argv[2]
+    inputs = dict(arg.split("=", 1) for arg in sys.argv[3:])
+    L_min = int(inputs.pop("Lmin", 0))
+
+    alpha_nu, gamma_nu, beta_nu = exact[q]
+    expected = {"c slope vs ln L": 8/np.pi*np.log(1 + np.sqrt(2))**2/4, "alpha/nu": alpha_nu,
+                "gamma/nu": gamma_nu, "beta/nu": beta_nu, "1/nu": 1/nu_exact[q]}
+
+    # per-point (mean, standard error) of each observable
+    results = {}
+    beta_peaks = {}
+    L = None
+    for label, paths in inputs.items():
+        pooled = None
+        for path in paths.split(","):
+            L, values, edge_counts = analyse_file(q, path)
+            save_summary(q, path, os.path.join(out_dir, os.path.basename(path).replace("_histograms.npz", "_summary.csv")),
+                         L, values)
+            for l, counts in zip(L.astype(int), edge_counts):
+                relevant = {k: v for k, v in counts.items()
+                            if v and (k == f"{label}pk" or (label == "bc" and k == "beta_c outside window"))}
+                if relevant:
+                    print(f"WARNING {os.path.basename(path)} L = {l}: {relevant}")
+            pooled = values if pooled is None else {k: np.concatenate([pooled[k], values[k]], axis = 1) for k in quantities}
+
+        workers = pooled[quantities[0]].shape[1]
+        point = "bc" if label == "bc" else f"{label}pk"
+        mask = L >= L_min
+        mean = {o: pooled[f"{o}_{point}"].mean(1)[mask] for o in observables}
+        err = {o: pooled[f"{o}_{point}"].std(1)[mask]/np.sqrt(workers) for o in observables}
+        results[point] = exponent_fits(q, L[mask], mean, err)
+        if point != "bc":
+            beta_peaks[point] = (pooled[f"beta_{point}"].mean(1)[mask], pooled[f"beta_{point}"].std(1)[mask]/np.sqrt(workers))
+    L = L[L >= L_min]
+
+    order = [p for p in points if p in results]
+    print(f"\nq = {q}, L = {L.astype(int).tolist()}; columns: value +- error (deviation from exact in sigma) [chi2_red]")
+    print(f"{'':<18}{'exact':>9}" + "".join(f"{p:>34}" for p in order))
+    for name in results[order[0]]:
+        row = f"{name:<18}{expected[name]:>9.4f}"
+        for p in order:
+            v, e, c2 = results[p][name]
+            row += f"{v:.4f} +- {e:.4f} ({abs(v - expected[name])/e:.1f}) [{c2:.2f}]".rjust(34)
+        print(row)
+    nu_row = f"{'nu = 1/(1/nu)':<18}{nu_exact[q]:>9.4f}"
+    for p in order:
+        v, e, _ = results[p]["1/nu"]
+        nu_row += f"{1/v:.4f} +- {e/v**2:.4f} ({abs(1/v - nu_exact[q])/(e/v**2):.1f})".rjust(34)
+    print(nu_row)
+
+    if "Dpk" in results:
+        inv_nu = results["Dpk"]["1/nu"][0]
+        print(f"\nT_c from peak shift, 1/nu fixed to the D-peak value {inv_nu:.4f}; exact T_c = {1/np.log(1 + np.sqrt(q)):.5f}")
+        for p, (beta, beta_err) in beta_peaks.items():
+            T_c, T_c_err, chi2_red = fit_fixed_nu_shift(L, beta, beta_err, inv_nu)
+            print(f"  {p:<6} T_c = {T_c:.5f} +- {T_c_err:.5f} "
+                  f"({abs(T_c - 1/np.log(1 + np.sqrt(q)))/T_c_err:.1f} sig) [{chi2_red:.2f}]")

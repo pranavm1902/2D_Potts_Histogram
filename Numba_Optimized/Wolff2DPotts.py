@@ -127,12 +127,51 @@ def wolff_sweep(L: int, q: int, add_prob: npt.NDArray[np.float64], lattice: npt.
     return cluster_size
 
 @njit
-def lattice_sweep(L, q, add_prob, lattice):
-    '''Repeats wolff sweeps until at least 70% of the full lattice is swept'''
+def adaptive_sweep(L, q, add_prob, lattice):
+    '''Repeats wolff sweeps until at least 70% of the full lattice is swept.
+    Returns (number of clusters flipped, number of spins flipped).
 
-    num_spins_flipped = 0 
+    The stopping point depends on the cluster sizes drawn, so the state at the end of an
+    adaptive sweep is NOT Boltzmann distributed (it is biased towards order).
+    Use only for thermalization; measure after lattice_sweep instead.'''
+
+    num_spins_flipped = 0
+    num_clusters = 0
     while num_spins_flipped < 0.7*L**2:
         num_spins_flipped += wolff_sweep(L, q, add_prob, lattice)
+        num_clusters += 1
+
+    return (num_clusters, num_spins_flipped)
+
+@njit
+def thermalize(L, q, add_prob, lattice, n_therm):
+    '''Performs n_therm adaptive sweeps. Returns n_clusters, the fixed number of
+    wolff sweeps that flips 0.7*L^2 spins on average, estimated from the mean
+    cluster size over the second half of thermalization.'''
+
+    total_clusters = 0
+    total_spins_flipped = 0
+
+    for i in range(n_therm):
+        (num_clusters, num_spins_flipped) = adaptive_sweep(L, q, add_prob, lattice)
+        if i >= n_therm//2:
+            total_clusters += num_clusters
+            total_spins_flipped += num_spins_flipped
+
+    if total_spins_flipped == 0:
+        return 1
+
+    mean_cluster_size = total_spins_flipped/total_clusters
+    return max(1, math.ceil(0.7*L**2/mean_cluster_size))
+
+@njit
+def lattice_sweep(L, q, add_prob, lattice, n_clusters):
+    '''Performs a fixed number n_clusters of wolff sweeps (n_clusters from thermalize).
+    Because n_clusters does not depend on the clusters drawn, measuring after
+    each lattice_sweep samples the Boltzmann distribution.'''
+
+    for i in range(n_clusters):
+        wolff_sweep(L, q, add_prob, lattice)
 
     return
 
@@ -209,11 +248,10 @@ def thermalize_and_measure(L: int, q: int,
     E, E_square, M = 0, 0, 0
     num_measurements = 0
 
-    for i in range(n_therm):
-        lattice_sweep(L, q, add_prob, lattice)
+    n_clusters = thermalize(L, q, add_prob, lattice, n_therm)
 
     for i in range(n_meas):
-        lattice_sweep(L, q, add_prob, lattice)
+        lattice_sweep(L, q, add_prob, lattice, n_clusters)
         if (i%meas_steps) == 0:
             num_measurements += 1
             (E, E_square, M) = measure_sweep(E, E_square, M, lattice, J_coupling, q)
