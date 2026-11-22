@@ -65,7 +65,8 @@ found from the data, so no prior knowledge of β_c is needed and the method carr
    - It also gives T_c from each peak shift, T_peak(L) = T_c + a·L^(−1/ν), with 1/ν fixed to the
      D-peak value.
    - Exponents from the three peaks should agree up to corrections to scaling.
-   - It flags peaks on the reweighting-window edge. Never use an edge-flagged peak.
+   - It flags peaks on the reweighting-window edge and drops those workers from that peak, since an
+     edge-flagged peak is never a real peak. Report how many were dropped.
    - `Lmin=` restricts the fits to larger L.
 3. **Save and log:** save validated outputs to new files in `data/ConstantJ/q{q}/` and add each
    one to `data/worklog.md`.

@@ -1,5 +1,6 @@
 import os
 import sys
+import warnings
 import numpy as np
 from scipy.optimize import curve_fit
 from Wolff2DHistogram import *
@@ -17,11 +18,13 @@ recorded at:
     Cpk  : the C peak
     chipk: the chi peak
     Dpk  : the D peak
-A peak that lands on the edge of the window is not a real peak and is flagged.
+A peak that lands on the edge of the window is not a real peak: it is flagged, and that worker is
+dropped (set to NaN) for that peak at that L. Means, stds and standard errors use the remaining
+workers.
 
 Each peak is analysed from the run that converged on it (fss_simulate.py with method C, chi
 or D), so the peak lies inside that run's window. The beta_c values are pooled over the
-fss_critical_point.py runs. Fits use the standard error std/sqrt(workers):
+fss_critical_point.py runs. Fits use the standard error std/sqrt(unflagged workers):
     c = C/L^2              ~ ln L (q = 2) or L^(alpha/nu)
     L^2 chi                ~ L^(gamma/nu)
     M2                     ~ L^(-2 beta/nu)
@@ -71,7 +74,8 @@ def analyse_worker(histogram, beta0, beta_c, central_energies):
 
 
 def analyse_file(q, npz_path):
-    '''Returns (L array, per-worker values {quantity: (n_L, workers)}, edge counts per L).'''
+    '''Returns (L array, per-worker values {quantity: (n_L, workers)}, edge counts per L).
+    Values at an edge-flagged peak are set to NaN.'''
 
     data = np.load(npz_path)
     L_values = sorted(int(k[1:].split("_")[0]) for k in data.files if k.endswith("_histograms"))
@@ -89,7 +93,8 @@ def analyse_file(q, npz_path):
         for histogram in histograms:
             out, edges = analyse_worker(histogram, beta0, beta_c, central_energies)
             for k in quantities:
-                per_worker[k].append(out[k])
+                p = k.split("_")[-1]
+                per_worker[k].append(np.nan if edges.get(p, False) else out[k])
             for k, flag in edges.items():
                 counts[k] = counts.get(k, 0) + int(flag)
         for k in quantities:
@@ -104,14 +109,19 @@ def save_summary(q, npz_path, out_csv, L, values):
         print(f"{out_csv} already exists; not overwritten")
         return
     columns = ["L"] + [f"{k}{s}" for k in quantities for s in ("", "_std")]
-    table = np.column_stack([L] + [col for k in quantities
-                                   for col in (values[k].mean(1), values[k].std(1))])
+    # a peak that is not the one this run converged on can be edge-flagged for every worker (all NaN)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        table = np.column_stack([L] + [col for k in quantities
+                                       for col in (np.nanmean(values[k], 1), np.nanstd(values[k], 1))])
     header = "\n".join([
         f"Summary of {os.path.basename(npz_path)} by fss_histogram_analysis.py",
         f"q = {q}, workers = {values[quantities[0]].shape[1]}, reweighting window beta0 +- 1/sigma_E with {n_grid} points",
         "*_bc: at beta_c = ln(1+sqrt(q)); *_Cpk, *_chipk, *_Dpk: at the C, chi or D peak; D = d ln<m^2>/d beta (total energy)",
         "C total (per-spin c = C/L^2); chi as returned by the code (per-spin chi = L^2 * chi); M2 = <m^2>",
-        "*_std = std over workers (not standard error)",
+        "*_std = std over workers (not standard error); workers whose peak is on the window edge are excluded from that peak",
+        "unflagged workers per L: " + "; ".join(f"{p} " + " ".join(str(n) for n in np.sum(~np.isnan(values[f'beta_{p}']), 1))
+                                               for p in ("Cpk", "chipk", "Dpk")),
         ", ".join(columns),
     ])
     np.savetxt(out_csv, table, delimiter = ",", header = header)
@@ -170,14 +180,15 @@ if __name__ == "__main__":
                     print(f"WARNING {os.path.basename(path)} L = {l}: {relevant}")
             pooled = values if pooled is None else {k: np.concatenate([pooled[k], values[k]], axis = 1) for k in quantities}
 
-        workers = pooled[quantities[0]].shape[1]
         point = "bc" if label == "bc" else f"{label}pk"
         mask = L >= L_min
-        mean = {o: pooled[f"{o}_{point}"].mean(1)[mask] for o in observables}
-        err = {o: pooled[f"{o}_{point}"].std(1)[mask]/np.sqrt(workers) for o in observables}
+        workers = np.sum(~np.isnan(pooled[f"C_{point}"]), 1)[mask]
+        mean = {o: np.nanmean(pooled[f"{o}_{point}"], 1)[mask] for o in observables}
+        err = {o: np.nanstd(pooled[f"{o}_{point}"], 1)[mask]/np.sqrt(workers) for o in observables}
         results[point] = exponent_fits(q, L[mask], mean, err)
         if point != "bc":
-            beta_peaks[point] = (pooled[f"beta_{point}"].mean(1)[mask], pooled[f"beta_{point}"].std(1)[mask]/np.sqrt(workers))
+            beta_peaks[point] = (np.nanmean(pooled[f"beta_{point}"], 1)[mask],
+                                 np.nanstd(pooled[f"beta_{point}"], 1)[mask]/np.sqrt(workers))
     L = L[L >= L_min]
 
     order = [p for p in points if p in results]
