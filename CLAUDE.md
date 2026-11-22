@@ -40,6 +40,31 @@ transition temperature and extracting critical exponents via finite-size scaling
 - `2D_qstate_potts_Nitha.ipynb`, `Numba_Optimized/ipynb_implementation/`: earlier pure-Python and
   early-Numba versions. Historical only.
 
+## Finite-size scaling routine (per q, uniform J)
+
+1. **Peak finding with C_max:** run `Numba_Optimized/fss_simulate.py q out.csv`.
+   - It calls `converge_transition_temperature` with method = "C", seeded at ln(1+√q) truncated
+     to 2 d.p.
+   - Parameters: L = 24, 32, 64, 96, 128; n_therm = 1e3, n_meas = 1e4, meas_steps = 1;
+     parallel_workers = 8, max_iters = 5.
+2. **Heat capacity scaling:** fit c_max = C_max/L².
+   - q = 2: fit against ln L, since α = 0. Exact slope (8/π)(ln(1+√2)/2)² ≈ 0.4945.
+   - q = 3, 4: fit against L^(α/ν).
+   - The C-peak shift T_peak(L) = T_c + a·L^(−1/ν) gives T_c and ν, but it constrains ν poorly
+     (q = 2: ν = 1.6 ± 1.0).
+3. **χ and ⟨m²⟩ at the exact β_c:** run `Numba_Optimized/fss_critical_point.py q out_dir`.
+   - Use the `measure_at_beta` output (`at_beta_c_*.csv`), which is evaluated exactly at
+     β_c = ln(1+√q) with no reweighting. Same parameters as step 1.
+   - Fit L²·chi ~ L^(γ/ν), always including the L² factor, and ⟨m²⟩ ~ L^(−2β/ν).
+   - Don't use the `seek_transition_temperature` output (`seek_at_beta_c_*.csv`) for exponents.
+     Seeded at β_c, it still reports values at the C peak inside β_c ± 1/σ_E, not at β_c.
+4. **Analysis:** `Numba_Optimized/fss_compare.py` runs the whole analysis, prints the table and
+   makes the 4-panel figure.
+   - Fits are weighted by the standard error std/√8.
+   - It converts γ/ν and β/ν to γ and β with both the fitted and the exact ν.
+5. **Save and log:** save validated outputs to new files in `data/ConstantJ/q{q}/` and add each
+   one to `data/worklog.md`.
+
 ## Physics and code conventions
 
 Match the existing code style: `@njit` functions, `'''` docstrings, `npt.NDArray` type hints.
