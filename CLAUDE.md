@@ -8,7 +8,8 @@ transition temperature and extracting critical exponents via finite-size scaling
 - **Git:** never commit to `master`. All work goes on a feature branch.
 - **Existing files in `data/` are untouchable.** Never modify, overwrite, rename, or delete any
   file already in `data/`. New files may be written into `data/`, but never to a path that
-  already exists. Check before saving.
+  already exists. Check before saving. Every new data file gets an entry in `data/worklog.md`
+  describing what it is, the script that made it, and its run parameters.
 - **Core modules need permission.** `Numba_Optimized/Wolff2DPotts.py` and
   `Numba_Optimized/Wolff2DHistogram.py` may be edited, but only after asking the user.
 - **New analysis code goes in new files.** Write a new `.py` file or `.ipynb` notebook; do not
