@@ -18,7 +18,16 @@ Normalizations (same as Wolff2DHistogram.py):
     M2  = <m^2>
 Each *_std column is the standard deviation over the parallel workers (not the standard error).
 
-Usage: python fss_simulate.py q out_path
+The raw histograms of each worker's final iteration are saved alongside, to
+<out_path stem>_histograms.npz, with keys per L:
+    L{L}_histograms       (parallel_workers, 4, n_bins) raw histograms (see collect_histogram)
+    L{L}_beta0            inverse temperature the histograms were collected at
+    L{L}_central_energies bin centers
+and `header` (run parameters).
+
+method selects the peak converged on: "C" (default), "chi" or "D" (d ln<m^2>/d beta).
+
+Usage: python fss_simulate.py q out_path [method]
 '''
 
 L_array = np.array([24, 32, 64, 96, 128])
@@ -54,12 +63,18 @@ def make_header(q: int, beta_0: float):
     ])
 
 
+def histogram_path(out_path: str):
+    return os.path.splitext(out_path)[0] + "_histograms.npz"
+
+
 def run_fss(q: int):
-    '''Returns an array of shape (len(L_array), 9) with the columns listed in `columns`.'''
+    '''Returns an array of shape (len(L_array), 9) with the columns listed in `columns`,
+    and a dict of the final-iteration raw histograms (see histogram_path).'''
 
     beta_0 = seed_beta(q)
     results_array = np.zeros((len(L_array), 9))
     results_array[:, 0] = L_array
+    histograms = {}
 
     for idx, L in enumerate(L_array):
         J_coupling = np.ones((2, L, L), dtype = np.float64)
@@ -67,24 +82,37 @@ def run_fss(q: int):
 
         central_energies = compute_histogram_bins(min_E, 0, delta_E)[1]
 
+        histograms_out = np.zeros((parallel_workers, 4, len(central_energies)))
+        beta_out = np.zeros(1)
+
         results = converge_transition_temperature(L, q, J_coupling, beta_0, central_energies,
                                                   n_therm = n_therm, n_meas = n_meas,
                                                   meas_steps = meas_steps, max_iters = max_iters,
-                                                  parallel_workers = parallel_workers, method = method)
+                                                  parallel_workers = parallel_workers, method = method,
+                                                  histograms_out = histograms_out, beta_out = beta_out)
 
         results_array[idx, 1:] = results
+        histograms[f"L{L}_histograms"] = histograms_out
+        histograms[f"L{L}_beta0"] = beta_out[0]
+        histograms[f"L{L}_central_energies"] = central_energies
         print(f"q = {q}, L = {L}: beta = {results[0]:.6f} +- {results[1]:.2e}, C = {results[2]:.4e}", flush = True)
 
-    return results_array, beta_0
+    return results_array, beta_0, histograms
 
 
 if __name__ == "__main__":
     q = int(sys.argv[1])
     out_path = sys.argv[2]
+    if len(sys.argv) > 3:
+        method = sys.argv[3]
+    if method not in ("C", "chi", "D"):
+        raise ValueError(f"unknown method {method}")
 
-    if os.path.exists(out_path):
-        raise FileExistsError(f"{out_path} already exists; refusing to overwrite.")
+    for path in (out_path, histogram_path(out_path)):
+        if os.path.exists(path):
+            raise FileExistsError(f"{path} already exists; refusing to overwrite.")
 
-    results_array, beta_0 = run_fss(q)
+    results_array, beta_0, histograms = run_fss(q)
     np.savetxt(out_path, results_array, delimiter = ",", header = make_header(q, beta_0))
-    print(f"saved {out_path}")
+    np.savez_compressed(histogram_path(out_path), header = make_header(q, beta_0), **histograms)
+    print(f"saved {out_path}\nsaved {histogram_path(out_path)}")

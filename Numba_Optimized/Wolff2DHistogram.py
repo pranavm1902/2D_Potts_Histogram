@@ -173,6 +173,33 @@ def compute_extended_magnetization(extended_histogram: npt.NDArray[np.float64],
     return (average_M, average_M_squared, chi)
 
 @njit
+def compute_extended_log_derivative(extended_histogram: npt.NDArray[np.float64],
+                                    mag_array: npt.NDArray[np.float64],
+                                    central_energies: npt.NDArray[np.float64]):
+
+    '''Returns the logarithmic derivative d ln<M^2>/d beta = <E> - <M^2 E>/<M^2>
+    for each temperature in the extended_histogram table. At (or at the peak near)
+    the transition this scales as L^(1/nu).
+
+    <M^2 E> = sum_E P(E) <M^2>_E E, using the fixed-energy average <M^2>_E from
+    mag_array. This is exact when every configuration in a bin has the bin's central
+    energy (uniform J with delta_E = 1), and approximate otherwise.
+
+    E is the total lattice energy, so the result is not per-spin.'''
+
+    log_derivative = np.zeros(extended_histogram.shape[0])
+
+    for j in range(extended_histogram.shape[0]):
+
+       E_beta_j = np.sum(extended_histogram[j,:]*central_energies)
+       M_square_beta_j = np.sum(extended_histogram[j,:]*mag_array[1, :])
+       M_square_E_beta_j = np.sum(extended_histogram[j,:]*mag_array[1, :]*central_energies)
+
+       log_derivative[j] = E_beta_j - M_square_E_beta_j/M_square_beta_j
+
+    return log_derivative
+
+@njit
 def find_critical_temperature(beta: npt.NDArray[np.float64], 
                               peak_variable: npt.NDArray[np.float64]):
 
@@ -278,15 +305,22 @@ def seek_transition_temperature(
     central_energies: npt.NDArray[np.int32],
     n_therm = int(1e3), n_meas = int(1e3), meas_steps = 1,
     parallel_workers = 5,
-    method = "chi"
+    method = "chi",
+    histograms_out = None
 ):
 
     ''' Runs single histogram on n <parallel_workers>,
     and returns the mean temperature where C is maximum,
     along with the mean and variaces in C and temperature.
-    
+
     Return a tuple of the form (mean(beta_max), std(beta_max),
-    mean(C_max), std(C_max))'''
+    mean(C_max), std(C_max))
+
+    method selects the peak: "chi" (default), "C", or "D" (d ln<M^2>/d beta,
+    see compute_extended_log_derivative). C, chi and M^2 are returned at that peak.
+
+    If histograms_out (shape (parallel_workers, 4, len(central_energies))) is given,
+    each worker's raw histogram at beta is written into it.'''
 
     beta_workers = np.ones(parallel_workers)
     C_workers = np.ones(parallel_workers)
@@ -303,6 +337,9 @@ def seek_transition_temperature(
             n_therm, n_meas,
             meas_steps
         )
+
+        if histograms_out is not None:
+            histograms_out[worker, :, :] = histogram
 
         #calculate the std dev of the energy at this temperature
         P_e_0, mag_0 = reweight_and_extend_histogram(
@@ -336,6 +373,8 @@ def seek_transition_temperature(
 
         if method == "C":
             peak_var = average_C
+        elif method == "D":
+            peak_var = compute_extended_log_derivative(extended_histogram, mag_array, central_energies)
 
         beta_idx, beta_c = find_critical_temperature(extended_betas, peak_var)
 
@@ -368,23 +407,33 @@ def converge_transition_temperature(
         n_therm = int(1e3), n_meas = int(1e3), meas_steps = 1,
         parallel_workers = 5,
         max_iters = 10,
-        method = "chi"
+        method = "chi",
+        histograms_out = None,
+        beta_out = None
 ):
 
     '''Launches seek_transition_temperature and iteratively
     moves towards beta_c until the beta_c of the current run
     lies under the variance of the previous run,
-    or max_iters is reached, whichever comes first.'''
+    or max_iters is reached, whichever comes first.
+
+    If histograms_out (shape (parallel_workers, 4, len(central_energies))) and
+    beta_out (shape (1,)) are given, they are filled with the raw worker histograms
+    of the final iteration and the inverse temperature they were collected at.'''
 
     beta_std = 0
 
     for i in range(max_iters):
+        if beta_out is not None:
+            beta_out[0] = beta
+
         current_stats = seek_transition_temperature(
             L, q, J_coupling,
             beta, central_energies, n_therm,
             n_meas, meas_steps,
             parallel_workers,
-            method=method
+            method=method,
+            histograms_out=histograms_out
         )
 
         new_beta = current_stats[0]

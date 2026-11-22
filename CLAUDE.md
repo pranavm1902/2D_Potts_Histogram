@@ -58,11 +58,18 @@ transition temperature and extracting critical exponents via finite-size scaling
    - Fit L²·chi ~ L^(γ/ν), always including the L² factor, and ⟨m²⟩ ~ L^(−2β/ν).
    - Don't use the `seek_transition_temperature` output (`seek_at_beta_c_*.csv`) for exponents.
      Seeded at β_c, it still reports values at the C peak inside β_c ± 1/σ_E, not at β_c.
-4. **Analysis:** `Numba_Optimized/fss_compare.py` runs the whole analysis, prints the table and
-   makes the 4-panel figure.
-   - Fits are weighted by the standard error std/√8.
-   - It converts γ/ν and β/ν to γ and β with both the fitted and the exact ν.
-5. **Save and log:** save validated outputs to new files in `data/ConstantJ/q{q}/` and add each
+4. **Extra peaks for ν and consistency:** repeat step 1 with method `chi` and method `D`.
+   - D = d ln⟨m²⟩/dβ = ⟨E⟩ − ⟨m²E⟩/⟨m²⟩, which scales as L^(1/ν).
+   - All runs save their raw histograms (`*_histograms.npz`).
+5. **Analysis from histograms:** run `Numba_Optimized/fss_histogram_analysis.py`.
+   - It evaluates C, χ, ⟨m²⟩ and D at β_c and at each of the C, χ and D peaks.
+   - Each peak comes from the run that converged on it; the β_c values pool the two β_c runs.
+   - It fits c, γ/ν, β/ν and 1/ν at every point. It also gives T_c from each peak shift, with 1/ν
+     fixed to the D-peak value.
+   - It flags peaks on the reweighting-window edge. Never use an edge-flagged peak.
+   - `Lmin=` restricts the fits to larger L.
+   - The older `fss_compare.py` gives the biased-vs-fixed figure.
+6. **Save and log:** save validated outputs to new files in `data/ConstantJ/q{q}/` and add each
    one to `data/worklog.md`.
 
 ## Physics and code conventions

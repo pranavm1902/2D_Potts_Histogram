@@ -107,4 +107,65 @@ Errors are standard errors over the 8 workers. The figure is
 | ν (C-peak shift, all L) | 1 | 0.897 ± 0.049 | 1.6 ± 1.0 |
 
 With fixed sweeps, the C-peak shift is too small relative to its errors to constrain ν, so it
-needs a different estimator.
+needs a different estimator. Run 2 below adds one.
+
+## Run 2 (q = 2): three peaks, saved histograms, D = d ln⟨m²⟩/dβ
+
+All run-2 files use fixed sweeps and were generated on 2026-11-22.
+
+**Parameters (every run-2 file):**
+- L = 24, 32, 64, 96, 128.
+- n_therm = 1000, n_meas = 10000, meas_steps = 1.
+- parallel_workers = 8, max_iters = 5 for the converge runs.
+- Bins: `min_E = -2*L*L`, delta_E = 1.
+
+**What's new:**
+- The raw histograms are saved, one `*_histograms.npz` per CSV.
+- D = d ln⟨m²⟩/dβ = ⟨E⟩ − ⟨m²E⟩/⟨m²⟩ (total energy), computed by
+  `compute_extended_log_derivative` in `Wolff2DHistogram.py`. It scales as L^(1/ν).
+
+**npz layout:** for each L there are three keys:
+- `L{L}_histograms`: shape (workers, 4, n_bins). Rows are the count, then the sums of m, m² and m³
+  per energy bin.
+- `L{L}_beta0`: the β the histograms were collected at.
+- `L{L}_central_energies`: the bin centers.
+
+A `header` key holds the run parameters.
+
+| File | Script and method | Contents |
+|---|---|---|
+| `run2_Cpeak.csv` + `_histograms.npz` | `fss_simulate.py 2 … C`, seed β = 0.88 | converged on the C peak; final-iteration histograms |
+| `run2_chipeak.csv` + `_histograms.npz` | `fss_simulate.py 2 … chi`, seed β = 0.88 | converged on the χ peak |
+| `run2_Dpeak.csv` + `_histograms.npz` | `fss_simulate.py 2 … D`, seed β = 0.88 | converged on the D peak |
+| `run2_seek_at_beta_c.csv` + `_histograms.npz` | `fss_critical_point.py`, step 1 | one `seek_transition_temperature` call at β_c (CSV values are at the C peak) |
+| `run2_at_beta_c.csv` + `_histograms.npz` | `fss_critical_point.py`, step 2 | `measure_at_beta`, histograms collected at β_c |
+| `run2_*_summary.csv` | `fss_histogram_analysis.py` | per L: mean and std over workers of C, χ, M2 and D at β_c and at the C, χ and D peaks, found by reweighting over β₀ ± 1/σ_E |
+
+**Which peak to read from which file:** each peak is analysed from the run that converged on
+it. Use `Cpk` from the C run, `chipk` from the χ run and `Dpk` from the D run. The β_c values pool
+the 16 workers of the two β_c runs. A peak taken from a run centred elsewhere often lands on
+the window edge, which makes it meaningless: χ and D peaks lie on the disordered side, outside
+β_c ± 1/σ_E. The analysis script flags edge hits.
+
+### Run 2 results (q = 2)
+
+Fits over all L. Errors are standard errors. The σ values are deviations from exact, and the
+χ²/dof of each fit is in brackets.
+
+| Quantity (exact) | at β_c | C peak | χ peak | D peak |
+|---|---|---|---|---|
+| c slope vs ln L (0.4945) | 0.509(9) 1.6σ [0.6] | 0.518(8) 2.7σ [0.04] | 0.483(11) 1.0σ [0.5] | 0.512(10) 1.7σ [3.0] |
+| γ/ν (1.75) | 1.754(5) 0.9σ [0.2] | 1.768(13) 1.4σ [1.0] | 1.757(3) 2.0σ [1.3] | 1.770(5) 4.4σ [2.2] |
+| β/ν (0.125) | 0.1247(5) 0.5σ [0.4] | 0.130(6) 0.8σ [0.7] | 0.1339(16) 5.4σ [0.01] | 0.125(5) 0.0σ [0.3] |
+| ν (1) | 0.969(5) 6.4σ [0.3] | 0.963(14) 2.6σ [0.7] | 0.999(5) 0.2σ [1.4] | 1.003(3) 0.8σ [6.6] |
+
+T_c from the peak shift, with 1/ν fixed to the D-peak value (exact T_c = 1.13459):
+
+| Peak | T_c |
+|---|---|
+| C peak | 1.13478(42) |
+| χ peak | 1.13470(12) |
+| D peak | 1.13352(28), 3.9σ off |
+
+With L ≥ 32 most deviations shrink, but a few stay at 3–5σ: β/ν at the χ peak, ν at β_c, and
+ν and T_c from the D peak.
