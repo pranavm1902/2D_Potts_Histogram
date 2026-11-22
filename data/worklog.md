@@ -297,3 +297,67 @@ T_c from the peak shift, with 1/ν fixed to the D-peak value 1.2215 (exact T_c =
 - **Background B:** every fit finds B < 0, which is why the pure power law overestimates α/ν.
 - **Errors on the background α/ν:** ±0.12–0.14, so it shows consistency with 0.4 rather than
   measuring it precisely.
+
+## q = 4 (peak-tracking only)
+
+The routine and analysis defaults are the same as for q = 3: edge-flagged workers dropped, the
+two-parameter fits over L ≥ 32, and the background fit over all L. All files use fixed sweeps and
+were generated on 2026-11-22.
+
+**Parameters:**
+- L = 24, 32, 64, 96, 128.
+- n_therm = 1000, n_meas = 10000, meas_steps = 1.
+- parallel_workers = 8, max_iters = 5.
+- Seed β = 1.09, which is ln(1+√4) = ln 3 = 1.09861 truncated to 2 d.p.
+- Bins: `min_E = -2*L*L`, delta_E = 1.
+
+| File (`ConstantJ/q4/`) | Script and method | Contents |
+|---|---|---|
+| `run2_Cpeak.csv` + `_histograms.npz` | `fss_simulate.py 4 … C` | converged on the C peak; final-iteration histograms |
+| `run2_chipeak.csv` + `_histograms.npz` | `fss_simulate.py 4 … chi` | converged on the χ peak |
+| `run2_Dpeak.csv` + `_histograms.npz` | `fss_simulate.py 4 … D` | converged on the D peak |
+| `run2_*_summary.csv` | `fss_histogram_analysis.py` | per L: C, χ, M2 and D at each peak |
+
+**Edge flags:** no worker's own peak was on the window edge.
+
+**Reproduce:** the same command as for q = 3, with `4` and the `q4/` paths.
+
+### q = 4 results (L ≥ 32; background fit over all L)
+
+Errors are 1σ fit uncertainties, weighted by standard errors. The σ values are deviations from
+exact, and the χ²/dof of each fit is in brackets.
+
+| Quantity (exact) | C peak | χ peak | D peak |
+|---|---|---|---|
+| α/ν, pure power law (1) | 0.753(26) 9.6σ [4.4] | 0.767(25) 9.5σ [0.3] | 0.770(15) 15.8σ [3.5] |
+| α/ν, + background B (1) | 0.81(11) 1.8σ [4.4] | 0.80(14) 1.4σ [0.3] | 0.81(10) 1.9σ [3.4] |
+| γ/ν (1.75) | 1.782(19) 1.7σ [2.4] | 1.797(16) 2.8σ [0.2] | 1.812(11) 5.8σ [3.0] |
+| β/ν (0.125) | 0.113(9) 1.3σ [1.5] | 0.1280(36) 0.8σ [1.3] | 0.117(12) 0.6σ [0.6] |
+| ν (2/3) | 0.730(17) 3.6σ | 0.714(10) 4.6σ | 0.709(8) 5.2σ |
+
+T_c from the peak shift, with 1/ν fixed to the D-peak value 1.4103 (exact T_c = 1/ln 3 = 0.91024):
+
+| Peak | T_c |
+|---|---|
+| C peak | 0.91012(6), 2.0σ |
+| χ peak | 0.91035(7), 1.7σ |
+| D peak | 0.91009(10), 1.5σ |
+
+**Log corrections (scratch check, not in the analysis script):** q = 4 has the known
+multiplicative logarithmic corrections:
+- c ~ L·(ln L)^(−3/2)
+- χ ~ L^(7/4)·(ln L)^(−1/8)
+- ⟨m²⟩ ~ L^(−1/4)·(ln L)^(1/8)
+- D ~ L^(3/2)·(ln L)^(−3/4)
+
+Dividing them out over-corrects at every peak, for L ≥ 32:
+
+| Quantity | Without the correction | With the correction |
+|---|---|---|
+| α/ν | 0.75–0.77 | 1.12–1.14 |
+| ν | 0.71–0.73 | 0.63–0.65 |
+| γ/ν | 1.78–1.81 | 1.81–1.84 |
+
+The exact values for α/ν and ν lie between the uncorrected and log-corrected fits. This is the
+expected q = 4 behaviour at these L: subleading (ln ln L)/ln L terms are large, so the leading
+correction alone does not fix it.
