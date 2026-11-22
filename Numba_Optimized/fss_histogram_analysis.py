@@ -1,5 +1,6 @@
 import os
 import sys
+import warnings
 import numpy as np
 from scipy.optimize import curve_fit
 from Wolff2DHistogram import *
@@ -17,12 +18,16 @@ recorded at:
     Cpk  : the C peak
     chipk: the chi peak
     Dpk  : the D peak
-A peak that lands on the edge of the window is not a real peak and is flagged.
+A peak that lands on the edge of the window is not a real peak: it is flagged, and that worker is
+dropped (set to NaN) for that peak at that L. Means, stds and standard errors use the remaining
+workers.
 
 Each peak is analysed from the run that converged on it (fss_simulate.py with method C, chi
 or D), so the peak lies inside that run's window. The beta_c values are pooled over the
-fss_critical_point.py runs. Fits use the standard error std/sqrt(workers):
-    c = C/L^2              ~ ln L (q = 2) or L^(alpha/nu)
+fss_critical_point.py runs. Fits use the standard error std/sqrt(unflagged workers):
+    c = C/L^2              ~ ln L (q = 2) or L^(alpha/nu); for q = 3, 4 also A L^(alpha/nu) + B
+                             (constant background B, free exponent), fitted in log-log as
+                             ln c = ln(A L^(alpha/nu) + B) over all L regardless of Lmin
     L^2 chi                ~ L^(gamma/nu)
     M2                     ~ L^(-2 beta/nu)
     D                      ~ L^(1/nu)
@@ -32,7 +37,9 @@ Normalizations: C total (c = C/L^2), per-spin chi = L^2 * chi, D uses the total 
 
 Usage: python fss_histogram_analysis.py q out_dir C=<npz> chi=<npz> D=<npz> bc=<npz>[,<npz>...] [Lmin=<L>]
 Writes one summary CSV per input file to out_dir (an existing summary is left untouched).
-Lmin restricts the fits to L >= Lmin; summaries always contain every L.
+Lmin restricts the two-parameter fits to L >= Lmin. The default is Lmin = 32 (drop L = 24) for
+q = 3, 4 and no cut for q = 2. The three-parameter background fit always uses every L, and so do
+the summaries.
 '''
 
 n_grid = 401
@@ -71,7 +78,8 @@ def analyse_worker(histogram, beta0, beta_c, central_energies):
 
 
 def analyse_file(q, npz_path):
-    '''Returns (L array, per-worker values {quantity: (n_L, workers)}, edge counts per L).'''
+    '''Returns (L array, per-worker values {quantity: (n_L, workers)}, edge counts per L).
+    Values at an edge-flagged peak are set to NaN.'''
 
     data = np.load(npz_path)
     L_values = sorted(int(k[1:].split("_")[0]) for k in data.files if k.endswith("_histograms"))
@@ -89,7 +97,8 @@ def analyse_file(q, npz_path):
         for histogram in histograms:
             out, edges = analyse_worker(histogram, beta0, beta_c, central_energies)
             for k in quantities:
-                per_worker[k].append(out[k])
+                p = k.split("_")[-1]
+                per_worker[k].append(np.nan if edges.get(p, False) else out[k])
             for k, flag in edges.items():
                 counts[k] = counts.get(k, 0) + int(flag)
         for k in quantities:
@@ -104,14 +113,19 @@ def save_summary(q, npz_path, out_csv, L, values):
         print(f"{out_csv} already exists; not overwritten")
         return
     columns = ["L"] + [f"{k}{s}" for k in quantities for s in ("", "_std")]
-    table = np.column_stack([L] + [col for k in quantities
-                                   for col in (values[k].mean(1), values[k].std(1))])
+    # a peak that is not the one this run converged on can be edge-flagged for every worker (all NaN)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        table = np.column_stack([L] + [col for k in quantities
+                                       for col in (np.nanmean(values[k], 1), np.nanstd(values[k], 1))])
     header = "\n".join([
         f"Summary of {os.path.basename(npz_path)} by fss_histogram_analysis.py",
         f"q = {q}, workers = {values[quantities[0]].shape[1]}, reweighting window beta0 +- 1/sigma_E with {n_grid} points",
         "*_bc: at beta_c = ln(1+sqrt(q)); *_Cpk, *_chipk, *_Dpk: at the C, chi or D peak; D = d ln<m^2>/d beta (total energy)",
         "C total (per-spin c = C/L^2); chi as returned by the code (per-spin chi = L^2 * chi); M2 = <m^2>",
-        "*_std = std over workers (not standard error)",
+        "*_std = std over workers (not standard error); workers whose peak is on the window edge are excluded from that peak",
+        "unflagged workers per L: " + "; ".join(f"{p} " + " ".join(str(n) for n in np.sum(~np.isnan(values[f'beta_{p}']), 1))
+                                               for p in ("Cpk", "chipk", "Dpk")),
         ", ".join(columns),
     ])
     np.savetxt(out_csv, table, delimiter = ",", header = header)
@@ -127,8 +141,27 @@ def fit_fixed_nu_shift(L, beta, beta_err, inv_nu):
     return popt[0], np.sqrt(pcov[0, 0]), chi2_red
 
 
-def exponent_fits(q, L, mean, err):
-    '''Returns {exponent name: (value, error, chi2_red)} for one evaluation point.'''
+def fit_power_background(L, y, sigma, x0):
+    '''Weighted log-log fit of ln y = ln(A L^x + B) (power law plus constant background B),
+    with sigma_ln y = sigma/y. Returns (x, x_err, chi2_red).'''
+    model = lambda lnL, A, x, B: np.log(A*np.exp(x*lnL) + B)
+    lnL, ln_y, ln_sigma = np.log(L), np.log(y), sigma/y
+    popt, pcov = curve_fit(model, lnL, ln_y, p0 = (y[-1]/L[-1]**x0, x0, 0.0), sigma = ln_sigma,
+                           absolute_sigma = True, maxfev = 20000)
+    dof = len(L) - 3
+    chi2_red = np.sum(((ln_y - model(lnL, *popt))/ln_sigma)**2)/dof if dof > 0 else np.nan
+    return popt[1], np.sqrt(pcov[1, 1]), chi2_red
+
+
+def exponent_fits(q, L, mean, err, L_min = 0):
+    '''Returns {exponent name: (value, error, chi2_red)} for one evaluation point. mean and err
+    hold every L; the two-parameter fits use L >= L_min, the background fit uses every L.'''
+    c_all, c_all_err = mean["C"]/L**2, err["C"]/L**2
+    background = fit_power_background(L, c_all, c_all_err, exact[q][0]) if q > 2 else None
+    keep = L >= L_min
+    L = L[keep]
+    mean = {k: v[keep] for k, v in mean.items()}
+    err = {k: v[keep] for k, v in err.items()}
     lnL = np.log(L)
     out = {}
     c, c_err = mean["C"]/L**2, err["C"]/L**2
@@ -136,6 +169,7 @@ def exponent_fits(q, L, mean, err):
         out["c slope vs ln L"] = fit(lnL, c, c_err)
     else:
         out["alpha/nu"] = fit(lnL, np.log(c), c_err/c)
+        out["alpha/nu (+B)"] = background
     out["gamma/nu"] = fit(lnL, np.log(mean["chi"]*L**2), err["chi"]/mean["chi"])
     m, m_err, chi2_red = fit(lnL, np.log(mean["M2"]), err["M2"]/mean["M2"])
     out["beta/nu"] = (-m/2, m_err/2, chi2_red)
@@ -147,10 +181,10 @@ if __name__ == "__main__":
     q = int(sys.argv[1])
     out_dir = sys.argv[2]
     inputs = dict(arg.split("=", 1) for arg in sys.argv[3:])
-    L_min = int(inputs.pop("Lmin", 0))
+    L_min = int(inputs.pop("Lmin", 32 if q > 2 else 0))
 
     alpha_nu, gamma_nu, beta_nu = exact[q]
-    expected = {"c slope vs ln L": 8/np.pi*np.log(1 + np.sqrt(2))**2/4, "alpha/nu": alpha_nu,
+    expected = {"c slope vs ln L": 8/np.pi*np.log(1 + np.sqrt(2))**2/4, "alpha/nu": alpha_nu, "alpha/nu (+B)": alpha_nu,
                 "gamma/nu": gamma_nu, "beta/nu": beta_nu, "1/nu": 1/nu_exact[q]}
 
     # per-point (mean, standard error) of each observable
@@ -170,18 +204,20 @@ if __name__ == "__main__":
                     print(f"WARNING {os.path.basename(path)} L = {l}: {relevant}")
             pooled = values if pooled is None else {k: np.concatenate([pooled[k], values[k]], axis = 1) for k in quantities}
 
-        workers = pooled[quantities[0]].shape[1]
         point = "bc" if label == "bc" else f"{label}pk"
         mask = L >= L_min
-        mean = {o: pooled[f"{o}_{point}"].mean(1)[mask] for o in observables}
-        err = {o: pooled[f"{o}_{point}"].std(1)[mask]/np.sqrt(workers) for o in observables}
-        results[point] = exponent_fits(q, L[mask], mean, err)
+        workers_all = np.sum(~np.isnan(pooled[f"C_{point}"]), 1)
+        workers = workers_all[mask]
+        mean = {o: np.nanmean(pooled[f"{o}_{point}"], 1) for o in observables}
+        err = {o: np.nanstd(pooled[f"{o}_{point}"], 1)/np.sqrt(workers_all) for o in observables}
+        results[point] = exponent_fits(q, L, mean, err, L_min)
         if point != "bc":
-            beta_peaks[point] = (pooled[f"beta_{point}"].mean(1)[mask], pooled[f"beta_{point}"].std(1)[mask]/np.sqrt(workers))
+            beta_peaks[point] = (np.nanmean(pooled[f"beta_{point}"], 1)[mask],
+                                 np.nanstd(pooled[f"beta_{point}"], 1)[mask]/np.sqrt(workers))
     L = L[L >= L_min]
 
     order = [p for p in points if p in results]
-    print(f"\nq = {q}, L = {L.astype(int).tolist()}; columns: value +- error (deviation from exact in sigma) [chi2_red]")
+    print(f"\nq = {q}, L = {L.astype(int).tolist()}{' (background fit: all L)' if q > 2 else ''}; columns: value +- error (deviation from exact in sigma) [chi2_red]")
     print(f"{'':<18}{'exact':>9}" + "".join(f"{p:>34}" for p in order))
     for name in results[order[0]]:
         row = f"{name:<18}{expected[name]:>9.4f}"

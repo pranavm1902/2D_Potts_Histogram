@@ -196,3 +196,168 @@ Only the `*_histograms.npz` files are needed. Run from `Numba_Optimized/`:
   - χ is per-spin L²·chi, and c = C/L².
 - The `run2_*.csv` files are the simulation scripts' own output, kept as a record. The fits don't
   use them.
+
+## Analysis change: edge-flagged workers are dropped (2026-11-22)
+
+`fss_histogram_analysis.py` now drops any worker whose peak lands on the reweighting-window edge,
+for that peak at that L. That worker's values are set to NaN, and the means, stds and standard
+errors use only the remaining workers. Each summary header lists the unflagged worker counts.
+
+- The q = 2 `run2_*_summary.csv` files above predate this change. They still include the one
+  flagged worker (C run, L = 64).
+- Re-running the q = 2 peak analysis with the change shifts only the C-peak column, and by less
+  than 0.5σ: γ/ν 1.768 → 1.764, β/ν 0.130 → 0.1303, ν 0.963 → 0.966.
+
+## q = 3 (peak-tracking only)
+
+The routine is peak-tracking only, as in `CLAUDE.md`. There are no β_c runs. All files use fixed
+sweeps and were generated on 2026-11-22.
+
+**Parameters:**
+- L = 24, 32, 64, 96, 128.
+- n_therm = 1000, n_meas = 10000, meas_steps = 1.
+- parallel_workers = 8, max_iters = 5.
+- Seed β = 1.00, which is ln(1+√3) = 1.00505 truncated to 2 d.p.
+- Bins: `min_E = -2*L*L`, delta_E = 1.
+
+The npz layout is the same as for q = 2 run 2.
+
+| File (`ConstantJ/q3/`) | Script and method | Contents |
+|---|---|---|
+| `run2_Cpeak.csv` + `_histograms.npz` | `fss_simulate.py 3 … C` | converged on the C peak; final-iteration histograms |
+| `run2_chipeak.csv` + `_histograms.npz` | `fss_simulate.py 3 … chi` | converged on the χ peak |
+| `run2_Dpeak.csv` + `_histograms.npz` | `fss_simulate.py 3 … D` | converged on the D peak |
+| `run2_*_summary.csv` | `fss_histogram_analysis.py`, with edge-flagged workers dropped | per L: C, χ, M2 and D at each peak |
+
+**Edge flags:** one worker at L = 128 in the C run (`Cpk`) and one at L = 128 in the D run
+(`Dpk`). Both were dropped.
+
+**Reproduce:** run from `Numba_Optimized/`:
+
+```bash
+/opt/miniconda3/envs/al_group_v2/bin/python fss_histogram_analysis.py 3 <out_dir> \
+  C=../data/ConstantJ/q3/run2_Cpeak_histograms.npz \
+  chi=../data/ConstantJ/q3/run2_chipeak_histograms.npz \
+  D=../data/ConstantJ/q3/run2_Dpeak_histograms.npz
+```
+
+Add `Lmin=32` for the L ≥ 32 fits.
+
+### q = 3 results (all L; errors are standard errors; σ deviation from exact; χ²/dof in brackets)
+
+| Quantity (exact) | C peak | χ peak | D peak |
+|---|---|---|---|
+| α/ν, pure power law (0.4) | 0.467(12) 5.6σ [2.2] | 0.501(12) 8.1σ [3.6] | 0.520(11) 11.2σ [0.2] |
+| γ/ν (26/15 = 1.7333) | 1.758(12) 2.1σ [0.2] | 1.763(6) 4.7σ [1.6] | 1.775(8) 5.0σ [0.7] |
+| β/ν (2/15 = 0.1333) | 0.1325(70) 0.1σ [0.2] | 0.1275(25) 2.3σ [1.2] | 0.1275(86) 0.7σ [0.4] |
+| ν (5/6 = 0.8333) | 0.829(13) 0.3σ [0.5] | 0.820(7) 1.9σ [1.8] | 0.821(6) 2.0σ [0.1] |
+
+T_c from the peak shift, with 1/ν fixed to the D-peak value 1.2175 (exact T_c = 0.99497):
+
+| Peak | T_c |
+|---|---|
+| C peak | 0.99500(16), 0.2σ |
+| χ peak | 0.99508(8), 1.2σ |
+| D peak | 0.99495(14), 0.2σ |
+
+**On α/ν:** the pure power law c ~ L^(α/ν) overestimates α/ν at every peak. Adding a constant
+background, c = A·L^(α/ν) + B, brings it in line:
+- At the D peak, a free exponent gives α/ν = 0.40 ± 0.12 with B ≈ −1.7 [χ²/dof 0.1].
+- With α/ν fixed to 0.4, all three peaks fit with B ≈ −1.3 to −1.7 [χ²/dof 1.9, 3.6 and 0.07 for
+  the C, χ and D peaks].
+
+The background fit is a scratch check only; it is not yet part of `fss_histogram_analysis.py`.
+
+### q = 3 analysis update: background fit and L ≥ 32 default (2026-11-22)
+
+`fss_histogram_analysis.py` has two changes:
+- **Background fit:** it now also fits ln c = ln(A·L^(α/ν) + B), in log-log over all L.
+- **Default L range:** for q = 3, 4 the two-parameter fits now default to `Lmin=32`, dropping
+  L = 24. q = 2 keeps every L. The reproduce command above therefore gives these numbers by
+  default.
+
+Results, with the background fit over all L and the other fits over L ≥ 32:
+
+| Quantity (exact) | C peak | χ peak | D peak |
+|---|---|---|---|
+| α/ν, pure power law, L ≥ 32 (0.4) | 0.434(18) 1.9σ [0.6] | 0.513(15) 7.5σ [4.2] | 0.515(15) 7.8σ [0.2] |
+| α/ν, + background B, all L (0.4) | 0.28(13) 0.9σ [2.3] | 0.45(14) 0.3σ [5.3] | 0.43(12) 0.3σ [0.02] |
+| γ/ν (1.7333) | 1.748(23) 0.6σ [0.1] | 1.761(9) 3.3σ [2.3] | 1.772(11) 3.4σ [1.0] |
+| β/ν (0.1333) | 0.131(12) 0.2σ [0.3] | 0.1283(33) 1.5σ [1.7] | 0.128(12) 0.4σ [0.5] |
+| ν (0.8333) | 0.842(26) 0.3σ [0.5] | 0.812(9) 2.4σ [1.7] | 0.819(9) 1.7σ [0.01] |
+
+T_c from the peak shift, with 1/ν fixed to the D-peak value 1.2215 (exact T_c = 0.99497):
+
+| Peak | T_c |
+|---|---|
+| C peak | 0.99499(21) |
+| χ peak | 0.99510(9) |
+| D peak | 0.99504(17) |
+
+- **Background B:** every fit finds B < 0, which is why the pure power law overestimates α/ν.
+- **Errors on the background α/ν:** ±0.12–0.14, so it shows consistency with 0.4 rather than
+  measuring it precisely.
+
+## q = 4 (peak-tracking only)
+
+The routine and analysis defaults are the same as for q = 3: edge-flagged workers dropped, the
+two-parameter fits over L ≥ 32, and the background fit over all L. All files use fixed sweeps and
+were generated on 2026-11-22.
+
+**Parameters:**
+- L = 24, 32, 64, 96, 128.
+- n_therm = 1000, n_meas = 10000, meas_steps = 1.
+- parallel_workers = 8, max_iters = 5.
+- Seed β = 1.09, which is ln(1+√4) = ln 3 = 1.09861 truncated to 2 d.p.
+- Bins: `min_E = -2*L*L`, delta_E = 1.
+
+| File (`ConstantJ/q4/`) | Script and method | Contents |
+|---|---|---|
+| `run2_Cpeak.csv` + `_histograms.npz` | `fss_simulate.py 4 … C` | converged on the C peak; final-iteration histograms |
+| `run2_chipeak.csv` + `_histograms.npz` | `fss_simulate.py 4 … chi` | converged on the χ peak |
+| `run2_Dpeak.csv` + `_histograms.npz` | `fss_simulate.py 4 … D` | converged on the D peak |
+| `run2_*_summary.csv` | `fss_histogram_analysis.py` | per L: C, χ, M2 and D at each peak |
+
+**Edge flags:** no worker's own peak was on the window edge.
+
+**Reproduce:** the same command as for q = 3, with `4` and the `q4/` paths.
+
+### q = 4 results (L ≥ 32; background fit over all L)
+
+Errors are 1σ fit uncertainties, weighted by standard errors. The σ values are deviations from
+exact, and the χ²/dof of each fit is in brackets.
+
+| Quantity (exact) | C peak | χ peak | D peak |
+|---|---|---|---|
+| α/ν, pure power law (1) | 0.753(26) 9.6σ [4.4] | 0.767(25) 9.5σ [0.3] | 0.770(15) 15.8σ [3.5] |
+| α/ν, + background B (1) | 0.81(11) 1.8σ [4.4] | 0.80(14) 1.4σ [0.3] | 0.81(10) 1.9σ [3.4] |
+| γ/ν (1.75) | 1.782(19) 1.7σ [2.4] | 1.797(16) 2.8σ [0.2] | 1.812(11) 5.8σ [3.0] |
+| β/ν (0.125) | 0.113(9) 1.3σ [1.5] | 0.1280(36) 0.8σ [1.3] | 0.117(12) 0.6σ [0.6] |
+| ν (2/3) | 0.730(17) 3.6σ | 0.714(10) 4.6σ | 0.709(8) 5.2σ |
+
+T_c from the peak shift, with 1/ν fixed to the D-peak value 1.4103 (exact T_c = 1/ln 3 = 0.91024):
+
+| Peak | T_c |
+|---|---|
+| C peak | 0.91012(6), 2.0σ |
+| χ peak | 0.91035(7), 1.7σ |
+| D peak | 0.91009(10), 1.5σ |
+
+**Log corrections (scratch check, not in the analysis script):** q = 4 has the known
+multiplicative logarithmic corrections:
+- c ~ L·(ln L)^(−3/2)
+- χ ~ L^(7/4)·(ln L)^(−1/8)
+- ⟨m²⟩ ~ L^(−1/4)·(ln L)^(1/8)
+- D ~ L^(3/2)·(ln L)^(−3/4)
+
+Dividing them out over-corrects at every peak, for L ≥ 32:
+
+| Quantity | Without the correction | With the correction |
+|---|---|---|
+| α/ν | 0.75–0.77 | 1.12–1.14 |
+| ν | 0.71–0.73 | 0.63–0.65 |
+| γ/ν | 1.78–1.81 | 1.81–1.84 |
+
+The exact values for α/ν and ν lie between the uncorrected and log-corrected fits. This is the
+expected q = 4 behaviour at these L: subleading (ln ln L)/ln L terms are large, so the leading
+correction alone does not fix it.
