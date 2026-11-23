@@ -17,7 +17,8 @@ default) or "pkavg" (peak of the realization-averaged curves).
 Panels (one series per peak, all observables at that peak's beta(L)):
     c = C/L^2 vs ln L : for q = 2, c = a_k + b_k ln(1 + f ln L) with f shared by the three peaks
                         (solid; the random-bond Ising form) and a + b ln L per peak (dotted);
-                        for q > 2, a power law L^(alpha/nu) over L >= Lmin
+                        for q > 2, a power law L^(alpha/nu) (solid) and a + b ln L (dotted),
+                        both over L >= Lmin
     L^2 chi, <m^2>, D : power laws over L >= Lmin, with the 2D Ising slope for reference (grey)
     T_peak vs L^(-1/nu): T_c + a L^(-1/nu), 1/nu fixed to the D-peak value, vs the exact self-dual T_c
     fitted values vs 2D Ising
@@ -85,7 +86,10 @@ if __name__ == "__main__":
     for k, (point, (name, color, marker)) in enumerate(series.items()):
         L, mean, err = data[point]
         c, c_err = mean["C"]/L**2, err["C"]/L**2
-        ax.errorbar(L, c, yerr = c_err, fmt = marker, ms = 7, color = color, capsize = 3, label = name)
+        keep = L >= L_min
+        ax.errorbar(L[keep], c[keep], yerr = c_err[keep], fmt = marker, ms = 7, color = color, capsize = 3, label = name)
+        if (~keep).any():
+            ax.errorbar(L[~keep], c[~keep], yerr = c_err[~keep], fmt = marker, ms = 7, mfc = "none", color = color, capsize = 3)
         if q == 2:
             a, b = pairs[k]
             ax.plot(L_line, a + b*np.log(1 + f*np.log(L_line)), color = color, lw = 2, ls = "-")
@@ -93,9 +97,11 @@ if __name__ == "__main__":
             ax.plot(L_line, intercept + slope*np.log(L_line), color = color, lw = 1.2, ls = ":")
             fitted[point]["c"] = (b, np.nan)
         else:
-            keep = L >= L_min
+            L_fit = L_line[L_line >= L[keep].min()*0.9]
             A, x, x_err = power_fit(L[keep], c[keep], c_err[keep])
-            ax.plot(L_line[L_line >= L[keep].min()*0.9], A*L_line[L_line >= L[keep].min()*0.9]**x, color = color, lw = 2, ls = "-")
+            ax.plot(L_fit, A*L_fit**x, color = color, lw = 2, ls = "-")
+            slope, intercept = np.polyfit(np.log(L[keep]), c[keep], 1, w = 1/c_err[keep])
+            ax.plot(L_fit, intercept + slope*np.log(L_fit), color = color, lw = 1.2, ls = ":")
             fitted[point]["c"] = (x, x_err)
     ax.set_xscale("log")
     ax.set_ylabel(r"$c = C/L^2$ (per spin)")
@@ -105,7 +111,7 @@ if __name__ == "__main__":
                      fontsize = 9)
     else:
         ax.set_yscale("log")
-        ax.set_title(r"Heat capacity, fit $L^{\alpha/\nu}$", fontsize = 10)
+        ax.set_title(r"Heat capacity: solid $L^{\alpha/\nu}$, dotted $a + b\ln L$", fontsize = 10)
 
     # chi, M2, D power laws
     panels = {"chi": (lambda L, m: m["chi"]*L**2, lambda L, e: e["chi"]*L**2, r"$L^2\chi$ (per-spin $\chi$)",
