@@ -144,8 +144,10 @@ def analyse_run(q, npz_path, peaked):
 
 
 def exponent_fits(q, L, mean, err, L_min):
-    '''Returns {name: (value, error, chi2_red)} for one peak and one averaging scheme.'''
-    keep = L >= L_min
+    '''Returns {name: (value, error, chi2_red)} for one peak and one averaging scheme.
+    Sizes without a value (no window overlap for the peak of avg) are left out of every fit.'''
+    finite = np.all([np.isfinite(mean[o]) for o in observables], axis = 0)
+    keep = (L >= L_min) & finite
     out = {}
     c, c_err = mean["C"]/L**2, err["C"]/L**2
     out["c slope vs ln L"] = fit(np.log(L[keep]), c[keep], c_err[keep])
@@ -154,7 +156,7 @@ def exponent_fits(q, L, mean, err, L_min):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             try:
-                out["alpha/nu (+B)"] = fit_power_background(L, c, c_err, 0.2)
+                out["alpha/nu (+B)"] = fit_power_background(L[finite], c[finite], c_err[finite], 0.2)
             except RuntimeError:
                 out["alpha/nu (+B)"] = (np.nan, np.nan, np.nan)
     chi_full, chi_err = mean["chi"]*L**2, err["chi"]*L**2
