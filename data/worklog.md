@@ -747,3 +747,69 @@ T_c from peak shift, 1/nu fixed to the D-peak value of the same scheme; exact se
   D / avg of peaks     T_c = 1.442162 +- 0.000238 (2.2 sig) [0.17]
   D / peak of avg      T_c = 1.441981 +- 0.000225 (3.2 sig) [0.89]
 ```
+
+### `BimodalJ/q5_r2_n45/` (q = 5, J1 = 1, J2 = 2, 45 realizations; generated 2026-11-23)
+
+Same method and file set as the other `_n45` runs. Pure q = 5 is weakly first order. `fits.txt`
+is the printed output of `random_fss_analysis.py 5 1 2 …`, saved unedited. The figure is
+`figures/bimodal_q5_r2_n45_peak_tracking_fss.png`, which uses the average of peaks.
+
+Reading:
+- **T_c:** agrees with the exact self-dual value at all three peaks.
+- **Exponents:** not Ising at these L. γ/ν and ν are well below their Ising values at every
+  peak, β/ν differs between peaks, and hyperscaling holds at the χ and D peaks but not at the C
+  peak.
+- **Interpretation:** effective exponents far from the random fixed point at r = 2 and L ≤ 128.
+
+Run header (from `Cpeak_histograms.npz`):
+
+```
+q = 5, bimodal random bonds P(J) = 0.5 delta(J - 1.0) + 0.5 delta(J - 2.0), fixed fraction (exactly half J1)
+periodic L x L square lattice
+L_array = [24, 32, 64, 96, 128]
+n_realizations = 45 (one worker each, 9 threads), disorder seed = 0 + 1000*L + r
+n_therm = 1000, n_meas = 10000, meas_steps = 1, max_iters = 5, method = C
+stopping: per realization, |delta beta_peak| <= std of beta_peak over all realizations (random_bond.py)
+exact self-dual beta_c = 0.8073221875617985; seed beta = 0.8 (truncated to 2 d.p.)
+histogram bins: min_E = -L^2 (J1 + J2), max_E = 0, delta_E = J1 = 1.0
+C total (per-spin c = C/L^2); chi as returned by the code (per-spin chi = L^2 * chi); M2 = <m^2>; D = d ln<m^2>/d beta
+values at each realization's own peak; *_std = std over realizations (not standard error)
+generated 2026-11-23
+L, beta, beta_std, C, C_std, chi, chi_std, M2, M2_std, D, D_std
+```
+
+`fits.txt`:
+
+```
+NOTE C run, L = 24: 1 realizations stopped at max_iters
+NOTE C run, L = 96: 4 realizations stopped at max_iters
+NOTE C run, L = 96: 1 edge-flagged realization peaks dropped (avg of peaks)
+NOTE C run, L = 128: 5 realizations stopped at max_iters
+NOTE C run, L = 128: 2 edge-flagged realization peaks dropped (avg of peaks)
+NOTE C run, L = 128: reweighting windows do not overlap; no peak of avg
+NOTE chi run, L = 128: 1 realizations stopped at max_iters
+NOTE chi run, L = 128: reweighting windows do not overlap; no peak of avg
+NOTE D run, L = 32: 1 realizations stopped at max_iters
+NOTE D run, L = 96: peak of averaged D is on the edge of the window overlap
+NOTE D run, L = 128: 1 realizations stopped at max_iters
+NOTE D run, L = 128: reweighting windows do not overlap; no peak of avg
+
+q = 5, J1 = 1.0, J2 = 2.0; two-parameter fits over L >= 32; +B fit over all L
+value +- error (deviation from the 2D Ising value in sigma, where one applies) [chi2_red]
+                   Ising                C / avg of peaks                 C / peak of avg              chi / avg of peaks               chi / peak of avg                D / avg of peaks                 D / peak of avg
+c slope vs ln L        -         8.4766 +- 0.4385 [0.30]         7.8770 +- 0.5437 [0.00]         8.9125 +- 0.4093 [0.03]         8.6596 +- 0.5253 [0.20]         7.1512 +- 0.3140 [0.02]         6.3703 +- 0.3179 [1.98]
+alpha/nu               -         0.4506 +- 0.0214 [0.65]         0.4467 +- 0.0285 [0.70]         0.4773 +- 0.0197 [1.27]         0.4954 +- 0.0266 [0.26]         0.4910 +- 0.0194 [1.63]         0.4614 +- 0.0213 [6.16]
+alpha/nu (+B)          -         0.0004 +- 0.2514 [0.50]         0.0003 +- 0.2519 [0.62]         0.1009 +- 0.1477 [0.05]         0.1044 +- 0.2014 [0.08]         0.0804 +- 0.1427 [0.04]         0.0003 +- 0.0973 [2.00]
+gamma/nu          1.7500   1.5693 +- 0.0221 (8.2) [0.09]   1.5642 +- 0.0303 (6.1) [0.03]   1.6166 +- 0.0170 (7.8) [0.58]   1.6149 +- 0.0246 (5.5) [0.02]   1.6112 +- 0.0188 (7.4) [0.98]   1.5897 +- 0.0200 (8.0) [1.53]
+beta/nu           0.1250   0.1313 +- 0.0081 (0.8) [0.59]   0.1192 +- 0.0116 (0.5) [1.72]   0.1654 +- 0.0047 (8.6) [3.31]   0.1492 +- 0.0053 (4.5) [2.72]   0.1741 +- 0.0102 (4.8) [1.52]   0.1656 +- 0.0121 (3.4) [0.82]
+1/nu              1.0000   1.1295 +- 0.0245 (5.3) [0.08]   1.1156 +- 0.0367 (3.1) [0.06]  1.1816 +- 0.0167 (10.9) [0.42]   1.1824 +- 0.0236 (7.7) [0.01]   1.1670 +- 0.0186 (9.0) [1.11]   1.1551 +- 0.0243 (6.4) [1.98]
+nu = 1/(1/nu)     1.0000          0.8854 +- 0.0192 (6.0)          0.8964 +- 0.0295 (3.5)         0.8463 +- 0.0120 (12.8)          0.8458 +- 0.0169 (9.1)         0.8569 +- 0.0137 (10.5)          0.8657 +- 0.0182 (7.4)
+
+T_c from peak shift, 1/nu fixed to the D-peak value of the same scheme; exact self-dual T_c = 1.238663
+  C / avg of peaks     T_c = 1.238442 +- 0.000193 (1.1 sig) [1.86]
+  C / peak of avg      T_c = 1.238028 +- 0.000317 (2.0 sig) [3.75]
+  chi / avg of peaks   T_c = 1.238977 +- 0.000150 (2.1 sig) [2.97]
+  chi / peak of avg    T_c = 1.238515 +- 0.000160 (0.9 sig) [6.55]
+  D / avg of peaks     T_c = 1.239189 +- 0.000241 (2.2 sig) [1.54]
+  D / peak of avg      T_c = 1.238910 +- 0.000146 (1.7 sig) [3.91]
+```
