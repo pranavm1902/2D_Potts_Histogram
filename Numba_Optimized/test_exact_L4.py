@@ -32,12 +32,12 @@ def enumerate_exact(L, q, beta):
 @njit
 def wolff_stats(L, q, beta, n_therm, n_meas, single_cluster):
     J = np.ones((2, L, L)); add_prob = 1 - np.exp(-beta*J)
-    lat = init_spins(L, q)
+    lat = init_spins(L, q); stack = np.empty(L*L, dtype=np.int64)
     E1 = 0.0; E2 = 0.0; M1 = 0.0; M2 = 0.0
     n_clusters = thermalize(L, q, add_prob, lat, n_therm)
     for i in range(n_meas):
         if single_cluster:
-            wolff_sweep(L, q, add_prob, lat)
+            wolff_sweep(L, q, add_prob, lat, stack)
         else:
             lattice_sweep(L, q, add_prob, lat, n_clusters)
         E = calculate_energy(lat, J); m = calculate_magnetization(q, lat)

@@ -46,84 +46,95 @@ def init_spins(L: int, q: int):
 @njit
 def flip(seed: int, q: int):
     ''' Helper function for the wolff sweep.
-    Chooses from the remaining q-1 states to flip seed to'''
-    random = seed
+    Chooses uniformly from the remaining q-1 states to flip seed to:
+    draws k in {0, ..., q-2} and skips over seed.'''
 
-    available_spins = np.ones(q-1, dtype = np.int32)
-    for i in range(1, q+1):
-        if i < seed:
-            available_spins[i-1] = i
-        elif i>seed:
-            available_spins[i-2] = i
-        else:
-            continue
-    
-    random = available_spins[np.random.randint(0, q-1)]
-    return random
-    
+    k = np.random.randint(0, q-1)
+    if k + 1 < seed:
+        return k + 1
+    return k + 2
+
 @njit
-def flip_cluster(L: int, 
-                 stack: list, 
-                 seed_value: int, 
-                 to_flip: int, 
+def flip_cluster(L: int,
+                 stack: npt.NDArray[np.int64],
+                 seed_value: int,
+                 to_flip: int,
                  add_prob: npt.NDArray[np.float64],
                  lattice: npt.NDArray[np.int32]):
-    ''' 
+    '''
     Recursive step for the Wolff cluster algorithm.
     Adds neighbours to a cluster, then flips, until the stack is exhausted.
-    
-    Stack is a list of indices of spins in the cluster.
-    
+
+    stack is a pre-allocated array of length L^2 holding flat indices row*L + col of the
+    spins still to be processed. On entry stack[0] holds the (already flipped) seed. Every spin
+    is flipped as it is pushed, so it can never be pushed twice and L^2 entries always suffice.
+
     to_flip is the value to flip the spins to.
-    
+
     Returns the number of spin flips performed, cluster_size (int)'''
 
     cluster_size = 0
-    
-    while stack:
-        spin_index = stack.pop()
+    n_stack = 1
+
+    while n_stack > 0:
+        n_stack -= 1
+        spin_index = stack[n_stack]
         cluster_size += 1
 
-        (row, col) = spin_index
+        row = spin_index//L
+        col = spin_index - row*L
+        row_up = row - 1 if row > 0 else L - 1
+        row_down = row + 1 if row < L - 1 else 0
+        col_left = col - 1 if col > 0 else L - 1
+        col_right = col + 1 if col < L - 1 else 0
 
-        #add aligned row neighbours first
-        for i in [-1, 1]:
-            row_neighbour = ((row + i)%L, col)
-            if lattice[row_neighbour] == seed_value:
-                prob_ij = (0, min(row, row+i), col)
-                p = add_prob[prob_ij]
-                if np.random.uniform() < p:
-                    lattice[row_neighbour] = to_flip
-                    stack.append(row_neighbour)
+        #add aligned row neighbours first. The bond (a, b)-(a+1, b) is stored at [0, a, b]
+        if lattice[row_up, col] == seed_value:
+            if np.random.uniform() < add_prob[0, row_up, col]:
+                lattice[row_up, col] = to_flip
+                stack[n_stack] = row_up*L + col
+                n_stack += 1
 
-        #then add aligned column neighbours
-        for i in [-1, 1]:
-            col_neighbour = (row, (col+i)%L)
-            if lattice[col_neighbour] == seed_value:
-                prob_ij = (1, row, min(col, col +i))
-                p = add_prob[prob_ij]
-                if np.random.uniform() < p:
-                    lattice[col_neighbour] = to_flip
-                    stack.append(col_neighbour)
+        if lattice[row_down, col] == seed_value:
+            if np.random.uniform() < add_prob[0, row, col]:
+                lattice[row_down, col] = to_flip
+                stack[n_stack] = row_down*L + col
+                n_stack += 1
+
+        #then add aligned column neighbours. The bond (a, b)-(a, b+1) is stored at [1, a, b]
+        if lattice[row, col_left] == seed_value:
+            if np.random.uniform() < add_prob[1, row, col_left]:
+                lattice[row, col_left] = to_flip
+                stack[n_stack] = row*L + col_left
+                n_stack += 1
+
+        if lattice[row, col_right] == seed_value:
+            if np.random.uniform() < add_prob[1, row, col]:
+                lattice[row, col_right] = to_flip
+                stack[n_stack] = row*L + col_right
+                n_stack += 1
 
     return cluster_size
 
 @njit
-def wolff_sweep(L: int, q: int, add_prob: npt.NDArray[np.float64], lattice: npt.NDArray[np.int32]):
+def wolff_sweep(L: int, q: int, add_prob: npt.NDArray[np.float64], lattice: npt.NDArray[np.int32],
+                stack: npt.NDArray[np.int64]):
     '''
     Does a single sweep (finding one cluster and flipping it) using the Wolff cluster method.
     Note that all changes to the array are made in-place. Also returns a cluster size cluster_size (int)
+
+    stack is a work array of length L^2 (see flip_cluster), allocated once by the caller and reused.
     '''
 
     # Choose a random spin site.
     row, col = np.random.randint(L), np.random.randint(L)
-    seed_index = (row, col)
     seed = lattice[row, col]
     to_flip = flip(seed, q)
 
-    lattice[seed_index] = to_flip
+    lattice[row, col] = to_flip
+    stack[0] = row*L + col
 
-    cluster_size = flip_cluster(L, [seed_index], seed, to_flip, add_prob, lattice)
+    cluster_size = flip_cluster(L, stack, seed, to_flip, add_prob, lattice)
     return cluster_size
 
 @njit
@@ -135,10 +146,11 @@ def adaptive_sweep(L, q, add_prob, lattice):
     adaptive sweep is NOT Boltzmann distributed (it is biased towards order).
     Use only for thermalization; measure after lattice_sweep instead.'''
 
+    stack = np.empty(L*L, dtype = np.int64)
     num_spins_flipped = 0
     num_clusters = 0
     while num_spins_flipped < 0.7*L**2:
-        num_spins_flipped += wolff_sweep(L, q, add_prob, lattice)
+        num_spins_flipped += wolff_sweep(L, q, add_prob, lattice, stack)
         num_clusters += 1
 
     return (num_clusters, num_spins_flipped)
@@ -170,8 +182,9 @@ def lattice_sweep(L, q, add_prob, lattice, n_clusters):
     Because n_clusters does not depend on the clusters drawn, measuring after
     each lattice_sweep samples the Boltzmann distribution.'''
 
+    stack = np.empty(L*L, dtype = np.int64)
     for i in range(n_clusters):
-        wolff_sweep(L, q, add_prob, lattice)
+        wolff_sweep(L, q, add_prob, lattice, stack)
 
     return
 
@@ -218,18 +231,46 @@ def calculate_magnetization(q: int,
     return (q*rho-1)/(q-1)
 
 @njit
-def measure_sweep(E: float, E_square: float, M:float, 
-                  lattice:npt.NDArray[np.int32], 
-                  J: npt.NDArray[np.float64], 
+def measure_energy_and_magnetization(q: int,
+                                     lattice: npt.NDArray[np.int32],
+                                     J: npt.NDArray[np.float64]):
+    '''Master measurement: computes the energy (as calculate_energy) and the order parameter
+    (as calculate_magnetization) of a given lattice in a single pass over the spins.
+    Returns (E, m).'''
+
+    L = lattice.shape[0]
+    E = 0.0
+    M_i = np.zeros(q, dtype = np.float64)
+
+    for i in range(L):
+        i_next = i + 1 if i < L - 1 else 0
+        for j in range(L):
+            spin = lattice[i, j]
+            M_i[spin-1] += 1.0
+
+            if spin == lattice[i_next, j]:
+                E += -1*J[0, i, j]
+
+            j_next = j + 1 if j < L - 1 else 0
+            if spin == lattice[i, j_next]:
+                E += -1*J[1, i, j]
+
+    rho = 1/(L**2)*np.max(M_i)
+    return (E, (q*rho-1)/(q-1))
+
+@njit
+def measure_sweep(E: float, E_square: float, M:float,
+                  lattice:npt.NDArray[np.int32],
+                  J: npt.NDArray[np.float64],
                   q: int):
     ''' Calculate stats for a single sweep and updates
     E, E_square and M'''
 
-    Es = calculate_energy(lattice, J)
+    (Es, Ms) = measure_energy_and_magnetization(q, lattice, J)
 
     E += Es
     E_square += Es**2
-    M += calculate_magnetization(q, lattice)
+    M += Ms
 
     return (E, E_square, M)
 
