@@ -85,6 +85,37 @@ cross-check. `seek_transition_temperature` seeded at β_c reports values at the 
 so never use its CSV output for fixed-β exponents. `fss_compare.py` gives the q = 2
 biased-vs-fixed figure.
 
+## Random-bond routine (bimodal J)
+
+Model: P(J) = 0.5 δ(J − J1) + 0.5 δ(J − J2), J1 = 1, J2 = r (an integer). Self-dual, so the exact
+β_c solves (e^(βJ1) − 1)(e^(βJ2) − 1) = q (`tools.bimodal_beta_c`). Focus on r = 2.
+
+1. **Three peak runs:** `Numba_Optimized/random_simulate.py q J1 J2 out.csv method=C|chi|D
+   n_realizations=N`.
+   - One worker per disorder realization, with N realizations per L (45 is the current
+     standard). Realizations run as at most 9 Numba threads, never all cores.
+   - Each realization has exactly half J1 and half J2 bonds (`fixed_fraction=True`). Seeds are
+     1000·L + r, so the C, χ and D runs see the same J configurations.
+   - Converged by `random_bond.converge_random_transition_temperature`, seeded at the exact β_c
+     truncated to 2 d.p. A realization stops once its peak moves by ≤ the std of β_peak over all
+     realizations, or at max_iters (flagged).
+   - Bins are exact (`tools.compute_bimodal_bins`: delta_E = J1). Same L, n_therm, n_meas as
+     for uniform J.
+2. **Analysis:** `Numba_Optimized/random_fss_analysis.py q J1 J2 out_dir C=<npz> chi=<npz> D=<npz>
+   > fits.txt`.
+   - **The disorder average is the average of peaks.** Each realization's own peak is found and
+     all observables are read there, then averaged over realizations (error std/√n,
+     edge-flagged peaks dropped). This is the same procedure as for uniform-J workers.
+   - The script also prints the peak of the realization-averaged curves. That is a cross-check
+     only, and it breaks down at strong disorder (windows stop overlapping).
+   - Fits are the same as for uniform J. For q = 2 the heat capacity is fitted as a + b ln L
+     (α = 0). The reference is the 2D Ising class (ν = 1, γ/ν = 7/4, β/ν = 1/8), and T_c is
+     compared with the exact self-dual value.
+3. **Figure:** `Numba_Optimized/random_plot_peaks.py q J1 J2 out.png C=<summary> chi=<summary>
+   D=<summary>` (scheme=avgpk by default).
+4. **Save and log:** save to `data/BimodalJ/q{q}_r{r}[_n{N}]/` with `fits.txt` (the script
+   output, unedited), and include it verbatim in `data/worklog.md`.
+
 ## Physics and code conventions
 
 Match the existing code style: `@njit` functions, `'''` docstrings, `npt.NDArray` type hints.
