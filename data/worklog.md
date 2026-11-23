@@ -813,3 +813,87 @@ T_c from peak shift, 1/nu fixed to the D-peak value of the same scheme; exact se
   D / avg of peaks     T_c = 1.239189 +- 0.000241 (2.2 sig) [1.54]
   D / peak of avg      T_c = 1.238910 +- 0.000146 (1.7 sig) [3.91]
 ```
+
+### `BimodalJ/q8_r2_n20_m1e5/` (q = 8, J1 = 1, J2 = 2; C peak only; generated 2026-11-23)
+
+This is the comparison run for Chen, Ferrenberg & Landau, PRE 52, 1377 (1995), who used q = 8
+with r = 2 and L ≤ 128.
+- **Realizations:** 20 disorder realizations, one worker each.
+- **Run length:** n_meas = 1e5 sweeps with meas_steps = 3, i.e. 10× the standard run length,
+  giving 33,334 recorded measurements per histogram.
+- **Runs:** only the C-peak run was made, at the user's request to save time, so there are no
+  χ- or D-peak files.
+
+Files:
+- **`Cpeak.csv`, `Cpeak_histograms.npz`, `Cpeak_summary.csv`:** same format as the other bimodal
+  runs.
+- **`fits.txt`:** printed output of `random_fss_analysis.py 8 1 2 … C=Cpeak_histograms.npz`, saved
+  unedited. It has only the C-peak columns, and its T_c block is empty because there is no
+  D-peak run.
+- **`diagnostics.txt`:** printed output of
+  `random_peak_diagnostics.py 8 1 2 peak=C histograms=… summary=…`, saved unedited. It contains:
+  - T_c from the C-peak shift, with 1/ν from D at the C peak;
+  - the fluctuation fraction (⟨m²⟩ − ⟨m⟩²)/⟨m²⟩ per L;
+  - double-peaked P(E) counts.
+
+Why this run: the earlier q = 8 runs with 1e4 sweeps (1 worker × 45 realizations, and 5 workers ×
+20, both kept only in the scratchpad) were under-sampled:
+- Workers with identical J and β disagreed 3–10× more than uniform-J workers.
+- Many P(E) were double-peaked.
+- γ/ν came out about 1.3, hyperscaling failed, and T_c was 6–7σ low.
+
+Reading:
+- **Fixed by the 10× longer runs:** strictly double-peaked P(E) disappear (consistent with Chen
+  et al.). β/ν and ν are Ising-like, and T_c is 2.5σ from exact.
+- **Not fixed:** γ/ν is still about 1.34 and hyperscaling still fails. The fluctuation fraction
+  falls with L (flat at about 0.10 for q = 2 and 3) and was still rising with run length at
+  L ≥ 64, so χ may not be converged in run length yet.
+
+Run header (from `Cpeak_histograms.npz`):
+
+```
+q = 8, bimodal random bonds P(J) = 0.5 delta(J - 1.0) + 0.5 delta(J - 2.0), fixed fraction (exactly half J1)
+periodic L x L square lattice
+L_array = [24, 32, 64, 96, 128]
+n_realizations = 20, workers per realization = 1 (9 threads), disorder seed = 0 + 1000*L + r
+n_therm = 1000, n_meas = 100000, meas_steps = 3, max_iters = 5, method = C
+stopping: per realization, |delta beta_peak| <= std of beta_peak over all realizations (random_bond.py)
+exact self-dual beta_c = 0.9201852712982231; seed beta = 0.92 (truncated to 2 d.p.)
+histogram bins: min_E = -L^2 (J1 + J2), max_E = 0, delta_E = J1 = 1.0
+C total (per-spin c = C/L^2); chi as returned by the code (per-spin chi = L^2 * chi); M2 = <m^2>; D = d ln<m^2>/d beta
+values at each realization's own peak (worker-averaged if workers > 1); *_std = std over realizations (not standard error)
+generated 2026-11-23
+L, beta, beta_std, C, C_std, chi, chi_std, M2, M2_std, D, D_std
+```
+
+`fits.txt`:
+
+```
+NOTE C run, L = 96: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 128: reweighting windows do not overlap; no peak of avg
+
+q = 8, J1 = 1.0, J2 = 2.0; two-parameter fits over L >= 32; +B fit over all L
+value +- error (deviation from the 2D Ising value in sigma, where one applies) [chi2_red]
+                   Ising                C / avg of peaks                 C / peak of avg
+c slope vs ln L        -        25.1357 +- 3.2107 [1.36]                nan +- nan [nan]
+alpha/nu               -         0.4782 +- 0.0544 [2.39]                nan +- nan [nan]
+alpha/nu (+B)          -         0.0003 +- 0.2033 [1.45]                nan +- nan [nan]
+gamma/nu          1.7500   1.3351 +- 0.0581 (7.1) [1.22]                nan +- nan [nan]
+beta/nu           0.1250   0.1172 +- 0.0134 (0.6) [0.35]                nan +- nan [nan]
+1/nu              1.0000   1.0426 +- 0.0554 (0.8) [1.49]                nan +- nan [nan]
+nu = 1/(1/nu)     1.0000          0.9591 +- 0.0510 (0.8)                nan +- nan (nan)
+```
+
+`diagnostics.txt`:
+
+```
+q = 8, J1 = 1.0, J2 = 2.0; C peak, average of peaks, fits over L >= 32
+1/nu from D at the C peak = 1.0426 +- 0.0554 [chi2_red 1.49]
+T_c = 1.085985 +- 0.000300  (exact self-dual T_c = 1.086738, deviation 2.5 sigma) [chi2_red 3.03]
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak; double-peaked P(E) at each worker's own peak
+  L =  24: fluctuation fraction 0.1811; double-peaked 8/20 (dip < 80%), 0/20 (dip < 50%)
+  L =  32: fluctuation fraction 0.1725; double-peaked 6/20 (dip < 80%), 0/20 (dip < 50%)
+  L =  64: fluctuation fraction 0.1393; double-peaked 7/20 (dip < 80%), 0/20 (dip < 50%)
+  L =  96: fluctuation fraction 0.1034; double-peaked 0/20 (dip < 80%), 0/20 (dip < 50%)
+  L = 128: fluctuation fraction 0.0928; double-peaked 1/20 (dip < 80%), 0/20 (dip < 50%)
+```
