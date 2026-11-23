@@ -23,6 +23,65 @@ Wolff2DPotts.py. All realizations share central_energies (true for fixed-fractio
 The number of threads is set by the caller (numba.set_num_threads).'''
 
 
+@njit
+def find_single_variable_peak(histogram: npt.NDArray[np.float64],
+                              beta: float,
+                              central_energies: npt.NDArray[np.float64],
+                              peak_out: npt.NDArray[np.float64],
+                              method = "C"):
+
+    '''Peak search on one variable only. The histogram (collected at beta) is reweighted to 100
+    points in beta +- 1/sigma_E, as in seek_transition_temperature, but only the method variable
+    ("C", "chi" or "D") is computed on that grid. The other observables are then evaluated once,
+    at the peak. Writes (beta_peak, C, chi, M2, D) into peak_out.
+
+    Gives the same values as computing all three variables on the grid and reading them at the
+    peak index: the reweighting at each beta does not depend on the other grid points.'''
+
+    #calculate the std dev of the energy at this temperature
+    P_e_0, mag_0 = reweight_and_extend_histogram(
+        histogram, beta, np.array([beta]), central_energies
+    )
+    E, E_square, C = compute_extended_heat_capacity_and_energy(P_e_0, central_energies,
+                                                               np.array([beta]))
+
+    std_E = np.sqrt(E_square[0] - E[0]**2)
+    if std_E == 0:
+        std_E = 3
+
+    inverse_std_E = 1/std_E
+
+    extended_betas = np.linspace(beta-inverse_std_E, beta+inverse_std_E, 100)
+
+    extended_histogram, mag_array = reweight_and_extend_histogram(
+        histogram, beta, extended_betas, central_energies
+    )
+
+    if method == "C":
+        peak_var = compute_extended_heat_capacity_and_energy(
+            extended_histogram, central_energies, extended_betas
+        )[-1]
+    elif method == "D":
+        peak_var = compute_extended_log_derivative(extended_histogram, mag_array, central_energies)
+    else:
+        peak_var = compute_extended_magnetization(extended_histogram, mag_array, extended_betas)[-1]
+
+    beta_idx, beta_c = find_critical_temperature(extended_betas, peak_var)
+
+    # all observables at the peak only
+    beta_peak = np.array([beta_c])
+    P_peak = extended_histogram[beta_idx:beta_idx+1, :]
+    C_peak = compute_extended_heat_capacity_and_energy(P_peak, central_energies, beta_peak)[-1]
+    M, M_squared, chi = compute_extended_magnetization(P_peak, mag_array, beta_peak)
+    log_derivative = compute_extended_log_derivative(P_peak, mag_array, central_energies)
+
+    peak_out[0] = beta_c
+    peak_out[1] = C_peak[0]
+    peak_out[2] = chi[0]
+    peak_out[3] = M_squared[0]
+    peak_out[4] = log_derivative[0]
+
+
 @njit(parallel = True)
 def seek_random_transition_temperature(L: int, q: int,
                                        J_realizations: npt.NDArray[np.float64],
@@ -55,49 +114,7 @@ def seek_random_transition_temperature(L: int, q: int,
             meas_steps
         )
         histograms_out[r, :, :] = histogram
-
-        #calculate the std dev of the energy at this temperature
-        P_e_0, mag_0 = reweight_and_extend_histogram(
-            histogram, beta, np.array([beta]), central_energies
-        )
-        E, E_square, C = compute_extended_heat_capacity_and_energy(P_e_0, central_energies,
-                                                                   np.array([beta]))
-
-        std_E = np.sqrt(E_square[0] - E[0]**2)
-        if std_E == 0:
-            std_E = 3
-
-        inverse_std_E = 1/std_E
-
-        extended_betas = np.linspace(beta-inverse_std_E, beta+inverse_std_E, 100)
-
-        extended_histogram, mag_array = reweight_and_extend_histogram(
-            histogram, beta, extended_betas, central_energies
-        )
-
-        average_C = compute_extended_heat_capacity_and_energy(
-            extended_histogram, central_energies,
-            extended_betas
-        )[-1]
-
-        M, M_squared, chi = compute_extended_magnetization(
-            extended_histogram, mag_array, extended_betas
-        )
-        log_derivative = compute_extended_log_derivative(extended_histogram, mag_array, central_energies)
-
-        peak_var = chi
-        if method == "C":
-            peak_var = average_C
-        elif method == "D":
-            peak_var = log_derivative
-
-        beta_idx, beta_c = find_critical_temperature(extended_betas, peak_var)
-
-        peaks_out[r, 0] = beta_c
-        peaks_out[r, 1] = average_C[beta_idx]
-        peaks_out[r, 2] = chi[beta_idx]
-        peaks_out[r, 3] = M_squared[beta_idx]
-        peaks_out[r, 4] = log_derivative[beta_idx]
+        find_single_variable_peak(histogram, beta, central_energies, peaks_out[r], method)
 
 
 @njit
@@ -183,49 +200,7 @@ def single_worker_peak(L: int, q: int,
         meas_steps
     )
     histogram_out[:, :] = histogram
-
-    #calculate the std dev of the energy at this temperature
-    P_e_0, mag_0 = reweight_and_extend_histogram(
-        histogram, beta, np.array([beta]), central_energies
-    )
-    E, E_square, C = compute_extended_heat_capacity_and_energy(P_e_0, central_energies,
-                                                               np.array([beta]))
-
-    std_E = np.sqrt(E_square[0] - E[0]**2)
-    if std_E == 0:
-        std_E = 3
-
-    inverse_std_E = 1/std_E
-
-    extended_betas = np.linspace(beta-inverse_std_E, beta+inverse_std_E, 100)
-
-    extended_histogram, mag_array = reweight_and_extend_histogram(
-        histogram, beta, extended_betas, central_energies
-    )
-
-    average_C = compute_extended_heat_capacity_and_energy(
-        extended_histogram, central_energies,
-        extended_betas
-    )[-1]
-
-    M, M_squared, chi = compute_extended_magnetization(
-        extended_histogram, mag_array, extended_betas
-    )
-    log_derivative = compute_extended_log_derivative(extended_histogram, mag_array, central_energies)
-
-    peak_var = chi
-    if method == "C":
-        peak_var = average_C
-    elif method == "D":
-        peak_var = log_derivative
-
-    beta_idx, beta_c = find_critical_temperature(extended_betas, peak_var)
-
-    peak_out[0] = beta_c
-    peak_out[1] = average_C[beta_idx]
-    peak_out[2] = chi[beta_idx]
-    peak_out[3] = M_squared[beta_idx]
-    peak_out[4] = log_derivative[beta_idx]
+    find_single_variable_peak(histogram, beta, central_energies, peak_out, method)
 
 
 @njit(parallel = True)
