@@ -39,3 +39,25 @@ Save as `data/BimodalJ/q{q}_r{r}_n45/` with fits, diagnostics, figure and worklo
 - [ ] q = 6, r = 5 (existing `q6_r5_n18_m1e5/` has 18 realizations at 1e5 sweeps)
 - [ ] q = 6, r = 2 (no r = 2 run exists yet for q = 6)
 - [ ] Decide C peak only, or all three peaks (C, chi, D) as in the existing `_n45` runs.
+
+## Gaussian random bonds (after the r = 2 vs r = 5 runs)
+
+Try continuous disorder for one q (q = 5): J_ij drawn from a Gaussian truncated to J > 0. If the
+random fixed point is universal, the exponents should match the bimodal r = 5 results.
+- **No exact T_c:** the Gaussian model is not self-dual, so run all three peaks (C, chi, D) and get
+  T_c from the peak shifts. The seed β also needs a pilot run (or a short β scan) at small L instead
+  of `bimodal_seed_beta`.
+- **Energy binning:** energies are no longer multiples of J1, so the bins must be finer and
+  bin-center reweighting becomes approximate (also D, which uses the bin-averaged ⟨m²⟩_E). Open
+  points:
+  - Bin size vs memory: the range is −ΣJ_ij to 0 (about −2L²·mean J), so at L = 128 a bin of
+    0.01 gives ~3·10^6 bins, i.e. ~100 MB per (4, n_bins) histogram per worker. Choose a bin
+    relative to σ_E at the peak instead, or store only the occupied range.
+  - Alternative: record the (E, m) time series per worker (1e4 measurements is ~0.2 MB) and reweight
+    each sample exactly, which removes the binning error altogether. That needs a new collection
+    routine (core modules: ask first).
+- **Distribution parameters:** choose the mean and width (and hence how much weight the J > 0 cut
+  removes); decide whether to fix the sample mean of J per realization, the analogue of
+  `fixed_fraction=True`.
+- **Bins and realizations:** `compute_bimodal_bins` assumes all realizations share their bin
+  centers, which no longer holds when ΣJ differs per realization.
