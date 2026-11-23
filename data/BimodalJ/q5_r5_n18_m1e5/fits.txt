@@ -1,0 +1,16 @@
+NOTE C run, L = 32: peak of averaged C is on the edge of the window overlap
+NOTE C run, L = 64: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 96: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 128: reweighting windows do not overlap; no peak of avg
+saved /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/a4a80e01-4f11-42d2-a907-1ef5622670ab/scratchpad/q5_r5_n18_m1e5/Cpeak_summary.csv
+
+q = 5, J1 = 1.0, J2 = 5.0; two-parameter fits over L >= 32; +B fit over all L
+value +- error (deviation from the 2D Ising value in sigma, where one applies) [chi2_red]
+                   Ising                C / avg of peaks                 C / peak of avg
+c slope vs ln L        -         1.0271 +- 0.1400 [0.84]                nan +- nan [nan]
+alpha/nu               -         0.2156 +- 0.0301 [1.02]                nan +- nan [nan]
+alpha/nu (+B)          -         0.0009 +- 0.4846 [0.89]                nan +- nan [nan]
+gamma/nu          1.7500   1.6734 +- 0.0458 (1.7) [0.35]                nan +- nan [nan]
+beta/nu           0.1250   0.1256 +- 0.0121 (0.1) [0.10]                nan +- nan [nan]
+1/nu              1.0000   0.9968 +- 0.0425 (0.1) [0.37]                nan +- nan [nan]
+nu = 1/(1/nu)     1.0000          1.0032 +- 0.0428 (0.1)                nan +- nan (nan)
