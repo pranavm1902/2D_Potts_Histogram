@@ -230,12 +230,10 @@ def collect_histogram(q: int,
     idx 2: Running total of the second magnetic moment (M^2)
     idx 3: Running total of the second magnetic moment (M^3)'''
 
-    energy = calculate_energy(lattice, J)
+    (energy, M) = measure_energy_and_magnetization(q, lattice, J)
     idx = math.floor((energy - min_left_edge)/delta_E)
 
     single_histogram[0, idx] += 1
-
-    M = calculate_magnetization(q, lattice)
     single_histogram[1, idx] += M
     single_histogram[2, idx] += M**2
     single_histogram[3, idx] += M**3
