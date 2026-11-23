@@ -361,3 +361,77 @@ Dividing them out over-corrects at every peak, for L ≥ 32:
 The exact values for α/ν and ν lie between the uncorrected and log-corrected fits. This is the
 expected q = 4 behaviour at these L: subleading (ln ln L)/ln L terms are large, so the leading
 correction alone does not fix it.
+
+## Bimodal random bonds (`BimodalJ/`)
+
+**Model:** P(J) = 0.5 δ(J − J1) + 0.5 δ(J − J2), with J2/J1 an integer. The folder name
+`q{q}_r{r}` gives q and r = J2/J1. The model is self-dual, and the exact β_c solves
+(e^(βJ1) − 1)(e^(βJ2) − 1) = q; `tools.bimodal_beta_c` computes it. T is in units of J1.
+
+**Method:** `Numba_Optimized/random_simulate.py q J1 J2 out.csv method=C|chi|D`.
+- Each L uses 15 disorder realizations, made by `tools.generate_bimodal_J` with
+  `fixed_fraction=True`: exactly half the bonds are J1, at random positions.
+- Realization r at size L uses seed 1000·L + r, so the C, χ and D runs see identical J
+  configurations.
+- Each realization is one worker. `converge_random_transition_temperature` (`random_bond.py`)
+  converges it, seeded at the exact β_c truncated to 2 d.p.
+  - A realization stops once its peak moves by less than the std of β_peak over all
+    realizations, or after max_iters.
+  - The npz flags realizations that stopped at max_iters (`L{L}_converged`).
+- The realizations run as 9 parallel Numba threads.
+
+**Parameters:**
+- L = 24, 32, 64, 96, 128.
+- n_therm = 1000, n_meas = 10000, meas_steps = 1, max_iters = 5.
+
+**Bins:** min_E = −L²(J1+J2), max_E = 0, delta_E = J1. Every energy is a multiple of J1, so
+the reweighting is exact.
+
+**npz layout:** for each L, the keys are:
+- `L{L}_histograms`: shape (realizations, 4, n_bins).
+- `L{L}_beta0`, `L{L}_central_energies` and `L{L}_seeds`.
+- `L{L}_peaks`: β_peak, C, chi, M2 and D for each realization, from the run.
+- `L{L}_n_iters` and `L{L}_converged`.
+
+A `header` key holds the run parameters.
+
+**Analysis:** `Numba_Optimized/random_fss_analysis.py q J1 J2 out_dir C=… chi=… D=…` writes the
+`*_summary.csv` files. These contain two disorder averages at each peak:
+- `*_avgpk`: each realization's own peak, averaged over realizations. Error std/√n; edge-flagged
+  peaks dropped.
+- `*_pkavg`: the peak of the realization-averaged curves, taken over the overlap of all windows.
+  Errors are bootstrapped over realizations.
+
+The figure is made by `Numba_Optimized/random_plot_peaks.py`.
+
+### `BimodalJ/q2_r2/` (q = 2, J1 = 1, J2 = 2; generated 2026-11-23)
+
+Exact β_c = 0.609378 (T_c = 1.641018); seed β = 0.60.
+
+| File | Contents |
+|---|---|
+| `Cpeak.csv` + `_histograms.npz` + `_summary.csv` | converged on each realization's C peak |
+| `chipeak.csv` + `_histograms.npz` + `_summary.csv` | converged on the χ peak |
+| `Dpeak.csv` + `_histograms.npz` + `_summary.csv` | converged on the D peak |
+
+**Flags:** 1–3 realizations per L, out of 15, stopped at max_iters: C run at L = 32, 96 and 128;
+χ run at L = 128; D run at L = 24, 32 and 64. One realization's C peak at L = 128 was
+edge-flagged and dropped.
+
+**Results** (peak of average, all L; average of peaks within 0.4σ; deviation from 2D Ising):
+
+| Quantity | C peak | χ peak | D peak |
+|---|---|---|---|
+| γ/ν (Ising 1.75) | 1.757(12) 0.6σ | 1.752(3) 0.6σ | 1.773(6) 3.9σ |
+| β/ν (Ising 0.125) | 0.132(6) 1.3σ | 0.138(1) 11σ | 0.119(6) 1.0σ |
+| ν (Ising 1) | 1.002(14) 0.1σ | 1.021(5) 4.7σ | 1.035(5) 7.0σ |
+| c = a + b ln L, χ²/dof | 1.9 | 1.2 | 1.4 |
+| T_c (1.641018) | 1.64118(75) 0.2σ | 1.64098(23) 0.2σ | 1.63834(63) 4.2σ |
+
+- **Overall:** consistent with the random-bond Ising class, with ν = 1 and α = 0.
+- **Heat capacity:** grows logarithmically. a + b·ln(1 + f·ln L), the random-bond Ising form,
+  also fits, but leaves f unconstrained at these L (scratch check only), so the simple ln L form
+  is used.
+- **Outliers:** they repeat the uniform q = 2 pattern: β/ν at the χ peak, and ν and T_c from the
+  D peak.
+- **Figure:** `figures/bimodal_q2_r2_peak_tracking_fss.png`.
