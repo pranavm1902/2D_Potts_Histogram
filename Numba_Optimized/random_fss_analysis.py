@@ -99,40 +99,65 @@ def analyse_run(q, npz_path, peaked):
         beta0 = data[f"L{L}_beta0"]
         central_energies = data[f"L{L}_central_energies"]
         n = len(histograms)
+        # one worker per realization: (n, 4, n_bins); several: (n, workers, 4, n_bins)
+        if histograms.ndim == 3:
+            histograms = histograms[:, None]
+        n_workers = histograms.shape[1]
         if f"L{L}_converged" in data.files and not data[f"L{L}_converged"].all():
             notes.append(f"L = {L}: {int(np.sum(~data[f'L{L}_converged']))} realizations stopped at max_iters")
 
-        # average of the per-realization peaks (edge-flagged peaks dropped)
+        # average of the per-realization peaks (edge-flagged worker peaks dropped). With several
+        # workers, each worker's own peak is found, the workers of a realization are averaged,
+        # and the realization averages are averaged; the error is their std/sqrt(n).
         per = {o: [] for o in observables}
+        within_var = {o: [] for o in observables}
         dropped = 0
-        for histogram, b0 in zip(histograms, beta0):
-            out, edges = analyse_worker(histogram, b0, np.nan, central_energies)
-            if edges[point]:
-                dropped += 1
+        for realization, b0 in zip(histograms, beta0):
+            workers = {o: [] for o in observables}
+            for histogram in realization:
+                out, edges = analyse_worker(histogram, b0, np.nan, central_energies)
+                if edges[point]:
+                    dropped += 1
+                    continue
+                for o in observables:
+                    workers[o].append(out[f"{o}_{point}"])
+            if len(workers["beta"]) == 0:
                 continue
             for o in observables:
-                per[o].append(out[f"{o}_{point}"])
+                per[o].append(np.mean(workers[o]))
+                if len(workers[o]) > 1:
+                    within_var[o].append(np.var(workers[o], ddof = 1)/len(workers[o]))
         if dropped:
-            notes.append(f"L = {L}: {dropped} edge-flagged realization peaks dropped (avg of peaks)")
+            notes.append(f"L = {L}: {dropped} edge-flagged {'realization' if n_workers == 1 else 'worker'} peaks dropped (avg of peaks)")
         for o in observables:
             v = np.array(per[o])
             avg_peaks[o][0].append(v.mean())
             avg_peaks[o][1].append(v.std()/np.sqrt(len(v)))
+        if n_workers > 1:
+            # share of the realization-to-realization variance that is thermal noise of the worker average
+            share = {o: np.mean(within_var[o])/np.var(per[o], ddof = 1) for o in ("beta", "C", "chi")}
+            notes.append(f"L = {L}: thermal share of the variance between realizations: "
+                         + ", ".join(f"{o} {v:.2f}" for o, v in share.items()))
 
-        # peak of the averaged curves, bootstrap over realizations
-        betas, curves = averaged_curves(histograms, beta0, central_energies)
+        # peak of the averaged curves (all workers of all realizations, equal weight),
+        # bootstrap over realizations
+        flat_histograms = histograms.reshape((-1,) + histograms.shape[2:])
+        flat_beta0 = np.repeat(beta0, n_workers)
+        betas, curves = averaged_curves(flat_histograms, flat_beta0, central_energies)
         if betas is None:
             notes.append(f"L = {L}: reweighting windows do not overlap; no peak of avg")
             for o in observables:
                 peak_avg[o][0].append(np.nan)
                 peak_avg[o][1].append(np.nan)
             continue
-        best, on_edge = peak_of_average(betas, curves, peaked, np.arange(n))
+        best, on_edge = peak_of_average(betas, curves, peaked, np.arange(n*n_workers))
         if on_edge:
             notes.append(f"L = {L}: peak of averaged {peaked} is on the edge of the window overlap")
         boot = {o: [] for o in observables}
         for _ in range(n_boot):
-            sample, _ = peak_of_average(betas, curves, peaked, rng.integers(0, n, n))
+            realizations = rng.integers(0, n, n)
+            sample, _ = peak_of_average(betas, curves, peaked,
+                                        (realizations[:, None]*n_workers + np.arange(n_workers)).ravel())
             for o in observables:
                 boot[o].append(sample[o])
         for o in observables:
@@ -149,6 +174,10 @@ def exponent_fits(q, L, mean, err, L_min):
     finite = np.all([np.isfinite(mean[o]) for o in observables], axis = 0)
     keep = (L >= L_min) & finite
     out = {}
+    if keep.sum() < 3:
+        # too few sizes left for a fit with a meaningful error
+        names = ["c slope vs ln L", "alpha/nu"] + (["alpha/nu (+B)"] if q > 2 else []) + ["gamma/nu", "beta/nu", "1/nu"]
+        return {name: (np.nan, np.nan, np.nan) for name in names}
     c, c_err = mean["C"]/L**2, err["C"]/L**2
     out["c slope vs ln L"] = fit(np.log(L[keep]), c[keep], c_err[keep])
     out["alpha/nu"] = fit(np.log(L[keep]), np.log(c[keep]), (c_err/c)[keep])
@@ -234,6 +263,9 @@ if __name__ == "__main__":
             inv_nu = fits[("D", k[1])]["1/nu"][0]
             beta, beta_err = shifts[k]
             keep = (L >= L_min) & np.isfinite(beta)
+            if keep.sum() < 3 or not np.isfinite(inv_nu):
+                print(f"  {k[0] + ' / ' + k[1]:<20} not enough sizes with a value ({int(keep.sum())})")
+                continue
             T_c, T_c_err, chi2_red = fit_fixed_nu_shift(L[keep], beta[keep], beta_err[keep], inv_nu)
             print(f"  {k[0] + ' / ' + k[1]:<20} T_c = {T_c:.6f} +- {T_c_err:.6f} "
                   f"({abs(T_c - T_c_exact)/T_c_err:.1f} sig) [{chi2_red:.2f}]")
