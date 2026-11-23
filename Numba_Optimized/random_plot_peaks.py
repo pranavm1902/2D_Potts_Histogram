@@ -3,8 +3,8 @@ import sys
 import numpy as np
 import matplotlib
 import matplotlib.pyplot as plt
-from scipy.optimize import least_squares
 from fss_plot_peaks import series, exact_color, power_fit, shift_fit
+from fss_analysis import fit
 from tools import bimodal_beta_c
 
 '''
@@ -15,8 +15,7 @@ scheme selects the disorder average: "avgpk" (average of each realization's own 
 default) or "pkavg" (peak of the realization-averaged curves).
 
 Panels (one series per peak, all observables at that peak's beta(L)):
-    c = C/L^2 vs ln L : for q = 2, c = a_k + b_k ln(1 + f ln L) with f shared by the three peaks
-                        (solid; the random-bond Ising form) and a + b ln L per peak (dotted);
+    c = C/L^2 vs ln L : for q = 2, a + b ln L per peak (alpha = 0);
                         for q > 2, a power law L^(alpha/nu) (solid) and a + b ln L (dotted),
                         both over L >= Lmin
     L^2 chi, <m^2>, D : power laws over L >= Lmin, with the 2D Ising slope for reference (grey)
@@ -42,21 +41,6 @@ def load_summary(path, scheme):
     return data[:, 0], mean, err
 
 
-def fit_shared_loglog(datasets):
-    '''Fits c_k = a_k + b_k ln(1 + f ln L) to every dataset (L, c, c_err) with one shared f.
-    Returns (f, ln f error, [(a_k, b_k)], chi2_red).'''
-    def resid(p):
-        f = np.exp(p[0])
-        return np.concatenate([(c - (p[1 + 2*k] + p[2 + 2*k]*np.log(1 + f*np.log(L))))/c_err
-                               for k, (L, c, c_err) in enumerate(datasets)])
-    best = min((least_squares(resid, [np.log(f0)] + [1.0, 0.5]*len(datasets)) for f0 in (0.1, 0.3, 1, 3, 10, 100)),
-               key = lambda r: r.cost)
-    cov = np.linalg.inv(best.jac.T @ best.jac)
-    dof = sum(len(d[0]) for d in datasets) - len(best.x)
-    pairs = [(best.x[1 + 2*k], best.x[2 + 2*k]) for k in range(len(datasets))]
-    return np.exp(best.x[0]), np.sqrt(cov[0, 0]), pairs, 2*best.cost/dof
-
-
 if __name__ == "__main__":
     q = int(sys.argv[1])
     J1, J2 = float(sys.argv[2]), float(sys.argv[3])
@@ -80,9 +64,6 @@ if __name__ == "__main__":
 
     # heat capacity
     ax = ax_list["c"]
-    if q == 2:
-        datasets = [(L, m["C"]/L**2, e["C"]/L**2) for L, m, e in (data[p] for p in series)]
-        f, lnf_err, pairs, chi2_red = fit_shared_loglog(datasets)
     for k, (point, (name, color, marker)) in enumerate(series.items()):
         L, mean, err = data[point]
         c, c_err = mean["C"]/L**2, err["C"]/L**2
@@ -91,11 +72,10 @@ if __name__ == "__main__":
         if (~keep).any():
             ax.errorbar(L[~keep], c[~keep], yerr = c_err[~keep], fmt = marker, ms = 7, mfc = "none", color = color, capsize = 3)
         if q == 2:
-            a, b = pairs[k]
-            ax.plot(L_line, a + b*np.log(1 + f*np.log(L_line)), color = color, lw = 2, ls = "-")
-            slope, intercept = np.polyfit(np.log(L), c, 1, w = 1/c_err)
-            ax.plot(L_line, intercept + slope*np.log(L_line), color = color, lw = 1.2, ls = ":")
-            fitted[point]["c"] = (b, np.nan)
+            b, b_err, _ = fit(np.log(L[keep]), c[keep], c_err[keep])
+            slope, intercept = np.polyfit(np.log(L[keep]), c[keep], 1, w = 1/c_err[keep])
+            ax.plot(L_line, intercept + slope*np.log(L_line), color = color, lw = 2, ls = "-")
+            fitted[point]["c"] = (b, b_err)
         else:
             L_fit = L_line[L_line >= L[keep].min()*0.9]
             A, x, x_err = power_fit(L[keep], c[keep], c_err[keep])
@@ -106,9 +86,7 @@ if __name__ == "__main__":
     ax.set_xscale("log")
     ax.set_ylabel(r"$c = C/L^2$ (per spin)")
     if q == 2:
-        ax.set_title(rf"Heat capacity: solid $a + b\ln(1 + f\ln L)$, shared $f = {f:.2g}$" "\n"
-                     rf"($\ln f = {np.log(f):.2f} \pm {lnf_err:.2f}$, $\chi^2/\mathrm{{dof}} = {chi2_red:.2f}$); dotted $a + b\ln L$",
-                     fontsize = 9)
+        ax.set_title(r"Heat capacity, fit $a + b\ln L$ ($\alpha = 0$)", fontsize = 10)
     else:
         ax.set_yscale("log")
         ax.set_title(r"Heat capacity: solid $L^{\alpha/\nu}$, dotted $a + b\ln L$", fontsize = 10)
@@ -178,7 +156,7 @@ if __name__ == "__main__":
     # fitted values vs 2D Ising
     ax = ax_list["table"]
     ax.axis("off")
-    rows = [("c", r"$b$ in $c$ fit" if q == 2 else r"$\alpha/\nu$", None, 1),
+    rows = [("c", r"$b$ in $a + b\ln L$" if q == 2 else r"$\alpha/\nu$", None, 1),
             ("chi", r"$\gamma/\nu$", 7/4, 1), ("M2", r"$\beta/\nu$", 1/8, -0.5),
             ("D", r"$\nu$", 1.0, None), ("T_c", r"$T_c$", T_c_exact, 0)]
     cell_text = []
@@ -201,7 +179,7 @@ if __name__ == "__main__":
     table.set_fontsize(8.5)
     table.scale(1.05, 1.7)
     ax.set_title(f"Fitted values (error in last digits), L ≥ {max(L_min, int(L_all.min()))}"
-                 + ("\n$c$ fit over all L, shared $f$" if q == 2 else ""), fontsize = 10)
+, fontsize = 10)
 
     scheme_name = "average of realization peaks" if scheme == "avgpk" else "peak of realization-averaged curves"
     fig.suptitle(rf"$q = {q}$ bimodal random bonds $J \in \{{{J1:g}, {J2:g}\}}$: peak-tracking FSS ({scheme_name})")
