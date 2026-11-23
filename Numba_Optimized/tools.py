@@ -1,0 +1,97 @@
+import math
+import numpy as np
+import numpy.typing as npt
+from scipy.optimize import brentq
+
+'''Helper tools for random-coupling (random-bond) runs of the 2D q-state Potts model.
+
+Couplings follow the convention of Wolff2DPotts.py: J_coupling has shape (2, L, L), where
+layer 0 stores the bond ((a, b), (a+1, b)) at [0, a, b] and layer 1 stores the bond
+((a, b), (a, b+1)) at [1, a, b]. All J_ij > 0 (ferromagnetic).'''
+
+
+def generate_bimodal_J(L: int, J1: float, J2: float, seed = None,
+                       fixed_fraction = False) -> npt.NDArray[np.float64]:
+    '''Returns one quenched disorder realization of the coupling matrix J_coupling[2, L, L]
+    for the bimodal distribution
+        P(J) = 0.5*delta(J - J1) + 0.5*delta(J - J2).
+
+    fixed_fraction = False: each bond is drawn independently, taking J1 if a uniform random
+        number in [0, 1) is < 0.5 and J2 otherwise. The J1 fraction fluctuates around 1/2.
+    fixed_fraction = True: exactly half of the 2L^2 bonds are J1 and half are J2, at random
+        positions (a random permutation). This removes sample-to-sample fluctuations of the
+        composition, and every realization has the same ground-state energy -L^2 (J1 + J2).
+
+    seed fixes the realization (an int, or an np.random.Generator); None draws a fresh one.'''
+
+    if J1 <= 0 or J2 <= 0:
+        raise ValueError(f"couplings must be ferromagnetic (J1, J2 > 0); got J1 = {J1}, J2 = {J2}")
+
+    rng = np.random.default_rng(seed)
+
+    if fixed_fraction:
+        n_bonds = 2*L*L
+        bonds = np.full(n_bonds, J2, dtype = np.float64)
+        bonds[:n_bonds//2] = J1
+        return rng.permutation(bonds).reshape((2, L, L))
+
+    uniform = rng.random((2, L, L))
+
+    return np.where(uniform < 0.5, J1, J2).astype(np.float64)
+
+
+def compute_bimodal_bins(J1: float, J2: float, J: npt.NDArray[np.float64]):
+    '''Returns E_min, E_max and delta_E (bin size) for a bimodal coupling matrix J with
+    couplings J1 < J2 and J2/J1 an integer, in the format of compute_bin_size in
+    Wolff2DHistogram.py (pass the output to compute_histogram_bins).
+
+    The energy is E = -(n1*J1 + n2*J2), with n1 (n2) the number of satisfied J1 (J2) bonds.
+    Since J2 is a multiple of J1, every energy is a multiple of J1 and neighbouring levels
+    differ by J1 (one more or one fewer satisfied J1 bond). So delta_E = J1 puts every energy
+    exactly on a bin center, and the reweighting is exact.
+    E_min is the ground-state energy -sum(J), E_max = 0 (no satisfied bonds), both bin centers.'''
+
+    if not (0 < J1 < J2):
+        raise ValueError(f"expected 0 < J1 < J2; got J1 = {J1}, J2 = {J2}")
+    ratio = J2/J1
+    if not np.isclose(ratio, round(ratio)):
+        raise ValueError(f"J2/J1 = {ratio} is not an integer")
+    if not np.all(np.isclose(J, J1) | np.isclose(J, J2)):
+        raise ValueError("J contains couplings other than J1 and J2")
+
+    # E_min is when all spins are aligned:
+    E_min = -1*np.sum(J)
+
+    # E_max when no bond is satisfied:
+    E_max = 0.0
+
+    # smallest energy step: one J1 bond
+    delta_E = J1
+
+    return (E_min, E_max, delta_E)
+
+
+def bimodal_beta_c(q: int, J1: float, J2: float) -> float:
+    '''Returns the exact inverse critical temperature of the self-dual 50/50 bimodal random-bond
+    q-state Potts model on the square lattice, the root of
+        (exp(beta J1) - 1)(exp(beta J2) - 1) = q.
+    For J1 = J2 = J this reduces to the uniform result beta_c = ln(1 + sqrt(q))/J.
+    The left side increases monotonically with beta, so the root is bracketed by the uniform
+    results for the larger and smaller coupling.'''
+
+    if J1 <= 0 or J2 <= 0:
+        raise ValueError(f"couplings must be ferromagnetic (J1, J2 > 0); got J1 = {J1}, J2 = {J2}")
+
+    duality = lambda beta: (math.exp(beta*J1) - 1)*(math.exp(beta*J2) - 1) - q
+    uniform_beta_c = math.log(1 + math.sqrt(q))
+    lower, upper = uniform_beta_c/max(J1, J2), uniform_beta_c/min(J1, J2)
+    if lower == upper:
+        return lower
+
+    return brentq(duality, lower, upper, xtol = 1e-14, rtol = 1e-14)
+
+
+def bimodal_seed_beta(q: int, J1: float, J2: float) -> float:
+    '''Exact bimodal beta_c (bimodal_beta_c), truncated to 2 decimal places, used to seed
+    converge_transition_temperature (same convention as the uniform runs).'''
+    return math.floor(100*bimodal_beta_c(q, J1, J2))/100

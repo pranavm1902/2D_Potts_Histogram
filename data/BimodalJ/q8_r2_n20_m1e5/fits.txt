@@ -1,0 +1,13 @@
+NOTE C run, L = 96: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 128: reweighting windows do not overlap; no peak of avg
+
+q = 8, J1 = 1.0, J2 = 2.0; two-parameter fits over L >= 32; +B fit over all L
+value +- error (deviation from the 2D Ising value in sigma, where one applies) [chi2_red]
+                   Ising                C / avg of peaks                 C / peak of avg
+c slope vs ln L        -        25.1357 +- 3.2107 [1.36]                nan +- nan [nan]
+alpha/nu               -         0.4782 +- 0.0544 [2.39]                nan +- nan [nan]
+alpha/nu (+B)          -         0.0003 +- 0.2033 [1.45]                nan +- nan [nan]
+gamma/nu          1.7500   1.3351 +- 0.0581 (7.1) [1.22]                nan +- nan [nan]
+beta/nu           0.1250   0.1172 +- 0.0134 (0.6) [0.35]                nan +- nan [nan]
+1/nu              1.0000   1.0426 +- 0.0554 (0.8) [1.49]                nan +- nan [nan]
+nu = 1/(1/nu)     1.0000          0.9591 +- 0.0510 (0.8)                nan +- nan (nan)
