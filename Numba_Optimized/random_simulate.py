@@ -48,8 +48,13 @@ previous iteration's worker peaks). The npz arrays then carry a worker axis:
         L{L}_histograms (n_realizations, W, 4, n_bins), L{L}_peaks (n_realizations, W, 5).
 The CSV then holds the mean and std over realizations of each realization's worker-averaged peak.
 
+n_meas and meas_steps default to the values in fss_simulate.py and can be overridden. As in
+histogram_thermalize_and_measure, n_meas is the number of measurement sweeps and the histogram
+records every meas_steps-th sweep (n_meas/meas_steps recorded measurements).
+
 Usage: python random_simulate.py q J1 J2 out_path [method=C] [n_realizations=15] [workers=1]
                                  [n_threads=9] [base_seed=0] [L=24,32,64,96,128]
+                                 [n_meas=10000] [meas_steps=1]
        method in {C, chi, D}; L defaults to L_array of fss_simulate.py
 '''
 
@@ -85,6 +90,8 @@ if __name__ == "__main__":
     n_workers = int(options.pop("workers", 1))
     n_threads = int(options.pop("n_threads", max_threads))
     base_seed = int(options.pop("base_seed", 0))
+    n_meas = int(float(options.pop("n_meas", n_meas)))
+    meas_steps = int(options.pop("meas_steps", meas_steps))
     L_values = [int(l) for l in options.pop("L").split(",")] if "L" in options else L_array.tolist()
     if options:
         raise ValueError(f"unknown options {list(options)}")
