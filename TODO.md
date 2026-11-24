@@ -81,3 +81,15 @@ all three peaks, from the known multiplicative log corrections: c ~ L (ln L)^(âˆ
 - [ ] Re-check the uniform-J datasets (`data/ConstantJ/q{2,3,4}/`, `run2_*` files) and figures
       (`figures/UniformJ/`) end to end: fits against the exact exponents and T_c, agreement between
       the three peaks, edge-flag counts, and that the worklog entries match the files.
+
+## Bimodal: why are the C_max error bars large at q = 5, 6?
+
+The C-peak error bars (std/sqrt(n) over realizations) at q = 5, 6 are larger than at q = 3 by more
+than the sqrt(45/27) from fewer realizations, so the realization-to-realization spread of C_max itself
+must be larger. Check from the stored per-realization peaks (`L{L}_peaks`), no new runs:
+- [ ] Relative spread std/mean of C_max (and chi, D) per L, for q = 3, 5, 6 at r = 2 and r = 5.
+- [ ] Thermal part of that spread from the paired 1e5 runs on shared couplings
+      (`q{5,6}_r5_n27_m1e5` vs `q{5,6}_r5_n18_m1e5`); subtract in quadrature to get the disorder part.
+- [ ] Does the relative spread shrink with L (self-averaging) or not? If disorder dominates and does
+      not shrink, the error bars are physical and only more realizations help.
+- [ ] Put this in a committed script and save its output.
