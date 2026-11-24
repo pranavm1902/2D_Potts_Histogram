@@ -103,9 +103,10 @@ background; the background fit A L^(α/ν) + B is consistent with 2/5 but has er
 (worklog, q = 3 section). q = 3 has no multiplicative log corrections (those are specific to q = 4);
 its corrections are the background B and power-law corrections L^(−ω), with ω = 4/5 for the
 3-state Potts model.
-- [ ] Fit c = A L^(α/ν) (1 + b L^(−4/5)) + B with ω fixed, and c = A L^(2/5) (1 + b L^(−4/5)) + B
-      with α/ν fixed too; compare χ² against the pure power law and the background fit, at each
-      peak, from the saved `run2_*` histograms (committed script, new file).
+- [ ] ~~Fit c = A L^(α/ν) (1 + b L^(−4/5)) + B with ω fixed, and with α/ν fixed too~~ **Not planned
+      (user):** q = 3 is reported with the simple power-law fits of run 2. The α/ν offset is
+      corrections to scaling, not sampling: τ_exp(E) ≈ 22 sweeps at L = 128
+      (`data/ConstantJ/autocorrelation_L128/`) and the other exponents fit well.
 
 ## Uniform J: general review of the q = 2, 3, 4 data
 
