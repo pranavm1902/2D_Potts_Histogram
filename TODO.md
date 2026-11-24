@@ -32,13 +32,26 @@ their autocorrelation time). Only if the r = 5 runs show sampling problems (e.g.
 fraction that falls with L, double-peaked P(E), workers disagreeing), consider n_meas = 1e5.
 Save as `data/BimodalJ/q{q}_r{r}_n45/` with fits, diagnostics, figure and worklog entry.
 
-- [ ] q = 2, r = 5 (existing `q2_r5/` has 15 realizations, all three peaks)
-- [ ] q = 3, r = 5 (no r = 5 run exists yet for q = 3)
-- [ ] q = 5, r = 5 (existing `q5_r5_n18_m1e5/` has 18 realizations at 1e5 sweeps, which also gives
-      a run-length check at r = 5)
-- [ ] q = 6, r = 5 (existing `q6_r5_n18_m1e5/` has 18 realizations at 1e5 sweeps)
-- [ ] q = 6, r = 2 (no r = 2 run exists yet for q = 6)
-- [ ] Decide C peak only, or all three peaks (C, chi, D) as in the existing `_n45` runs.
+- [x] q = 2, r = 5: `q2_r5_n45/` (1e4, three peaks). The peaks disagree; a 1e5 reference was not
+      run (user: focus on q = 3, 5, 6).
+- [x] q = 3, r = 5: `q3_r5_n45/` (1e4, three peaks). q = 3 stays at 45 realizations and 1e4 sweeps
+      (user); `q3_r2_n27_m1e5/` is the 1e5 C-peak cross-check at r = 2.
+- [x] q = 5, r = 5: `q5_r5_n45/` at 1e4 has a biased C peak (kept for reference); redone as
+      `q5_r5_n27_m1e5/` (1e5, C peak), reproducing `q5_r5_n18_m1e5/`.
+- [x] q = 6, r = 5: `q6_r5_n27_m1e5/` (1e5, C peak), reproducing `q6_r5_n18_m1e5/`.
+- [x] q = 6, r = 2 and q = 5, r = 2: `q{5,6}_r2_n27_m1e5/` (1e5, C peak).
+- [x] Decided: three peaks at 1e4 for q = 2, 3; C peak only at 1e5 for q = 5, 6.
+
+### Longer r = 2 runs for q = 5, 6 (from the autocorrelation times)
+
+`data/BimodalJ/autocorrelation_L128/` gives mean τ_exp(E) of order 1e2 sweeps at L = 128 for
+q = 5, 6 at r = 2 (one q = 6 realization near 1e3), so the 1e5-sweep runs have only a few hundred
+independent measurements per realization; the r = 5 and q = 3 cases are an order of magnitude
+faster. τ is not expected to be larger at smaller L, so L = 128 sets the requirement.
+- [ ] q = 5, r = 2 and q = 6, r = 2 with n_meas = 5e5: C peak, 27 realizations, default seeds
+      (same couplings as `q{5,6}_r2_n27_m1e5/`, for a paired 1e5-vs-5e5 comparison), n_therm = 1e3.
+      Choose meas_steps (5 keeps 1e5 recorded measurements). Save as
+      `data/BimodalJ/q{5,6}_r2_n27_m5e5/`. Ask before running (several hours on 9 threads).
 
 ## Gaussian random bonds (after the r = 2 vs r = 5 runs)
 
@@ -61,3 +74,35 @@ random fixed point is universal, the exponents should match the bimodal r = 5 re
   `fixed_fraction=True`.
 - **Bins and realizations:** `compute_bimodal_bins` assumes all realizations share their bin
   centers, which no longer holds when ΣJ differs per realization.
+
+## Uniform J, q = 4: fits with the logarithmic corrections
+
+The pure power-law fits at q = 4 give α/ν ≈ 0.75–0.77 (exact 1) and ν ≈ 0.71–0.73 (exact 2/3) at
+all three peaks, from the known multiplicative log corrections: c ~ L (ln L)^(−3/2),
+χ ~ L^(7/4) (ln L)^(−1/8), ⟨m²⟩ ~ L^(−1/4) (ln L)^(1/8), D ~ L^(3/2) (ln L)^(−3/4). A scratch check
+(worklog, q = 4 section) divided out the leading correction and over-corrected (α/ν ≈ 1.12–1.14,
+ν ≈ 0.63–0.65); that script was not kept.
+- [ ] Add the log-corrected fits to the analysis as a committed script (new file, reading the saved
+      `run2_*_summary.csv` / histograms), not a scratch check.
+- [ ] Try forms that absorb the subleading terms, e.g. a free log power, L^x (ln L)^p, or the
+      leading correction times (1 + b ln ln L/ln L), and see whether the exact exponents come out
+      with a sensible χ².
+- [ ] Add the log-corrected lines to the q = 4 figure (new file in `figures/UniformJ/q4/`).
+
+## Uniform J: general review of the q = 2, 3, 4 data
+
+- [ ] Re-check the uniform-J datasets (`data/ConstantJ/q{2,3,4}/`, `run2_*` files) and figures
+      (`figures/UniformJ/`) end to end: fits against the exact exponents and T_c, agreement between
+      the three peaks, edge-flag counts, and that the worklog entries match the files.
+
+## Bimodal: why are the C_max error bars large at q = 5, 6?
+
+The C-peak error bars (std/sqrt(n) over realizations) at q = 5, 6 are larger than at q = 3 by more
+than the sqrt(45/27) from fewer realizations, so the realization-to-realization spread of C_max itself
+must be larger. Check from the stored per-realization peaks (`L{L}_peaks`), no new runs:
+- [ ] Relative spread std/mean of C_max (and chi, D) per L, for q = 3, 5, 6 at r = 2 and r = 5.
+- [ ] Thermal part of that spread from the paired 1e5 runs on shared couplings
+      (`q{5,6}_r5_n27_m1e5` vs `q{5,6}_r5_n18_m1e5`); subtract in quadrature to get the disorder part.
+- [ ] Does the relative spread shrink with L (self-averaging) or not? If disorder dominates and does
+      not shrink, the error bars are physical and only more realizations help.
+- [ ] Put this in a committed script and save its output.

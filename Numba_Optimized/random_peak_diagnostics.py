@@ -60,6 +60,8 @@ if __name__ == "__main__":
     inv_nu, inv_nu_err, chi2_nu = fit(np.log(L[keep]), np.log(D[keep]), (D_err/D)[keep])
     T_c, T_c_err, chi2_T = fit_fixed_nu_shift(L[keep], beta[keep], beta_err[keep], inv_nu)
     print(f"q = {q}, J1 = {J1}, J2 = {J2}; {peak} peak, average of peaks, fits over L >= {L_min}")
+    print(f"histograms = {inputs['histograms']}")
+    print(f"summary = {inputs['summary']}")
     print(f"1/nu from D at the {peak} peak = {inv_nu:.4f} +- {inv_nu_err:.4f} [chi2_red {chi2_nu:.2f}]")
     print(f"T_c = {T_c:.6f} +- {T_c_err:.6f}  (exact self-dual T_c = {T_c_exact:.6f}, deviation {abs(T_c - T_c_exact)/T_c_err:.1f} sigma) "
           f"[chi2_red {chi2_T:.2f}]")

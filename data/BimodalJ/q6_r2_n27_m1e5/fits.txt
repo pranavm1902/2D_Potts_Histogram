@@ -1,0 +1,13 @@
+NOTE C run, L = 128: reweighting windows do not overlap; no peak of avg
+saved ../data/BimodalJ/q6_r2_n27_m1e5/Cpeak_summary.csv
+
+q = 6, J1 = 1.0, J2 = 2.0; two-parameter fits over L >= 32; +B fit over all L
+value +- error (deviation from the 2D Ising value in sigma, where one applies) [chi2_red]
+                   Ising                C / avg of peaks                 C / peak of avg
+c slope vs ln L        -        14.8944 +- 0.8844 [2.58]        14.0341 +- 1.0365 [4.97]
+alpha/nu               -         0.5251 +- 0.0297 [6.35]         0.5263 +- 0.0379 [9.72]
+alpha/nu (+B)          -         0.0082 +- 0.2013 [3.20]         0.0007 +- 0.2744 [5.55]
+gamma/nu          1.7500   1.5563 +- 0.0320 (6.0) [5.53]   1.5497 +- 0.0403 (5.0) [6.86]
+beta/nu           0.1250   0.1436 +- 0.0072 (2.6) [1.30]   0.1408 +- 0.0080 (2.0) [2.75]
+1/nu              1.0000   1.1807 +- 0.0303 (6.0) [5.58]   1.1844 +- 0.0375 (4.9) [6.68]
+nu = 1/(1/nu)     1.0000          0.8469 +- 0.0217 (7.0)          0.8443 +- 0.0268 (5.8)

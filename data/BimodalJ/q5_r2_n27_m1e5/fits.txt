@@ -1,0 +1,15 @@
+NOTE C run, L = 96: 1 realizations stopped at max_iters
+NOTE C run, L = 128: 1 realizations stopped at max_iters
+NOTE C run, L = 128: peak of averaged C is on the edge of the window overlap
+saved ../data/BimodalJ/q5_r2_n27_m1e5/Cpeak_summary.csv
+
+q = 5, J1 = 1.0, J2 = 2.0; two-parameter fits over L >= 32; +B fit over all L
+value +- error (deviation from the 2D Ising value in sigma, where one applies) [chi2_red]
+                   Ising                C / avg of peaks                 C / peak of avg
+c slope vs ln L        -         9.6887 +- 0.4213 [2.83]         9.1464 +- 0.4112 [4.05]
+alpha/nu               -         0.5165 +- 0.0206 [7.71]        0.4923 +- 0.0208 [10.56]
+alpha/nu (+B)          -         0.1759 +- 0.1432 [4.80]         0.0401 +- 0.1502 [5.74]
+gamma/nu          1.7500   1.6370 +- 0.0222 (5.1) [6.29]   1.6255 +- 0.0234 (5.3) [6.36]
+beta/nu           0.1250   0.1514 +- 0.0057 (4.7) [0.48]  0.1549 +- 0.0061 (4.9) [15.08]
+1/nu              1.0000  1.2157 +- 0.0213 (10.1) [7.65]   1.2297 +- 0.0236 (9.7) [7.82]
+nu = 1/(1/nu)     1.0000         0.8226 +- 0.0144 (12.3)         0.8132 +- 0.0156 (11.9)
