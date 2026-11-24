@@ -1352,3 +1352,26 @@ subset fits over L >= 32 (stored peaks, no edge drop)
   a, seeds only in a   n = 27: 1/nu = 1.1063 +- 0.0424; beta/nu = 0.1922 +- 0.0130; gamma/nu = 1.7760 +- 0.0380
   a, all               n = 45: 1/nu = 1.1114 +- 0.0349; beta/nu = 0.1864 +- 0.0111; gamma/nu = 1.7552 +- 0.0302
 ```
+
+## Figures moved (2026-11-24)
+
+`figures/` is now organised as `figures/bimodal/q{q}/` (bimodal random bonds) and
+`figures/UniformJ/q{q}/` (uniform J = 1). The files are unchanged (git renames); earlier entries
+in this log still give the old paths. Old → new, from `git diff --cached -M --name-status master -- figures`:
+
+```
+figures/q2_compare_biased_vs_fixed.png -> figures/UniformJ/q2/q2_compare_biased_vs_fixed.png
+figures/q2_peak_shift.png -> figures/UniformJ/q2/q2_peak_shift.png
+figures/q3_peak_tracking_fss.png -> figures/UniformJ/q3/q3_peak_tracking_fss.png
+figures/q4_peak_tracking_fss.png -> figures/UniformJ/q4/q4_peak_tracking_fss.png
+figures/bimodal_q2_r2_n45_peak_tracking_fss.png -> figures/bimodal/q2/bimodal_q2_r2_n45_peak_tracking_fss.png
+figures/bimodal_q2_r2_peak_tracking_fss.png -> figures/bimodal/q2/bimodal_q2_r2_peak_tracking_fss.png
+figures/bimodal_q3_r2_n45_peak_tracking_fss.png -> figures/bimodal/q3/bimodal_q3_r2_n45_peak_tracking_fss.png
+figures/bimodal_q5_r2_n45_peak_tracking_fss.png -> figures/bimodal/q5/bimodal_q5_r2_n45_peak_tracking_fss.png
+figures/bimodal_q5_r5_n18_m1e5_Cpeak_fss.png -> figures/bimodal/q5/bimodal_q5_r5_n18_m1e5_Cpeak_fss.png
+figures/bimodal_q6_r5_n18_m1e5_Cpeak_fss.png -> figures/bimodal/q6/bimodal_q6_r5_n18_m1e5_Cpeak_fss.png
+figures/bimodal_q8_r2_n20_m1e5_Cpeak_fss.png -> figures/bimodal/q8/bimodal_q8_r2_n20_m1e5_Cpeak_fss.png
+```
+
+`figures/bimodal/q{3,5}/bimodal_q{3,5}_r5_n45_peak_tracking_fss_v2.png` are duplicates of the
+figures without `_v2` (made from the `data/` copies of the same runs), tracked for now.
