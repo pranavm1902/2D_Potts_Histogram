@@ -2107,3 +2107,16 @@ saved ../data/BimodalJ/autocorrelation_L128/tau_exp_E.csv
 2.00,15.39,135.05,314.13
 5.00,8.05,30.90,47.98
 ```
+
+## Bimodal data collection closed (2026-11-24)
+
+User decision: no further bimodal runs for now. The datasets of record for the r = 2 vs r = 5
+comparison are `q{2,3}_r{2,5}_n45/` (1e4 sweeps, three peaks) and `q{5,6}_r{2,5}_n27_m1e5/`
+(1e5 sweeps, C peak), with `q3_r2_n27_m1e5/` as the q = 3 run-length cross-check.
+
+Caveat for the r = 2, q = 5, 6 exponents: by `autocorrelation_L128/`, the 1e5-sweep runs span only
+a few hundred τ_exp(E) per realization at L = 128 (about 10² for the slowest q = 6 realization),
+the range where shorter runs elsewhere showed a run-length bias at the C peak. The exponents are
+quoted with that caveat; the qualitative result (an incomplete crossover at r = 2, Ising-like
+exponents at r = 5) is the same in every dataset. A 5e5-sweep check is described in TODO.md but
+not planned.
