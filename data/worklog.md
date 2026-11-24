@@ -2175,3 +2175,66 @@ b against the exact Onsager slope. The table values now agree with the run-2 fit
 `fss_histogram_analysis.py`, which was always correct). `q2_peak_tracking_fss.png` in the same
 folder was made before the fix and has the wrong c entry; the q = 3, 4 figures are unaffected
 (q > 2 code path).
+
+## q = 4, run 3: 1e5 sweeps (`ConstantJ/q4/run3_*`; generated 2026-11-24)
+
+Run-length check of run 2 (user's plan): at L = 128 τ_exp(E) is about 125 sweeps
+(`ConstantJ/autocorrelation_L128/`), so the 1e4-sweep run 2 had only a few tens of independent
+measurements per worker. Run 3 is run 2 with n_meas = 1e5 and meas_steps = 5 (2e4 recorded
+measurements per worker); everything else as in run 2 (8 workers, n_therm = 1e3, max_iters = 5,
+L = 24–128, seed β = 1.09, bins min_E = −2L², delta_E = 1). Wall time about 6–7 minutes per peak
+run with 8 threads. `fss_simulate.py` gained `n_meas=` and `meas_steps=` options for this (defaults
+unchanged; the header records the values).
+
+| File (`ConstantJ/q4/`) | Script | Contents |
+|---|---|---|
+| `run3_{C,chi,D}peak.csv` + `_histograms.npz` | `fss_simulate.py 4 run3_{C,chi,D}peak.csv {C,chi,D} n_meas=1e5 meas_steps=5` (scratchpad, `cp -n`) | converged on each peak; final-iteration histograms |
+| `run3_*_summary.csv`, `run3_fits.txt` | `fss_histogram_analysis.py 4 ../data/ConstantJ/q4 C=…run3_Cpeak… chi=… D=…` | per-L values at each peak; `run3_fits.txt` is the printed output, unedited |
+
+Figure: `figures/UniformJ/q4/q4_run3_peak_tracking_fss.png` (`fss_plot_peaks.py 4 … C=… chi=… D=…`).
+
+Reading (numbers in `run3_fits.txt` below; run 2 in the q = 4 section above):
+- **The run-2 deviations are not a run-length effect.** α/ν, γ/ν and ν come out where run 2 put
+  them, with errors 3–4× smaller, so the deviations from the exact values are now many σ. They are
+  the q = 4 logarithmic corrections, as the scratch log-correction check suggested.
+- β/ν at the D peak moved up by a couple of σ between the runs; the other β/ν values agree.
+- The background fit no longer brings α/ν towards 1 (it spreads between peaks), consistent with the
+  corrections being multiplicative logs rather than a constant background.
+- T_c agrees with the exact value at every peak within a few σ of its (now very small) error.
+
+Run header (from `run3_Cpeak.csv`):
+
+```
+q = 4, J_ij = 1 (uniform), periodic L x L square lattice
+L_array = [24, 32, 64, 96, 128]
+n_therm = 1000, n_meas = 100000, meas_steps = 5
+parallel_workers = 8, max_iters = 5, method = C
+seed beta = 1.09 (ln(1+sqrt(q)) truncated to 2 d.p.)
+histogram bins: min_E = -2*L*L, max_E = 0, delta_E = 1
+C total (per-spin c = C/L^2); chi as returned by the code (per-spin chi = L^2 * chi); M2 = <m^2>
+*_std = std over parallel workers (not standard error)
+generated 2026-11-24
+L, beta, beta_std, C, C_std, chi, chi_std, M2, M2_std
+```
+
+`run3_fits.txt`:
+
+```
+saved ../data/ConstantJ/q4/run3_Cpeak_summary.csv
+saved ../data/ConstantJ/q4/run3_chipeak_summary.csv
+saved ../data/ConstantJ/q4/run3_Dpeak_summary.csv
+
+q = 4, L = [32, 64, 96, 128] (background fit: all L); columns: value +- error (deviation from exact in sigma) [chi2_red]
+                      exact                               Cpk                             chipk                               Dpk
+alpha/nu             1.0000    0.7598 +- 0.0073 (32.7) [0.05]    0.7635 +- 0.0095 (24.9) [3.64]    0.7481 +- 0.0065 (38.8) [0.03]
+alpha/nu (+B)        1.0000     0.7548 +- 0.0350 (7.0) [0.08]     0.8670 +- 0.0458 (2.9) [1.24]    0.6800 +- 0.0309 (10.4) [0.74]
+gamma/nu             1.7500    1.8103 +- 0.0056 (10.7) [1.30]     1.8005 +- 0.0059 (8.5) [0.20]     1.7792 +- 0.0038 (7.7) [0.91]
+beta/nu              0.1250     0.1330 +- 0.0035 (2.3) [0.25]     0.1264 +- 0.0012 (1.2) [3.34]     0.1465 +- 0.0033 (6.4) [0.29]
+1/nu                 1.5000     1.4135 +- 0.0088 (9.8) [0.03]    1.3978 +- 0.0079 (12.9) [2.81]    1.4041 +- 0.0058 (16.5) [0.07]
+nu = 1/(1/nu)        0.6667            0.7075 +- 0.0044 (9.2)           0.7154 +- 0.0041 (12.0)           0.7122 +- 0.0029 (15.5)
+
+T_c from peak shift, 1/nu fixed to the D-peak value 1.4041; exact T_c = 0.91024
+  Cpk    T_c = 0.91030 +- 0.00003 (2.3 sig) [1.18]
+  chipk  T_c = 0.91023 +- 0.00002 (0.2 sig) [2.13]
+  Dpk    T_c = 0.91035 +- 0.00003 (3.4 sig) [0.25]
+```
