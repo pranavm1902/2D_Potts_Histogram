@@ -1,0 +1,11 @@
+# uniform J = 1, L = 128, at the L = 128 beta0 of each q's run2 C-peak run (uniform_autocorrelation.py)
+# tau in lattice sweeps; mean and std over independent runs; tau_exp = first lag with rho < 1/e; tau_int windowed (W >= 6 tau_int)
+# N_eff_1e4 = 1e4/(2 max tau_int): independent measurements per worker in a 1e4-sweep run
+# q = 2: ../data/ConstantJ/autocorrelation_L128/q2_m1e4.npz, 9 independent runs, beta = np.float64(0.8791675625311868)
+# q = 3: ../data/ConstantJ/autocorrelation_L128/q3_m1e5.npz, 9 independent runs, beta = np.float64(1.0036170834047278)
+# q = 4: ../data/ConstantJ/autocorrelation_L128/q4_m1e5.npz, 9 independent runs, beta = np.float64(1.0974692606106013)
+# generated 2026-11-24 by uniform_tau_table.py
+# q, n_meas, tau_exp_E, tau_exp_E_std, tau_int_E, tau_int_E_std, tau_exp_M2, tau_exp_M2_std, tau_int_M2, tau_int_M2_std, N_eff_1e4
+2.00,10000.00,3.12,0.14,3.33,0.25,1.59,0.04,2.01,0.12,1336.95
+3.00,100000.00,22.40,3.12,23.87,3.94,14.50,1.95,16.90,2.47,173.17
+4.00,100000.00,125.81,26.05,124.47,24.79,97.17,22.38,102.46,19.62,32.25

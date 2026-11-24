@@ -2120,3 +2120,58 @@ the range where shorter runs elsewhere showed a run-length bias at the C peak. T
 quoted with that caveat; the qualitative result (an incomplete crossover at r = 2, Ising-like
 exponents at r = 5) is the same in every dataset. A 5e5-sweep check is described in TODO.md but
 not planned.
+
+## Uniform J: autocorrelation times at L = 128 (`ConstantJ/autocorrelation_L128/`; generated 2026-11-24)
+
+From `Numba_Optimized/uniform_autocorrelation.py` (same recording and τ estimators as
+`random_autocorrelation.py`, with J = 1): 9 independent runs on 9 threads at the L = 128 `beta0`
+of each q's `run2_Cpeak_histograms.npz` (the β of the converged C-peak run), each thermalized as in
+production (n_therm = 1e3 adaptive sweeps, then fixed n_clusters), E and m² recorded after every
+sweep. The runs differ only in their thermal noise. τ in lattice sweeps.
+
+Files:
+- **`q{2,3,4}_m1e4.npz`, `.txt`:** 1e4-sweep series. `uniform_autocorrelation.py q
+  ../data/ConstantJ/q{q}/run2_Cpeak_histograms.npz out.npz` (defaults L = 128, 9 runs); `.txt` is
+  its printed output, unedited.
+- **`q{3,4}_m1e5.npz`, `.txt`:** the same with `n_meas=1e5` (τ is long there).
+- **`tau_table.csv`, `tau_table.txt`:** `uniform_tau_table.py ../data/ConstantJ/autocorrelation_L128
+  ../data/ConstantJ/autocorrelation_L128/tau_table.csv q=2,3,4` and its printed output: one row per q,
+  mean and std of τ_exp and τ_int for E and m² (1e5 series where available), and N_eff_1e4, the
+  independent measurements per worker in a 1e4-sweep run.
+
+Reading (numbers in the table below):
+- τ grows steeply with q at fixed L. q = 2 is fast; q = 3 and especially q = 4 are not.
+- **The run-2 data (8 workers × 1e4 sweeps per peak) is well sampled at q = 2 but has few
+  independent measurements per worker at q = 3 and very few at q = 4,** in the range where the
+  bimodal runs showed a run-length bias at the C peak. The q = 4 deviations attributed to log
+  corrections may partly be a run-length effect.
+- τ per sweep tracks each run's n_clusters (fewer clusters per sweep, longer τ), so part of the
+  spread between runs comes from the sweep length, not from the statistics.
+
+`tau_table.txt`:
+
+```
+uniform J = 1, L = 128, at the L = 128 beta0 of each q's run2 C-peak run (uniform_autocorrelation.py)
+tau in lattice sweeps; mean and std over independent runs; tau_exp = first lag with rho < 1/e; tau_int windowed (W >= 6 tau_int)
+N_eff_1e4 = 1e4/(2 max tau_int): independent measurements per worker in a 1e4-sweep run
+q = 2: ../data/ConstantJ/autocorrelation_L128/q2_m1e4.npz, 9 independent runs, beta = np.float64(0.8791675625311868)
+q = 3: ../data/ConstantJ/autocorrelation_L128/q3_m1e5.npz, 9 independent runs, beta = np.float64(1.0036170834047278)
+q = 4: ../data/ConstantJ/autocorrelation_L128/q4_m1e5.npz, 9 independent runs, beta = np.float64(1.0974692606106013)
+generated 2026-11-24 by uniform_tau_table.py
+q, n_meas, tau_exp_E, tau_exp_E_std, tau_int_E, tau_int_E_std, tau_exp_M2, tau_exp_M2_std, tau_int_M2, tau_int_M2_std, N_eff_1e4
+2.00, 10000.00, 3.12, 0.14, 3.33, 0.25, 1.59, 0.04, 2.01, 0.12, 1336.95
+3.00, 100000.00, 22.40, 3.12, 23.87, 3.94, 14.50, 1.95, 16.90, 2.47, 173.17
+4.00, 100000.00, 125.81, 26.05, 124.47, 24.79, 97.17, 22.38, 102.46, 19.62, 32.25
+saved ../data/ConstantJ/autocorrelation_L128/tau_table.csv
+```
+
+## Uniform J, q = 2: peak-tracking figure; `fss_plot_peaks.py` fix (2026-11-24)
+
+`figures/UniformJ/q2/q2_peak_tracking_fss_v2.png`, from `fss_plot_peaks.py 2 <png>
+C=../data/ConstantJ/q2/run2_Cpeak_histograms.npz chi=…run2_chipeak… D=…run2_Dpeak…` (no new
+simulation). Fix in `fss_plot_peaks.py`: for q = 2 the heat-capacity panel was fitted with a power
+law and its exponent was shown in the table as "c slope vs ln L"; it now fits a + b ln L and shows
+b against the exact Onsager slope. The table values now agree with the run-2 fits above (from
+`fss_histogram_analysis.py`, which was always correct). `q2_peak_tracking_fss.png` in the same
+folder was made before the fix and has the wrong c entry; the q = 3, 4 figures are unaffected
+(q > 2 code path).
