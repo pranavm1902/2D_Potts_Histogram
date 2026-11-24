@@ -1,0 +1,33 @@
+q = 2, J1 = 1.0, J2 = 5.0; C peak, average of peaks, fits over L >= 32
+histograms = ../data/BimodalJ/q2_r5_n45/Cpeak_histograms.npz
+summary = ../data/BimodalJ/q2_r5_n45/Cpeak_summary.csv
+1/nu from D at the C peak = 0.8688 +- 0.0169 [chi2_red 1.30]
+T_c = 2.843824 +- 0.002578  (exact self-dual T_c = 2.853896, deviation 3.9 sigma) [chi2_red 0.43]
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak; double-peaked P(E) at each worker's own peak
+  L =  24: fluctuation fraction 0.1071; double-peaked 1/45 (dip < 80%), 1/45 (dip < 50%)
+  L =  32: fluctuation fraction 0.1048; double-peaked 1/45 (dip < 80%), 1/45 (dip < 50%)
+  L =  64: fluctuation fraction 0.0989; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  96: fluctuation fraction 0.0912; double-peaked 2/45 (dip < 80%), 2/45 (dip < 50%)
+  L = 128: fluctuation fraction 0.0922; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+q = 2, J1 = 1.0, J2 = 5.0; chi peak, average of peaks, fits over L >= 32
+histograms = ../data/BimodalJ/q2_r5_n45/chipeak_histograms.npz
+summary = ../data/BimodalJ/q2_r5_n45/chipeak_summary.csv
+1/nu from D at the chi peak = 0.9134 +- 0.0064 [chi2_red 2.01]
+T_c = 2.853819 +- 0.001613  (exact self-dual T_c = 2.853896, deviation 0.0 sigma) [chi2_red 0.03]
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak; double-peaked P(E) at each worker's own peak
+  L =  24: fluctuation fraction 0.1678; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  32: fluctuation fraction 0.1673; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  64: fluctuation fraction 0.1703; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  96: fluctuation fraction 0.1711; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L = 128: fluctuation fraction 0.1730; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+q = 2, J1 = 1.0, J2 = 5.0; D peak, average of peaks, fits over L >= 32
+histograms = ../data/BimodalJ/q2_r5_n45/Dpeak_histograms.npz
+summary = ../data/BimodalJ/q2_r5_n45/Dpeak_summary.csv
+1/nu from D at the D peak = 0.8814 +- 0.0063 [chi2_red 1.27]
+T_c = 2.836809 +- 0.002650  (exact self-dual T_c = 2.853896, deviation 6.4 sigma) [chi2_red 1.08]
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak; double-peaked P(E) at each worker's own peak
+  L =  24: fluctuation fraction 0.2407; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  32: fluctuation fraction 0.2367; double-peaked 1/45 (dip < 80%), 1/45 (dip < 50%)
+  L =  64: fluctuation fraction 0.2281; double-peaked 1/45 (dip < 80%), 1/45 (dip < 50%)
+  L =  96: fluctuation fraction 0.2224; double-peaked 1/45 (dip < 80%), 0/45 (dip < 50%)
+  L = 128: fluctuation fraction 0.2203; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
