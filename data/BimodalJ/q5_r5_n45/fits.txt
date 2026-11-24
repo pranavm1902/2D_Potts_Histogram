@@ -1,0 +1,43 @@
+NOTE C run, L = 24: 1 realizations stopped at max_iters
+NOTE C run, L = 24: 1 edge-flagged realization peaks dropped (avg of peaks)
+NOTE C run, L = 24: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 32: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 64: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 96: 1 realizations stopped at max_iters
+NOTE C run, L = 96: 1 edge-flagged realization peaks dropped (avg of peaks)
+NOTE C run, L = 96: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 128: 1 edge-flagged realization peaks dropped (avg of peaks)
+NOTE C run, L = 128: reweighting windows do not overlap; no peak of avg
+saved ../data/BimodalJ/q5_r5_n45/Cpeak_summary.csv
+NOTE chi run, L = 24: reweighting windows do not overlap; no peak of avg
+NOTE chi run, L = 32: reweighting windows do not overlap; no peak of avg
+NOTE chi run, L = 64: reweighting windows do not overlap; no peak of avg
+NOTE chi run, L = 96: reweighting windows do not overlap; no peak of avg
+NOTE chi run, L = 128: reweighting windows do not overlap; no peak of avg
+saved ../data/BimodalJ/q5_r5_n45/chipeak_summary.csv
+NOTE D run, L = 24: 1 realizations stopped at max_iters
+NOTE D run, L = 24: reweighting windows do not overlap; no peak of avg
+NOTE D run, L = 32: reweighting windows do not overlap; no peak of avg
+NOTE D run, L = 64: reweighting windows do not overlap; no peak of avg
+NOTE D run, L = 96: reweighting windows do not overlap; no peak of avg
+NOTE D run, L = 128: reweighting windows do not overlap; no peak of avg
+saved ../data/BimodalJ/q5_r5_n45/Dpeak_summary.csv
+
+q = 5, J1 = 1.0, J2 = 5.0; two-parameter fits over L >= 32; +B fit over all L
+value +- error (deviation from the 2D Ising value in sigma, where one applies) [chi2_red]
+                   Ising                C / avg of peaks                 C / peak of avg              chi / avg of peaks               chi / peak of avg                D / avg of peaks                 D / peak of avg
+c slope vs ln L        -         1.0746 +- 0.1110 [0.07]                nan +- nan [nan]         0.9824 +- 0.0910 [0.50]                nan +- nan [nan]         0.9631 +- 0.0749 [0.15]                nan +- nan [nan]
+alpha/nu               -         0.2213 +- 0.0237 [0.31]                nan +- nan [nan]         0.2096 +- 0.0196 [0.44]                nan +- nan [nan]         0.2331 +- 0.0181 [0.07]                nan +- nan [nan]
+alpha/nu (+B)          -         0.0004 +- 0.3168 [0.08]                nan +- nan [nan]         0.1561 +- 0.3536 [0.44]                nan +- nan [nan]         0.0848 +- 0.2749 [0.11]                nan +- nan [nan]
+gamma/nu          1.7500   1.7495 +- 0.0293 (0.0) [0.66]                nan +- nan [nan]   1.7165 +- 0.0235 (1.4) [0.10]                nan +- nan [nan]   1.7436 +- 0.0236 (0.3) [0.05]                nan +- nan [nan]
+beta/nu           0.1250   0.1873 +- 0.0110 (5.7) [0.11]                nan +- nan [nan]   0.1520 +- 0.0065 (4.2) [1.89]                nan +- nan [nan]   0.1239 +- 0.0110 (0.1) [1.85]                nan +- nan [nan]
+1/nu              1.0000   1.0982 +- 0.0319 (3.1) [0.25]                nan +- nan [nan]   1.0286 +- 0.0216 (1.3) [0.28]                nan +- nan [nan]   1.0102 +- 0.0239 (0.4) [0.70]                nan +- nan [nan]
+nu = 1/(1/nu)     1.0000          0.9106 +- 0.0265 (3.4)                nan +- nan (nan)          0.9722 +- 0.0204 (1.4)                nan +- nan (nan)          0.9899 +- 0.0234 (0.4)                nan +- nan (nan)
+
+T_c from peak shift, 1/nu fixed to the D-peak value of the same scheme; exact self-dual T_c = 2.201145
+  C / avg of peaks     T_c = 2.204965 +- 0.001471 (2.6 sig) [0.11]
+  C / peak of avg      not enough sizes with a value (0)
+  chi / avg of peaks   T_c = 2.201772 +- 0.001437 (0.4 sig) [0.18]
+  chi / peak of avg    not enough sizes with a value (0)
+  D / avg of peaks     T_c = 2.200092 +- 0.001611 (0.7 sig) [0.73]
+  D / peak of avg      not enough sizes with a value (0)

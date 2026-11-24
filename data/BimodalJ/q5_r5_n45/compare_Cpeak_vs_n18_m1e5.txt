@@ -1,0 +1,13 @@
+a = ../data/BimodalJ/q5_r5_n45/Cpeak_histograms.npz
+b = ../data/BimodalJ/q5_r5_n18_m1e5/Cpeak_histograms.npz
+paired comparison on shared seeds: mean of a/b - 1 +- standard error (sigma)
+  L =  24 (n = 18): beta +0.38% +- 0.13% (+3.0); C -3.76% +- 1.26% (-3.0); chi -4.75% +- 1.66% (-2.9); M2 +8.06% +- 2.34% (+3.4); D -8.60% +- 2.34% (-3.7); beta_peak correlation 0.84
+  L =  32 (n = 18): beta +0.08% +- 0.11% (+0.7); C -2.43% +- 1.50% (-1.6); chi -3.28% +- 2.01% (-1.6); M2 +3.95% +- 3.02% (+1.3); D -4.04% +- 2.97% (-1.4); beta_peak correlation 0.90
+  L =  64 (n = 18): beta +0.05% +- 0.05% (+1.1); C +1.35% +- 1.91% (+0.7); chi +0.15% +- 1.93% (+0.1); M2 +1.22% +- 2.85% (+0.4); D +1.67% +- 3.31% (+0.5); beta_peak correlation 0.92
+  L =  96 (n = 18): beta -0.09% +- 0.04% (-2.2); C -0.51% +- 2.21% (-0.2); chi +3.38% +- 1.90% (+1.8); M2 -6.36% +- 2.95% (-2.2); D +5.71% +- 3.69% (+1.5); beta_peak correlation 0.92
+  L = 128 (n = 18): beta -0.13% +- 0.06% (-2.2); C +5.82% +- 4.28% (+1.4); chi +4.28% +- 3.88% (+1.1); M2 -12.12% +- 5.69% (-2.1); D +15.94% +- 7.32% (+2.2); beta_peak correlation 0.74
+subset fits over L >= 32 (stored peaks, no edge drop)
+  b, all               n = 18: 1/nu = 0.9962 +- 0.0425; beta/nu = 0.1254 +- 0.0122; gamma/nu = 1.6731 +- 0.0458
+  a, shared seeds      n = 18: 1/nu = 1.1000 +- 0.0523; beta/nu = 0.1673 +- 0.0172; gamma/nu = 1.7245 +- 0.0452
+  a, seeds only in a   n = 27: 1/nu = 1.1063 +- 0.0424; beta/nu = 0.1922 +- 0.0130; gamma/nu = 1.7760 +- 0.0380
+  a, all               n = 45: 1/nu = 1.1114 +- 0.0349; beta/nu = 0.1864 +- 0.0111; gamma/nu = 1.7552 +- 0.0302

@@ -1067,3 +1067,288 @@ per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak; double-peaked P(E) 
   L =  96: fluctuation fraction 0.0903; double-peaked 0/18 (dip < 80%), 0/18 (dip < 50%)
   L = 128: fluctuation fraction 0.0884; double-peaked 0/18 (dip < 80%), 0/18 (dip < 50%)
 ```
+
+### `BimodalJ/q3_r5_n45/` (q = 3, J1 = 1, J2 = 5, 45 realizations; generated 2026-11-24)
+
+The r = 5 counterpart of `q3_r2_n45/`, at the same standard parameters (45 realizations × 1
+worker, n_therm = 1e3, n_meas = 1e4, meas_steps = 1, all three peaks). Default seeds, so each
+realization has the same bond positions as the matching realization of `q3_r2_n45/`, with
+J2 = 5 in place of 2 (`generate_bimodal_J` with `fixed_fraction=True` permutes a fixed array).
+No 1e5-sweep reference exists for q = 3, r = 5, so the run length is untested here (see
+`q5_r5_n45/`).
+
+Files:
+- **`{C,chi,D}peak.csv`, `{C,chi,D}peak_histograms.npz`:** from
+  `random_simulate.py 3 1 5 {C,chi,D}peak.csv method={C,chi,D} n_realizations=45 workers=1 n_threads=9`
+  (scratchpad, copied with `cp -n`).
+- **`{C,chi,D}peak_summary.csv`, `fits.txt`:** from `random_fss_analysis.py 3 1 5
+  ../data/BimodalJ/q3_r5_n45 C=… chi=… D=…`, run on the copies in `data/`; `fits.txt` is its
+  printed output, unedited. It is identical (apart from the `saved` paths) to the same analysis
+  of the scratchpad originals.
+- **`diagnostics.txt`:** the printed output of `random_peak_diagnostics.py 3 1 5 peak=X
+  histograms=… summary=…` for X = C, chi, D in turn, unedited. Each block names the npz and
+  summary it read (the script prints its inputs since this commit).
+- **Figure:** `figures/bimodal/q3/bimodal_q3_r5_n45_peak_tracking_fss.png`, from
+  `random_plot_peaks.py 3 1 5 … C=… chi=… D=…` (average of peaks).
+
+Reading (numbers in the tables below):
+- **Ising-like:** ν and γ/ν agree with 2D Ising at all three peaks, unlike `q3_r2_n45/`, where ν
+  is well below 1. T_c agrees with the exact self-dual value at every peak.
+- **β/ν:** above the Ising value at the C and χ peaks, Ising at the D peak; the spread between
+  peaks is larger than for the other exponents.
+- **Heat capacity:** the background fit gives α/ν consistent with 0; a + b ln L fits as well.
+- **Sampling checks:** fluctuation fraction flat in L at every peak, no strict double-peaked
+  P(E), few realizations at max_iters or edge-flagged.
+- **Peak of average:** mostly missing, since the windows do not overlap at r = 5 (cross-check
+  only, as in `q2_r5/` and `q5_r5_n18_m1e5/`).
+
+Run header (from `Cpeak.csv`):
+
+```
+q = 3, bimodal random bonds P(J) = 0.5 delta(J - 1.0) + 0.5 delta(J - 5.0), fixed fraction (exactly half J1)
+periodic L x L square lattice
+L_array = [24, 32, 64, 96, 128]
+n_realizations = 45, workers per realization = 1 (9 threads), disorder seed = 0 + 1000*L + r
+n_therm = 1000, n_meas = 10000, meas_steps = 1, max_iters = 5, method = C
+stopping: per realization, |delta beta_peak| <= std of beta_peak over all realizations (random_bond.py)
+exact self-dual beta_c = 0.3947602161473475; seed beta = 0.39 (truncated to 2 d.p.)
+histogram bins: min_E = -L^2 (J1 + J2), max_E = 0, delta_E = J1 = 1.0
+C total (per-spin c = C/L^2); chi as returned by the code (per-spin chi = L^2 * chi); M2 = <m^2>; D = d ln<m^2>/d beta
+values at each realization's own peak (worker-averaged if workers > 1); *_std = std over realizations (not standard error)
+generated 2026-11-24
+L, beta, beta_std, C, C_std, chi, chi_std, M2, M2_std, D, D_std
+```
+
+`fits.txt`:
+
+```
+NOTE C run, L = 24: peak of averaged C is on the edge of the window overlap
+NOTE C run, L = 32: 2 realizations stopped at max_iters
+NOTE C run, L = 32: 2 edge-flagged realization peaks dropped (avg of peaks)
+NOTE C run, L = 32: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 64: peak of averaged C is on the edge of the window overlap
+NOTE C run, L = 96: 1 realizations stopped at max_iters
+NOTE C run, L = 96: 1 edge-flagged realization peaks dropped (avg of peaks)
+NOTE C run, L = 96: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 128: 3 realizations stopped at max_iters
+NOTE C run, L = 128: 3 edge-flagged realization peaks dropped (avg of peaks)
+NOTE C run, L = 128: reweighting windows do not overlap; no peak of avg
+saved ../data/BimodalJ/q3_r5_n45/Cpeak_summary.csv
+NOTE chi run, L = 64: reweighting windows do not overlap; no peak of avg
+saved ../data/BimodalJ/q3_r5_n45/chipeak_summary.csv
+NOTE D run, L = 24: reweighting windows do not overlap; no peak of avg
+NOTE D run, L = 32: reweighting windows do not overlap; no peak of avg
+NOTE D run, L = 64: 1 realizations stopped at max_iters
+NOTE D run, L = 64: 1 edge-flagged realization peaks dropped (avg of peaks)
+NOTE D run, L = 64: reweighting windows do not overlap; no peak of avg
+NOTE D run, L = 96: 1 realizations stopped at max_iters
+NOTE D run, L = 96: peak of averaged D is on the edge of the window overlap
+saved ../data/BimodalJ/q3_r5_n45/Dpeak_summary.csv
+
+q = 3, J1 = 1.0, J2 = 5.0; two-parameter fits over L >= 32; +B fit over all L
+value +- error (deviation from the 2D Ising value in sigma, where one applies) [chi2_red]
+                   Ising                C / avg of peaks                 C / peak of avg              chi / avg of peaks               chi / peak of avg                D / avg of peaks                 D / peak of avg
+c slope vs ln L        -         0.3926 +- 0.0269 [0.41]                nan +- nan [nan]         0.3785 +- 0.0241 [0.77]         0.3754 +- 0.0241 [0.11]         0.3791 +- 0.0207 [0.50]                nan +- nan [nan]
+alpha/nu               -         0.1677 +- 0.0117 [0.29]                nan +- nan [nan]         0.1662 +- 0.0108 [1.22]         0.1688 +- 0.0111 [0.00]         0.1845 +- 0.0104 [1.02]                nan +- nan [nan]
+alpha/nu (+B)          -         0.0004 +- 0.2010 [0.78]                nan +- nan [nan]         0.0003 +- 0.2124 [0.79]         0.1353 +- 0.3273 [0.01]         0.0002 +- 1.2546 [1.86]                nan +- nan [nan]
+gamma/nu          1.7500   1.7541 +- 0.0189 (0.2) [1.28]                nan +- nan [nan]   1.7616 +- 0.0129 (0.9) [0.04]   1.7609 +- 0.0144 (0.8) [0.02]   1.7719 +- 0.0136 (1.6) [1.03]                nan +- nan [nan]
+beta/nu           0.1250   0.1400 +- 0.0078 (1.9) [0.62]                nan +- nan [nan]   0.1406 +- 0.0036 (4.3) [0.81]   0.1410 +- 0.0040 (4.0) [0.04]   0.1173 +- 0.0083 (0.9) [3.08]                nan +- nan [nan]
+1/nu              1.0000   0.9958 +- 0.0190 (0.2) [1.61]                nan +- nan [nan]   0.9864 +- 0.0128 (1.1) [0.64]   0.9901 +- 0.0141 (0.7) [0.38]   0.9624 +- 0.0126 (3.0) [0.66]                nan +- nan [nan]
+nu = 1/(1/nu)     1.0000          1.0042 +- 0.0191 (0.2)                nan +- nan (nan)          1.0138 +- 0.0132 (1.0)          1.0100 +- 0.0144 (0.7)          1.0391 +- 0.0136 (2.9)                nan +- nan (nan)
+
+T_c from peak shift, 1/nu fixed to the D-peak value of the same scheme; exact self-dual T_c = 2.533183
+  C / avg of peaks     T_c = 2.534189 +- 0.001518 (0.7 sig) [0.07]
+  C / peak of avg      not enough sizes with a value (1)
+  chi / avg of peaks   T_c = 2.532428 +- 0.001457 (0.5 sig) [0.02]
+  chi / peak of avg    not enough sizes with a value (3)
+  D / avg of peaks     T_c = 2.530169 +- 0.001812 (1.7 sig) [1.09]
+  D / peak of avg      not enough sizes with a value (2)
+```
+
+`diagnostics.txt`:
+
+```
+q = 3, J1 = 1.0, J2 = 5.0; C peak, average of peaks, fits over L >= 32
+histograms = ../data/BimodalJ/q3_r5_n45/Cpeak_histograms.npz
+summary = ../data/BimodalJ/q3_r5_n45/Cpeak_summary.csv
+1/nu from D at the C peak = 0.9958 +- 0.0190 [chi2_red 1.61]
+T_c = 2.534963 +- 0.001466  (exact self-dual T_c = 2.533183, deviation 1.2 sigma) [chi2_red 0.09]
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak; double-peaked P(E) at each worker's own peak
+  L =  24: fluctuation fraction 0.0976; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  32: fluctuation fraction 0.0952; double-peaked 1/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  64: fluctuation fraction 0.0946; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  96: fluctuation fraction 0.0938; double-peaked 1/45 (dip < 80%), 0/45 (dip < 50%)
+  L = 128: fluctuation fraction 0.1011; double-peaked 2/45 (dip < 80%), 0/45 (dip < 50%)
+q = 3, J1 = 1.0, J2 = 5.0; chi peak, average of peaks, fits over L >= 32
+histograms = ../data/BimodalJ/q3_r5_n45/chipeak_histograms.npz
+summary = ../data/BimodalJ/q3_r5_n45/chipeak_summary.csv
+1/nu from D at the chi peak = 0.9864 +- 0.0128 [chi2_red 0.64]
+T_c = 2.533421 +- 0.001416  (exact self-dual T_c = 2.533183, deviation 0.2 sigma) [chi2_red 0.06]
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak; double-peaked P(E) at each worker's own peak
+  L =  24: fluctuation fraction 0.1384; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  32: fluctuation fraction 0.1375; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  64: fluctuation fraction 0.1418; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  96: fluctuation fraction 0.1413; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L = 128: fluctuation fraction 0.1427; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+q = 3, J1 = 1.0, J2 = 5.0; D peak, average of peaks, fits over L >= 32
+histograms = ../data/BimodalJ/q3_r5_n45/Dpeak_histograms.npz
+summary = ../data/BimodalJ/q3_r5_n45/Dpeak_summary.csv
+1/nu from D at the D peak = 0.9624 +- 0.0126 [chi2_red 0.66]
+T_c = 2.530169 +- 0.001812  (exact self-dual T_c = 2.533183, deviation 1.7 sigma) [chi2_red 1.09]
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak; double-peaked P(E) at each worker's own peak
+  L =  24: fluctuation fraction 0.1956; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  32: fluctuation fraction 0.1885; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  64: fluctuation fraction 0.1858; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  96: fluctuation fraction 0.1814; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L = 128: fluctuation fraction 0.1876; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+```
+
+### `BimodalJ/q5_r5_n45/` (q = 5, J1 = 1, J2 = 5, 45 realizations, 1e4 sweeps; generated 2026-11-24)
+
+**Kept for reference; the C-peak exponents are not reliable (run length too short).** The r = 5
+counterpart of `q5_r2_n45/` at the same standard parameters (45 realizations × 1 worker,
+n_therm = 1e3, n_meas = 1e4, meas_steps = 1, all three peaks). Default seeds: realizations
+0–17 have exactly the couplings of `q5_r5_n18_m1e5/` (1e5 sweeps, meas_steps = 5), which allows a
+paired run-length test.
+
+Files: as for `q3_r5_n45/` (commands with q = 5), plus
+- **`compare_Cpeak_vs_n18_m1e5.txt`:** printed output of `random_compare_runs.py
+  a=../data/BimodalJ/q5_r5_n45/Cpeak_histograms.npz b=../data/BimodalJ/q5_r5_n18_m1e5/Cpeak_histograms.npz`,
+  unedited.
+- **Figure:** `figures/bimodal/q5/bimodal_q5_r5_n45_peak_tracking_fss.png`.
+
+Reading (numbers in the tables below):
+- **χ and D peaks:** ν, γ/ν and T_c agree with Ising and the exact T_c; β/ν is Ising at the D
+  peak and above it at the χ peak.
+- **C peak disagrees with `q5_r5_n18_m1e5/`:** 1/ν and β/ν come out well above both Ising and
+  the 1e5 run, and T_c is off the exact value.
+- **It is the run length, not the disorder sample:** on the 18 shared realizations, the
+  per-realization peaks differ between 1e4 and 1e5 sweeps by an amount whose sign changes with L
+  (small L and large L shift in opposite directions), which tilts the fitted slopes. The subset
+  fits of the 1e4 run give similarly shifted exponents on the shared seeds as on the 27 seeds that
+  appear only here.
+- **The standard diagnostics did not flag it:** flat fluctuation fraction, no strict double-peaked
+  P(E), clean convergence. Only the comparison with a longer run showed it.
+- **Decision (user):** an autocorrelation issue at 1e4 sweeps. q = 5, r = 5 is repeated at 1e5
+  sweeps, meas_steps = 5, C peak only (see the next entry).
+
+Run header (from `Cpeak.csv`):
+
+```
+q = 5, bimodal random bonds P(J) = 0.5 delta(J - 1.0) + 0.5 delta(J - 5.0), fixed fraction (exactly half J1)
+periodic L x L square lattice
+L_array = [24, 32, 64, 96, 128]
+n_realizations = 45, workers per realization = 1 (9 threads), disorder seed = 0 + 1000*L + r
+n_therm = 1000, n_meas = 10000, meas_steps = 1, max_iters = 5, method = C
+stopping: per realization, |delta beta_peak| <= std of beta_peak over all realizations (random_bond.py)
+exact self-dual beta_c = 0.45430907700050405; seed beta = 0.45 (truncated to 2 d.p.)
+histogram bins: min_E = -L^2 (J1 + J2), max_E = 0, delta_E = J1 = 1.0
+C total (per-spin c = C/L^2); chi as returned by the code (per-spin chi = L^2 * chi); M2 = <m^2>; D = d ln<m^2>/d beta
+values at each realization's own peak (worker-averaged if workers > 1); *_std = std over realizations (not standard error)
+generated 2026-11-24
+L, beta, beta_std, C, C_std, chi, chi_std, M2, M2_std, D, D_std
+```
+
+`fits.txt`:
+
+```
+NOTE C run, L = 24: 1 realizations stopped at max_iters
+NOTE C run, L = 24: 1 edge-flagged realization peaks dropped (avg of peaks)
+NOTE C run, L = 24: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 32: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 64: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 96: 1 realizations stopped at max_iters
+NOTE C run, L = 96: 1 edge-flagged realization peaks dropped (avg of peaks)
+NOTE C run, L = 96: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 128: 1 edge-flagged realization peaks dropped (avg of peaks)
+NOTE C run, L = 128: reweighting windows do not overlap; no peak of avg
+saved ../data/BimodalJ/q5_r5_n45/Cpeak_summary.csv
+NOTE chi run, L = 24: reweighting windows do not overlap; no peak of avg
+NOTE chi run, L = 32: reweighting windows do not overlap; no peak of avg
+NOTE chi run, L = 64: reweighting windows do not overlap; no peak of avg
+NOTE chi run, L = 96: reweighting windows do not overlap; no peak of avg
+NOTE chi run, L = 128: reweighting windows do not overlap; no peak of avg
+saved ../data/BimodalJ/q5_r5_n45/chipeak_summary.csv
+NOTE D run, L = 24: 1 realizations stopped at max_iters
+NOTE D run, L = 24: reweighting windows do not overlap; no peak of avg
+NOTE D run, L = 32: reweighting windows do not overlap; no peak of avg
+NOTE D run, L = 64: reweighting windows do not overlap; no peak of avg
+NOTE D run, L = 96: reweighting windows do not overlap; no peak of avg
+NOTE D run, L = 128: reweighting windows do not overlap; no peak of avg
+saved ../data/BimodalJ/q5_r5_n45/Dpeak_summary.csv
+
+q = 5, J1 = 1.0, J2 = 5.0; two-parameter fits over L >= 32; +B fit over all L
+value +- error (deviation from the 2D Ising value in sigma, where one applies) [chi2_red]
+                   Ising                C / avg of peaks                 C / peak of avg              chi / avg of peaks               chi / peak of avg                D / avg of peaks                 D / peak of avg
+c slope vs ln L        -         1.0746 +- 0.1110 [0.07]                nan +- nan [nan]         0.9824 +- 0.0910 [0.50]                nan +- nan [nan]         0.9631 +- 0.0749 [0.15]                nan +- nan [nan]
+alpha/nu               -         0.2213 +- 0.0237 [0.31]                nan +- nan [nan]         0.2096 +- 0.0196 [0.44]                nan +- nan [nan]         0.2331 +- 0.0181 [0.07]                nan +- nan [nan]
+alpha/nu (+B)          -         0.0004 +- 0.3168 [0.08]                nan +- nan [nan]         0.1561 +- 0.3536 [0.44]                nan +- nan [nan]         0.0848 +- 0.2749 [0.11]                nan +- nan [nan]
+gamma/nu          1.7500   1.7495 +- 0.0293 (0.0) [0.66]                nan +- nan [nan]   1.7165 +- 0.0235 (1.4) [0.10]                nan +- nan [nan]   1.7436 +- 0.0236 (0.3) [0.05]                nan +- nan [nan]
+beta/nu           0.1250   0.1873 +- 0.0110 (5.7) [0.11]                nan +- nan [nan]   0.1520 +- 0.0065 (4.2) [1.89]                nan +- nan [nan]   0.1239 +- 0.0110 (0.1) [1.85]                nan +- nan [nan]
+1/nu              1.0000   1.0982 +- 0.0319 (3.1) [0.25]                nan +- nan [nan]   1.0286 +- 0.0216 (1.3) [0.28]                nan +- nan [nan]   1.0102 +- 0.0239 (0.4) [0.70]                nan +- nan [nan]
+nu = 1/(1/nu)     1.0000          0.9106 +- 0.0265 (3.4)                nan +- nan (nan)          0.9722 +- 0.0204 (1.4)                nan +- nan (nan)          0.9899 +- 0.0234 (0.4)                nan +- nan (nan)
+
+T_c from peak shift, 1/nu fixed to the D-peak value of the same scheme; exact self-dual T_c = 2.201145
+  C / avg of peaks     T_c = 2.204965 +- 0.001471 (2.6 sig) [0.11]
+  C / peak of avg      not enough sizes with a value (0)
+  chi / avg of peaks   T_c = 2.201772 +- 0.001437 (0.4 sig) [0.18]
+  chi / peak of avg    not enough sizes with a value (0)
+  D / avg of peaks     T_c = 2.200092 +- 0.001611 (0.7 sig) [0.73]
+  D / peak of avg      not enough sizes with a value (0)
+```
+
+`diagnostics.txt`:
+
+```
+q = 5, J1 = 1.0, J2 = 5.0; C peak, average of peaks, fits over L >= 32
+histograms = ../data/BimodalJ/q5_r5_n45/Cpeak_histograms.npz
+summary = ../data/BimodalJ/q5_r5_n45/Cpeak_summary.csv
+1/nu from D at the C peak = 1.0982 +- 0.0319 [chi2_red 0.25]
+T_c = 2.206097 +- 0.001348  (exact self-dual T_c = 2.201145, deviation 3.7 sigma) [chi2_red 0.10]
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak; double-peaked P(E) at each worker's own peak
+  L =  24: fluctuation fraction 0.0961; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  32: fluctuation fraction 0.0883; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  64: fluctuation fraction 0.0941; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  96: fluctuation fraction 0.1039; double-peaked 1/45 (dip < 80%), 0/45 (dip < 50%)
+  L = 128: fluctuation fraction 0.1019; double-peaked 2/45 (dip < 80%), 0/45 (dip < 50%)
+q = 5, J1 = 1.0, J2 = 5.0; chi peak, average of peaks, fits over L >= 32
+histograms = ../data/BimodalJ/q5_r5_n45/chipeak_histograms.npz
+summary = ../data/BimodalJ/q5_r5_n45/chipeak_summary.csv
+1/nu from D at the chi peak = 1.0286 +- 0.0216 [chi2_red 0.28]
+T_c = 2.202210 +- 0.001407  (exact self-dual T_c = 2.201145, deviation 0.8 sigma) [chi2_red 0.16]
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak; double-peaked P(E) at each worker's own peak
+  L =  24: fluctuation fraction 0.1303; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  32: fluctuation fraction 0.1293; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  64: fluctuation fraction 0.1282; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  96: fluctuation fraction 0.1278; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L = 128: fluctuation fraction 0.1322; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+q = 5, J1 = 1.0, J2 = 5.0; D peak, average of peaks, fits over L >= 32
+histograms = ../data/BimodalJ/q5_r5_n45/Dpeak_histograms.npz
+summary = ../data/BimodalJ/q5_r5_n45/Dpeak_summary.csv
+1/nu from D at the D peak = 1.0102 +- 0.0239 [chi2_red 0.70]
+T_c = 2.200092 +- 0.001611  (exact self-dual T_c = 2.201145, deviation 0.7 sigma) [chi2_red 0.73]
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak; double-peaked P(E) at each worker's own peak
+  L =  24: fluctuation fraction 0.1790; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  32: fluctuation fraction 0.1756; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  64: fluctuation fraction 0.1664; double-peaked 1/45 (dip < 80%), 0/45 (dip < 50%)
+  L =  96: fluctuation fraction 0.1648; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+  L = 128: fluctuation fraction 0.1718; double-peaked 0/45 (dip < 80%), 0/45 (dip < 50%)
+```
+
+`compare_Cpeak_vs_n18_m1e5.txt`:
+
+```
+a = ../data/BimodalJ/q5_r5_n45/Cpeak_histograms.npz
+b = ../data/BimodalJ/q5_r5_n18_m1e5/Cpeak_histograms.npz
+paired comparison on shared seeds: mean of a/b - 1 +- standard error (sigma)
+  L =  24 (n = 18): beta +0.38% +- 0.13% (+3.0); C -3.76% +- 1.26% (-3.0); chi -4.75% +- 1.66% (-2.9); M2 +8.06% +- 2.34% (+3.4); D -8.60% +- 2.34% (-3.7); beta_peak correlation 0.84
+  L =  32 (n = 18): beta +0.08% +- 0.11% (+0.7); C -2.43% +- 1.50% (-1.6); chi -3.28% +- 2.01% (-1.6); M2 +3.95% +- 3.02% (+1.3); D -4.04% +- 2.97% (-1.4); beta_peak correlation 0.90
+  L =  64 (n = 18): beta +0.05% +- 0.05% (+1.1); C +1.35% +- 1.91% (+0.7); chi +0.15% +- 1.93% (+0.1); M2 +1.22% +- 2.85% (+0.4); D +1.67% +- 3.31% (+0.5); beta_peak correlation 0.92
+  L =  96 (n = 18): beta -0.09% +- 0.04% (-2.2); C -0.51% +- 2.21% (-0.2); chi +3.38% +- 1.90% (+1.8); M2 -6.36% +- 2.95% (-2.2); D +5.71% +- 3.69% (+1.5); beta_peak correlation 0.92
+  L = 128 (n = 18): beta -0.13% +- 0.06% (-2.2); C +5.82% +- 4.28% (+1.4); chi +4.28% +- 3.88% (+1.1); M2 -12.12% +- 5.69% (-2.1); D +15.94% +- 7.32% (+2.2); beta_peak correlation 0.74
+subset fits over L >= 32 (stored peaks, no edge drop)
+  b, all               n = 18: 1/nu = 0.9962 +- 0.0425; beta/nu = 0.1254 +- 0.0122; gamma/nu = 1.6731 +- 0.0458
+  a, shared seeds      n = 18: 1/nu = 1.1000 +- 0.0523; beta/nu = 0.1673 +- 0.0172; gamma/nu = 1.7245 +- 0.0452
+  a, seeds only in a   n = 27: 1/nu = 1.1063 +- 0.0424; beta/nu = 0.1922 +- 0.0130; gamma/nu = 1.7760 +- 0.0380
+  a, all               n = 45: 1/nu = 1.1114 +- 0.0349; beta/nu = 0.1864 +- 0.0111; gamma/nu = 1.7552 +- 0.0302
+```
