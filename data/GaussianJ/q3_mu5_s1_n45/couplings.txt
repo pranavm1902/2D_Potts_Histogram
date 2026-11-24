@@ -1,0 +1,13 @@
+Gaussian N(5.0, 1.0^2) truncated to [1.0, 9.0] (redrawn); base set seed 0 + 1000*L
+checked against ../data/GaussianJ/q3_mu5_s1_n45/Cpeak_histograms.npz
+L =  24: 1152 bonds, mean 4.99209, std 0.99085, min 1.72425, max 8.37064
+          stored L24_J_base identical: True; realizations 0..44 share the base multiset: True
+L =  32: 2048 bonds, mean 4.99778, std 1.01801, min 1.69159, max 8.88678
+          stored L32_J_base identical: True; realizations 0..44 share the base multiset: True
+L =  64: 8192 bonds, mean 4.99663, std 1.01219, min 1.21864, max 8.63542
+          stored L64_J_base identical: True; realizations 0..44 share the base multiset: True
+L =  96: 18432 bonds, mean 4.99585, std 1.00751, min 1.24088, max 8.71819
+          stored L96_J_base identical: True; realizations 0..44 share the base multiset: True
+L = 128: 32768 bonds, mean 5.00515, std 1.00076, min 1.09307, max 8.77331
+          stored L128_J_base identical: True; realizations 0..44 share the base multiset: True
+saved ../figures/GaussianJ/q3/gaussian_q3_mu5_s1_couplings.png

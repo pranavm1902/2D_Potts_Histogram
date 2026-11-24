@@ -1,0 +1,25 @@
+q = 3, Gaussian random bonds N(5.0, 1.0^2) truncated to [1.0, 9.0] (redrawn); L = 128; n_realizations = 9 (9 threads)
+realizations as in gaussian_simulate.py: base set seed 128000, realization r = permutation with seed 0 + 1000*L + r (seeds [128000, 128001, 128002, 128003, 128004, 128005, 128006, 128007, 128008]); mean J = np.float64(5.005147723570856)
+all realizations at beta = 0.203
+n_therm = 1000 (adaptive), then n_meas = 10000 lattice sweeps (fixed n_clusters), E and m^2 recorded every sweep
+tau in sweeps: tau_exp = first lag with rho < 1/e; tau_int = 1/2 + sum rho(t), window W >= 6 tau_int
+Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+command: python gaussian_autocorrelation.py 3 5 1 1 9 0.203 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/autocorr_L128_m1e4.npz L=128
+generated 2026-11-24
+ r  seed       beta   n_clusters   tau_exp(E)  tau_int(E)   tau_exp(m2)  tau_int(m2)
+ 0  128000  0.203000           3       20.01       24.07        13.40        16.76
+ 1  128001  0.203000           3       22.88       22.48        14.13        18.42
+ 2  128002  0.203000           3       22.02       24.27        15.21        18.65
+ 3  128003  0.203000           3       18.90       21.97        12.02        14.24
+ 4  128004  0.203000           3       16.83       14.33        12.03        12.64
+ 5  128005  0.203000           3       15.86       19.03        11.90        15.30
+ 6  128006  0.203000           3       18.25       18.49        13.13        14.61
+ 7  128007  0.203000           3       15.81       14.51        10.81        11.49
+ 8  128008  0.203000           3       22.32       23.54        12.88        17.54
+tau_exp(E): mean 19.21, min 15.81, max 22.88 sweeps
+tau_int(E): mean 20.30, min 14.33, max 24.27 sweeps
+tau_exp(M2): mean 12.84, min 10.81, max 15.21 sweeps
+tau_int(M2): mean 15.52, min 11.49, max 18.65 sweeps
+independent measurements in N = 10000 sweeps, N/(2 tau_int) with the largest tau_int: 206
+independent measurements in N = 100000 sweeps, N/(2 tau_int) with the largest tau_int: 2060
+saved /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/autocorr_L128_m1e4.npz
