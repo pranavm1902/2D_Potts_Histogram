@@ -19,13 +19,15 @@ Panels (one series per peak, all observables at that peak's beta(L)):
                         for q > 2, a power law L^(alpha/nu) (solid) and a + b ln L (dotted),
                         both over L >= Lmin
     L^2 chi, <m^2>, D : power laws over L >= Lmin, with the 2D Ising slope for reference (grey)
-    T_peak vs L^(-1/nu): T_c + a L^(-1/nu), 1/nu fixed to the D-peak value, vs the exact self-dual T_c
+    T_peak vs L^(-1/nu): T_c + a L^(-1/nu), 1/nu fixed to the D-peak value (or, without a D-peak
+                         run, to D at the first given peak), vs the exact self-dual T_c
     fitted values vs 2D Ising
 Error bars: std/sqrt(n) over realizations (avgpk) or bootstrap (pkavg), as in the summaries.
 Normalizations: c = C/L^2 (C total), per-spin chi = L^2 * chi, D uses the total energy.
 
 Usage: python random_plot_peaks.py q J1 J2 out_png C=<summary.csv> chi=<summary.csv> D=<summary.csv>
                                    [scheme=avgpk|pkavg] [Lmin=<L>]
+       Any non-empty subset of C, chi, D may be given; only those peaks are plotted.
 '''
 
 observables = ["beta", "C", "chi", "M2", "D"]
@@ -54,17 +56,22 @@ if __name__ == "__main__":
 
     data = {}
     for label, point in (("C", "Cpk"), ("chi", "chipk"), ("D", "Dpk")):
-        data[point] = load_summary(inputs[label], scheme)
-    L_all = data["Cpk"][0]
+        if label in inputs:
+            data[point] = load_summary(inputs[label], scheme)
+    if not data:
+        raise ValueError("give at least one of C=, chi=, D=")
+    active = {point: series[point] for point in data}
+    first = next(iter(active))
+    L_all = data[first][0]
     L_line = np.geomspace(L_all.min()*0.9, L_all.max()*1.1, 100)
 
     fig, axes = plt.subplots(2, 3, figsize = (15, 9))
     ax_list = dict(zip(["c", "chi", "M2", "D", "T", "table"], axes.ravel()))
-    fitted = {p: {} for p in series}
+    fitted = {p: {} for p in active}
 
     # heat capacity
     ax = ax_list["c"]
-    for k, (point, (name, color, marker)) in enumerate(series.items()):
+    for k, (point, (name, color, marker)) in enumerate(active.items()):
         L, mean, err = data[point]
         c, c_err = mean["C"]/L**2, err["C"]/L**2
         keep = L >= L_min
@@ -100,7 +107,7 @@ if __name__ == "__main__":
                     r"Log-derivative, fit $L^{1/\nu}$", r"$1/\nu$")}
     for key, (get_y, get_err, ylabel, title, xname) in panels.items():
         ax = ax_list[key]
-        for point, (name, color, marker) in series.items():
+        for point, (name, color, marker) in active.items():
             L, mean, err = data[point]
             y, y_err = get_y(L, mean), get_err(L, err)
             keep = L >= L_min
@@ -111,7 +118,7 @@ if __name__ == "__main__":
             fitted[point][key] = (x, x_err)
             L_fit = L_line[L_line >= L[keep].min()*0.9]
             ax.plot(L_fit, A*L_fit**x, color = color, lw = 2, ls = "-")
-        L_c, mean_c, _ = data["Cpk"]
+        L_c, mean_c, _ = data[first]
         ax.plot(L_line, get_y(L_c, mean_c)[-1]*(L_line/L_c[-1])**ising[key], color = exact_color, ls = "--", lw = 1.2,
                 label = f"Ising {xname} = {ising[key]:.3f}")
         ax.set_yscale("log")
@@ -130,10 +137,12 @@ if __name__ == "__main__":
         ax.legend(fontsize = 8)
 
     # peak shift, 1/nu fixed to the D-peak value
-    inv_nu = fitted["Dpk"]["D"][0]
+    nu_source = "Dpk" if "Dpk" in fitted else first
+    inv_nu = fitted[nu_source]["D"][0]
+    nu_label = "D peak" if nu_source == "Dpk" else f"D at {active[first][0]}"
     ax = ax_list["T"]
     x_max = L_all.min()**(-inv_nu)*1.1
-    for point, (name, color, marker) in series.items():
+    for point, (name, color, marker) in active.items():
         L, mean, err = data[point]
         T, T_err = 1/mean["beta"], err["beta"]/mean["beta"]**2
         keep = L >= L_min
@@ -148,9 +157,9 @@ if __name__ == "__main__":
         ax.plot(x, T_c + a*x, color = color, lw = 2, ls = "-")
     ax.axhline(T_c_exact, color = exact_color, ls = "--", lw = 1.2, label = rf"exact self-dual $T_c = {T_c_exact:.5f}$")
     ax.set_xlim(-0.02*x_max, x_max)
-    ax.set_xlabel(rf"$L^{{-1/\nu}}$, $1/\nu = {inv_nu:.4f}$ (D peak)")
+    ax.set_xlabel(rf"$L^{{-1/\nu}}$, $1/\nu = {inv_nu:.4f}$ ({nu_label})")
     ax.set_ylabel(r"$T_{\mathrm{peak}}$  [$J_1$]")
-    ax.set_title(r"Peak shift, fit $T_c + aL^{-1/\nu}$", fontsize = 10)
+    ax.set_title(r"Peak shift, fit $T_c + aL^{-1/\nu}$" + rf", $1/\nu$ from {nu_label}", fontsize = 10)
     ax.legend(fontsize = 8)
 
     # fitted values vs 2D Ising
@@ -162,7 +171,7 @@ if __name__ == "__main__":
     cell_text = []
     for key, name, ref, scale in rows:
         cells = [name, "-" if ref is None else (f"{ref:.5f}" if key == "T_c" else f"{ref:.4f}")]
-        for point in series:
+        for point in active:
             v, e = fitted[point][key]
             if key == "D":
                 v, e = 1/v, e/v**2
@@ -173,8 +182,8 @@ if __name__ == "__main__":
             else:
                 cells.append(f"{v:.5f}({e*1e5:.0f})" if key == "T_c" else f"{v:.3f}({e*1e3:.0f})")
         cell_text.append(cells)
-    table = ax.table(cellText = cell_text, colLabels = ["", "Ising / exact"] + [s[0] for s in series.values()],
-                     loc = "center", cellLoc = "center", colWidths = [0.2, 0.2, 0.2, 0.2, 0.2])
+    table = ax.table(cellText = cell_text, colLabels = ["", "Ising / exact"] + [s[0] for s in active.values()],
+                     loc = "center", cellLoc = "center", colWidths = [0.2]*(2 + len(active)))
     table.auto_set_font_size(False)
     table.set_fontsize(8.5)
     table.scale(1.05, 1.7)

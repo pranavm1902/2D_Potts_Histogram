@@ -1,0 +1,9 @@
+q = 6, J1 = 1.0, J2 = 5.0; C peak, average of peaks, fits over L >= 32
+1/nu from D at the C peak = 1.0428 +- 0.0445 [chi2_red 0.40]
+T_c = 2.099113 +- 0.002292  (exact self-dual T_c = 2.098789, deviation 0.1 sigma) [chi2_red 0.57]
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak; double-peaked P(E) at each worker's own peak
+  L =  24: fluctuation fraction 0.1102; double-peaked 0/18 (dip < 80%), 0/18 (dip < 50%)
+  L =  32: fluctuation fraction 0.0979; double-peaked 0/18 (dip < 80%), 0/18 (dip < 50%)
+  L =  64: fluctuation fraction 0.0949; double-peaked 0/18 (dip < 80%), 0/18 (dip < 50%)
+  L =  96: fluctuation fraction 0.0907; double-peaked 0/18 (dip < 80%), 0/18 (dip < 50%)
+  L = 128: fluctuation fraction 0.0973; double-peaked 0/18 (dip < 80%), 0/18 (dip < 50%)
