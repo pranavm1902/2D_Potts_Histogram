@@ -48,10 +48,13 @@ Save as `data/BimodalJ/q{q}_r{r}_n45/` with fits, diagnostics, figure and worklo
 q = 5, 6 at r = 2 (one q = 6 realization near 1e3), so the 1e5-sweep runs have only a few hundred
 independent measurements per realization; the r = 5 and q = 3 cases are an order of magnitude
 faster. τ is not expected to be larger at smaller L, so L = 128 sets the requirement.
-- [ ] q = 5, r = 2 and q = 6, r = 2 with n_meas = 5e5: C peak, 27 realizations, default seeds
-      (same couplings as `q{5,6}_r2_n27_m1e5/`, for a paired 1e5-vs-5e5 comparison), n_therm = 1e3.
-      Choose meas_steps (5 keeps 1e5 recorded measurements). Save as
-      `data/BimodalJ/q{5,6}_r2_n27_m5e5/`. Ask before running (several hours on 9 threads).
+- [ ] ~~q = 5, r = 2 and q = 6, r = 2 with n_meas = 5e5~~ **Not planned (user, 2026-11-24):** the
+      bimodal data collection stops with the existing datasets, given the compute time (about
+      1–2.5 h). The incomplete crossover at r = 2 is clear in every dataset; the r = 2 exponents of
+      `q{5,6}_r2_n27_m1e5/` are quoted with the caveat that the runs span only a few hundred τ at
+      L = 128 and may carry a small run-length bias. If revisited: C peak, default seeds (paired
+      with the 1e5 runs), meas_steps = 10 (user), optionally seeded at the 1e5 β_peak per
+      realization (a new `seed_from` option in `random_simulate.py`) to cut the iterations.
 
 ## Gaussian random bonds (after the r = 2 vs r = 5 runs)
 
