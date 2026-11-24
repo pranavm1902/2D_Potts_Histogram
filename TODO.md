@@ -92,6 +92,17 @@ all three peaks, from the known multiplicative log corrections: c ~ L (ln L)^(�
       with a sensible χ².
 - [ ] Add the log-corrected lines to the q = 4 figure (new file in `figures/UniformJ/q4/`).
 
+## Uniform J, q = 3: corrections to scaling in the heat capacity
+
+The pure power law overestimates α/ν (exact 2/5) at every peak because of a negative constant
+background; the background fit A L^(α/ν) + B is consistent with 2/5 but has errors of about ±0.13
+(worklog, q = 3 section). q = 3 has no multiplicative log corrections (those are specific to q = 4);
+its corrections are the background B and power-law corrections L^(−ω), with ω = 4/5 for the
+3-state Potts model.
+- [ ] Fit c = A L^(α/ν) (1 + b L^(−4/5)) + B with ω fixed, and c = A L^(2/5) (1 + b L^(−4/5)) + B
+      with α/ν fixed too; compare χ² against the pure power law and the background fit, at each
+      peak, from the saved `run2_*` histograms (committed script, new file).
+
 ## Uniform J: general review of the q = 2, 3, 4 data
 
 - [ ] Re-check the uniform-J datasets (`data/ConstantJ/q{2,3,4}/`, `run2_*` files) and figures
