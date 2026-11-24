@@ -26,8 +26,10 @@ The raw histograms of each worker's final iteration are saved alongside, to
 and `header` (run parameters).
 
 method selects the peak converged on: "C" (default), "chi" or "D" (d ln<m^2>/d beta).
+n_meas (measurement sweeps) and meas_steps (record every meas_steps-th sweep) default to the values
+below and can be overridden; the header records the values used.
 
-Usage: python fss_simulate.py q out_path [method]
+Usage: python fss_simulate.py q out_path [method] [n_meas=10000] [meas_steps=1]
 '''
 
 L_array = np.array([24, 32, 64, 96, 128])
@@ -103,8 +105,14 @@ def run_fss(q: int):
 if __name__ == "__main__":
     q = int(sys.argv[1])
     out_path = sys.argv[2]
-    if len(sys.argv) > 3:
-        method = sys.argv[3]
+    positional = [arg for arg in sys.argv[3:] if "=" not in arg]
+    options = dict(arg.split("=", 1) for arg in sys.argv[3:] if "=" in arg)
+    if positional:
+        method = positional[0]
+    n_meas = int(float(options.pop("n_meas", n_meas)))
+    meas_steps = int(options.pop("meas_steps", meas_steps))
+    if options:
+        raise ValueError(f"unknown options {list(options)}")
     if method not in ("C", "chi", "D"):
         raise ValueError(f"unknown method {method}")
 

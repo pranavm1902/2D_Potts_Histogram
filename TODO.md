@@ -85,12 +85,28 @@ all three peaks, from the known multiplicative log corrections: c ~ L (ln L)^(�
 χ ~ L^(7/4) (ln L)^(−1/8), ⟨m²⟩ ~ L^(−1/4) (ln L)^(1/8), D ~ L^(3/2) (ln L)^(−3/4). A scratch check
 (worklog, q = 4 section) divided out the leading correction and over-corrected (α/ν ≈ 1.12–1.14,
 ν ≈ 0.63–0.65); that script was not kept.
-- [ ] Add the log-corrected fits to the analysis as a committed script (new file, reading the saved
-      `run2_*_summary.csv` / histograms), not a scratch check.
-- [ ] Try forms that absorb the subleading terms, e.g. a free log power, L^x (ln L)^p, or the
-      leading correction times (1 + b ln ln L/ln L), and see whether the exact exponents come out
-      with a sensible χ².
-- [ ] Add the log-corrected lines to the q = 4 figure (new file in `figures/UniformJ/q4/`).
+- [x] Committed script `uniform_q4_log_fits.py`, run on the 1e5-sweep run 3
+      (`data/ConstantJ/q4/run3_logfits.txt`). Run 3 also showed the deviations are not a run-length
+      effect (same exponents as run 2, smaller errors).
+- [x] Free log power and leading log × (1 + b ln ln L/ln L) tried: the exact leading form is
+      rejected at L ≤ 128, the thermal exponents (c, D) are bracketed by the pure-power and
+      leading-log fits, the magnetic ones are not, and the subleading fit is unstable. A b/ln L term
+      was not tried (nearly degenerate over L = 24–128).
+- [ ] ~~Log-corrected lines in the q = 4 figure~~ **Not planned (user):** q = 4 is reported with the
+      pure power-law fits and figure (`figures/UniformJ/q4/q4_run3_peak_tracking_fss.png`); the
+      deviations are the expected q = 4 log corrections, not a sampling bias.
+
+## Uniform J, q = 3: corrections to scaling in the heat capacity
+
+The pure power law overestimates α/ν (exact 2/5) at every peak because of a negative constant
+background; the background fit A L^(α/ν) + B is consistent with 2/5 but has errors of about ±0.13
+(worklog, q = 3 section). q = 3 has no multiplicative log corrections (those are specific to q = 4);
+its corrections are the background B and power-law corrections L^(−ω), with ω = 4/5 for the
+3-state Potts model.
+- [ ] ~~Fit c = A L^(α/ν) (1 + b L^(−4/5)) + B with ω fixed, and with α/ν fixed too~~ **Not planned
+      (user):** q = 3 is reported with the simple power-law fits of run 2. The α/ν offset is
+      corrections to scaling, not sampling: τ_exp(E) ≈ 22 sweeps at L = 128
+      (`data/ConstantJ/autocorrelation_L128/`) and the other exponents fit well.
 
 ## Uniform J: general review of the q = 2, 3, 4 data
 

@@ -14,8 +14,8 @@ fss_histogram_analysis.py: each peak from its own run, edge-flagged workers drop
 std/sqrt(unflagged workers).
 
 Panels (one series per peak, all four observables read at that peak's beta(L)):
-    c = C/L^2 vs L     : power law over L >= Lmin (solid); for q > 2 also A L^(alpha/nu) + B
-                         over all L (dotted)
+    c = C/L^2 vs L     : q = 2: a + b ln L over L >= Lmin (alpha = 0; b vs the exact Onsager slope)
+                         q > 2: power law over L >= Lmin (solid) and A L^(alpha/nu) + B over all L (dotted)
     L^2 chi vs L       : power law L^(gamma/nu) over L >= Lmin
     <m^2> vs L         : power law L^(-2 beta/nu) over L >= Lmin
     D vs L             : power law L^(1/nu) over L >= Lmin
@@ -44,6 +44,12 @@ def power_fit(L, y, err):
     popt, pcov = curve_fit(lambda lnL, a, x: a + x*lnL, np.log(L), np.log(y), sigma = err/y,
                            absolute_sigma = True)
     return np.exp(popt[0]), popt[1], np.sqrt(pcov[1, 1])
+
+
+def log_fit(L, y, err):
+    '''Weighted fit y = a + b ln L. Returns (a, b, b_err).'''
+    popt, pcov = curve_fit(lambda lnL, a, b: a + b*lnL, np.log(L), y, sigma = err, absolute_sigma = True)
+    return popt[0], popt[1], np.sqrt(pcov[1, 1])
 
 
 def background_fit(L, y, err, x0):
@@ -107,10 +113,15 @@ if __name__ == "__main__":
             if (~keep).any():
                 ax.errorbar(L[~keep], y[~keep], yerr = y_err[~keep], fmt = marker, ms = 7, mfc = "none",
                             color = color, capsize = 3)
-            A, x, x_err = power_fit(L[keep], y[keep], y_err[keep])
-            fitted[point][key] = (x, x_err)
             L_fit = L_line[L_line >= L[keep].min()*0.9]
-            ax.plot(L_fit, A*L_fit**x, color = color, lw = 2, ls = "-")
+            if key == "c" and q == 2:
+                a, b, b_err = log_fit(L[keep], y[keep], y_err[keep])
+                fitted[point][key] = (b, b_err)
+                ax.plot(L_fit, a + b*np.log(L_fit), color = color, lw = 2, ls = "-")
+            else:
+                A, x, x_err = power_fit(L[keep], y[keep], y_err[keep])
+                fitted[point][key] = (x, x_err)
+                ax.plot(L_fit, A*L_fit**x, color = color, lw = 2, ls = "-")
             if key == "c" and q > 2:
                 A_b, x_b, B, x_b_err = background_fit(L, y, y_err, alpha_nu)
                 fitted[point]["c+B"] = (x_b, x_b_err)
@@ -135,8 +146,8 @@ if __name__ == "__main__":
         ax.set_xlabel(r"$L$")
         ax.set_ylabel(ylabel)
         ax.legend(fontsize = 8)
-    ax_list["c"].set_title("Heat capacity" + (": solid $L^{\\alpha/\\nu}$, dotted $AL^{\\alpha/\\nu} + B$" if q > 2 else ""),
-                           fontsize = 10)
+    ax_list["c"].set_title("Heat capacity" + (": solid $L^{\\alpha/\\nu}$, dotted $AL^{\\alpha/\\nu} + B$" if q > 2
+                                              else r", fit $a + b\ln L$ ($\alpha = 0$)"), fontsize = 10)
     ax_list["chi"].set_title(r"Susceptibility, fit $L^{\gamma/\nu}$", fontsize = 10)
     ax_list["M2"].set_title(r"Order parameter, fit $L^{-2\beta/\nu}$", fontsize = 10)
     ax_list["D"].set_title(r"Log-derivative, fit $L^{1/\nu}$", fontsize = 10)
@@ -185,8 +196,8 @@ if __name__ == "__main__":
             cells.append(f"{v:.5f}({e*1e5:.0f})" if key == "T_c" else f"{v:.3f}({e*1e3:.0f})")
         cell_text.append(cells)
     if q == 2:
-        cell_text[0][0] = "c slope vs ln L"
-        cell_text[0][1] = "(see panel)"
+        cell_text[0][0] = r"$b$ in $a + b\ln L$"
+        cell_text[0][1] = f"{8/np.pi*np.log(1 + np.sqrt(2))**2/4:.4f}"
     table = ax.table(cellText = cell_text, colLabels = ["", "exact"] + [s[0] for s in series.values()],
                      loc = "center", cellLoc = "center", colWidths = [0.2, 0.18, 0.21, 0.21, 0.21])
     table.auto_set_font_size(False)

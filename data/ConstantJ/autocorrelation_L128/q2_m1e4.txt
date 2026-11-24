@@ -1,0 +1,21 @@
+q = 2, uniform J = 1; L = 128; 9 independent runs (9 threads)
+beta = L128_beta0 of ../data/ConstantJ/q2/run2_Cpeak_histograms.npz = 0.8791675625311868
+n_therm = 1000 (adaptive), then n_meas = 10000 lattice sweeps (fixed n_clusters), E and m^2 recorded every sweep
+tau in sweeps: tau_exp = first lag with rho < 1/e; tau_int = 1/2 + sum rho(t), window W >= 6 tau_int
+generated 2026-11-24
+ run  n_clusters   tau_exp(E)  tau_int(E)   tau_exp(m2)  tau_int(m2)
+   0           3        3.13        3.74         1.57         2.02
+   1           3        2.99        3.07         1.60         1.87
+   2           3        3.04        3.38         1.56         2.04
+   3           3        3.30        3.32         1.63         2.01
+   4           3        2.91        2.89         1.56         1.83
+   5           3        3.04        3.45         1.56         1.93
+   6           3        3.36        3.64         1.68         2.27
+   7           3        3.02        3.17         1.62         2.05
+   8           3        3.24        3.33         1.54         2.07
+tau_exp(E): mean 3.12, min 2.91, max 3.36 sweeps
+tau_int(E): mean 3.33, min 2.89, max 3.74 sweeps
+tau_exp(M2): mean 1.59, min 1.54, max 1.68 sweeps
+tau_int(M2): mean 2.01, min 1.83, max 2.27 sweeps
+independent measurements in N = 10000 sweeps, N/(2 tau_int) with the largest tau_int: 1337
+saved /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/78e9042c-1de9-4a1d-9dd5-eadc1d13ac5d/scratchpad/uniform_q2_tau_L128.npz

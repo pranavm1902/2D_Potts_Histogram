@@ -2120,3 +2120,229 @@ the range where shorter runs elsewhere showed a run-length bias at the C peak. T
 quoted with that caveat; the qualitative result (an incomplete crossover at r = 2, Ising-like
 exponents at r = 5) is the same in every dataset. A 5e5-sweep check is described in TODO.md but
 not planned.
+
+## Uniform J: autocorrelation times at L = 128 (`ConstantJ/autocorrelation_L128/`; generated 2026-11-24)
+
+From `Numba_Optimized/uniform_autocorrelation.py` (same recording and τ estimators as
+`random_autocorrelation.py`, with J = 1): 9 independent runs on 9 threads at the L = 128 `beta0`
+of each q's `run2_Cpeak_histograms.npz` (the β of the converged C-peak run), each thermalized as in
+production (n_therm = 1e3 adaptive sweeps, then fixed n_clusters), E and m² recorded after every
+sweep. The runs differ only in their thermal noise. τ in lattice sweeps.
+
+Files:
+- **`q{2,3,4}_m1e4.npz`, `.txt`:** 1e4-sweep series. `uniform_autocorrelation.py q
+  ../data/ConstantJ/q{q}/run2_Cpeak_histograms.npz out.npz` (defaults L = 128, 9 runs); `.txt` is
+  its printed output, unedited.
+- **`q{3,4}_m1e5.npz`, `.txt`:** the same with `n_meas=1e5` (τ is long there).
+- **`tau_table.csv`, `tau_table.txt`:** `uniform_tau_table.py ../data/ConstantJ/autocorrelation_L128
+  ../data/ConstantJ/autocorrelation_L128/tau_table.csv q=2,3,4` and its printed output: one row per q,
+  mean and std of τ_exp and τ_int for E and m² (1e5 series where available), and N_eff_1e4, the
+  independent measurements per worker in a 1e4-sweep run.
+
+Reading (numbers in the table below):
+- τ grows steeply with q at fixed L. q = 2 is fast; q = 3 and especially q = 4 are not.
+- **The run-2 data (8 workers × 1e4 sweeps per peak) is well sampled at q = 2 but has few
+  independent measurements per worker at q = 3 and very few at q = 4,** in the range where the
+  bimodal runs showed a run-length bias at the C peak. The q = 4 deviations attributed to log
+  corrections may partly be a run-length effect.
+- τ per sweep tracks each run's n_clusters (fewer clusters per sweep, longer τ), so part of the
+  spread between runs comes from the sweep length, not from the statistics.
+
+`tau_table.txt`:
+
+```
+uniform J = 1, L = 128, at the L = 128 beta0 of each q's run2 C-peak run (uniform_autocorrelation.py)
+tau in lattice sweeps; mean and std over independent runs; tau_exp = first lag with rho < 1/e; tau_int windowed (W >= 6 tau_int)
+N_eff_1e4 = 1e4/(2 max tau_int): independent measurements per worker in a 1e4-sweep run
+q = 2: ../data/ConstantJ/autocorrelation_L128/q2_m1e4.npz, 9 independent runs, beta = np.float64(0.8791675625311868)
+q = 3: ../data/ConstantJ/autocorrelation_L128/q3_m1e5.npz, 9 independent runs, beta = np.float64(1.0036170834047278)
+q = 4: ../data/ConstantJ/autocorrelation_L128/q4_m1e5.npz, 9 independent runs, beta = np.float64(1.0974692606106013)
+generated 2026-11-24 by uniform_tau_table.py
+q, n_meas, tau_exp_E, tau_exp_E_std, tau_int_E, tau_int_E_std, tau_exp_M2, tau_exp_M2_std, tau_int_M2, tau_int_M2_std, N_eff_1e4
+2.00, 10000.00, 3.12, 0.14, 3.33, 0.25, 1.59, 0.04, 2.01, 0.12, 1336.95
+3.00, 100000.00, 22.40, 3.12, 23.87, 3.94, 14.50, 1.95, 16.90, 2.47, 173.17
+4.00, 100000.00, 125.81, 26.05, 124.47, 24.79, 97.17, 22.38, 102.46, 19.62, 32.25
+saved ../data/ConstantJ/autocorrelation_L128/tau_table.csv
+```
+
+## Uniform J, q = 2: peak-tracking figure; `fss_plot_peaks.py` fix (2026-11-24)
+
+`figures/UniformJ/q2/q2_peak_tracking_fss_v2.png`, from `fss_plot_peaks.py 2 <png>
+C=../data/ConstantJ/q2/run2_Cpeak_histograms.npz chi=…run2_chipeak… D=…run2_Dpeak…` (no new
+simulation). Fix in `fss_plot_peaks.py`: for q = 2 the heat-capacity panel was fitted with a power
+law and its exponent was shown in the table as "c slope vs ln L"; it now fits a + b ln L and shows
+b against the exact Onsager slope. The table values now agree with the run-2 fits above (from
+`fss_histogram_analysis.py`, which was always correct). `q2_peak_tracking_fss.png` in the same
+folder was made before the fix and has the wrong c entry; the q = 3, 4 figures are unaffected
+(q > 2 code path).
+
+## q = 4, run 3: 1e5 sweeps (`ConstantJ/q4/run3_*`; generated 2026-11-24)
+
+Run-length check of run 2 (user's plan): at L = 128 τ_exp(E) is about 125 sweeps
+(`ConstantJ/autocorrelation_L128/`), so the 1e4-sweep run 2 had only a few tens of independent
+measurements per worker. Run 3 is run 2 with n_meas = 1e5 and meas_steps = 5 (2e4 recorded
+measurements per worker); everything else as in run 2 (8 workers, n_therm = 1e3, max_iters = 5,
+L = 24–128, seed β = 1.09, bins min_E = −2L², delta_E = 1). Wall time about 6–7 minutes per peak
+run with 8 threads. `fss_simulate.py` gained `n_meas=` and `meas_steps=` options for this (defaults
+unchanged; the header records the values).
+
+| File (`ConstantJ/q4/`) | Script | Contents |
+|---|---|---|
+| `run3_{C,chi,D}peak.csv` + `_histograms.npz` | `fss_simulate.py 4 run3_{C,chi,D}peak.csv {C,chi,D} n_meas=1e5 meas_steps=5` (scratchpad, `cp -n`) | converged on each peak; final-iteration histograms |
+| `run3_*_summary.csv`, `run3_fits.txt` | `fss_histogram_analysis.py 4 ../data/ConstantJ/q4 C=…run3_Cpeak… chi=… D=…` | per-L values at each peak; `run3_fits.txt` is the printed output, unedited |
+
+Figure: `figures/UniformJ/q4/q4_run3_peak_tracking_fss.png` (`fss_plot_peaks.py 4 … C=… chi=… D=…`).
+
+Reading (numbers in `run3_fits.txt` below; run 2 in the q = 4 section above):
+- **The run-2 deviations are not a run-length effect.** α/ν, γ/ν and ν come out where run 2 put
+  them, with errors 3–4× smaller, so the deviations from the exact values are now many σ. They are
+  the q = 4 logarithmic corrections, as the scratch log-correction check suggested.
+- β/ν at the D peak moved up by a couple of σ between the runs; the other β/ν values agree.
+- The background fit no longer brings α/ν towards 1 (it spreads between peaks), consistent with the
+  corrections being multiplicative logs rather than a constant background.
+- T_c agrees with the exact value at every peak within a few σ of its (now very small) error.
+
+Run header (from `run3_Cpeak.csv`):
+
+```
+q = 4, J_ij = 1 (uniform), periodic L x L square lattice
+L_array = [24, 32, 64, 96, 128]
+n_therm = 1000, n_meas = 100000, meas_steps = 5
+parallel_workers = 8, max_iters = 5, method = C
+seed beta = 1.09 (ln(1+sqrt(q)) truncated to 2 d.p.)
+histogram bins: min_E = -2*L*L, max_E = 0, delta_E = 1
+C total (per-spin c = C/L^2); chi as returned by the code (per-spin chi = L^2 * chi); M2 = <m^2>
+*_std = std over parallel workers (not standard error)
+generated 2026-11-24
+L, beta, beta_std, C, C_std, chi, chi_std, M2, M2_std
+```
+
+`run3_fits.txt`:
+
+```
+saved ../data/ConstantJ/q4/run3_Cpeak_summary.csv
+saved ../data/ConstantJ/q4/run3_chipeak_summary.csv
+saved ../data/ConstantJ/q4/run3_Dpeak_summary.csv
+
+q = 4, L = [32, 64, 96, 128] (background fit: all L); columns: value +- error (deviation from exact in sigma) [chi2_red]
+                      exact                               Cpk                             chipk                               Dpk
+alpha/nu             1.0000    0.7598 +- 0.0073 (32.7) [0.05]    0.7635 +- 0.0095 (24.9) [3.64]    0.7481 +- 0.0065 (38.8) [0.03]
+alpha/nu (+B)        1.0000     0.7548 +- 0.0350 (7.0) [0.08]     0.8670 +- 0.0458 (2.9) [1.24]    0.6800 +- 0.0309 (10.4) [0.74]
+gamma/nu             1.7500    1.8103 +- 0.0056 (10.7) [1.30]     1.8005 +- 0.0059 (8.5) [0.20]     1.7792 +- 0.0038 (7.7) [0.91]
+beta/nu              0.1250     0.1330 +- 0.0035 (2.3) [0.25]     0.1264 +- 0.0012 (1.2) [3.34]     0.1465 +- 0.0033 (6.4) [0.29]
+1/nu                 1.5000     1.4135 +- 0.0088 (9.8) [0.03]    1.3978 +- 0.0079 (12.9) [2.81]    1.4041 +- 0.0058 (16.5) [0.07]
+nu = 1/(1/nu)        0.6667            0.7075 +- 0.0044 (9.2)           0.7154 +- 0.0041 (12.0)           0.7122 +- 0.0029 (15.5)
+
+T_c from peak shift, 1/nu fixed to the D-peak value 1.4041; exact T_c = 0.91024
+  Cpk    T_c = 0.91030 +- 0.00003 (2.3 sig) [1.18]
+  chipk  T_c = 0.91023 +- 0.00002 (0.2 sig) [2.13]
+  Dpk    T_c = 0.91035 +- 0.00003 (3.4 sig) [0.25]
+```
+
+### q = 4: log-corrected fits of run 3 (`ConstantJ/q4/run3_logfits.txt`; generated 2026-11-24)
+
+Printed output, unedited, of `Numba_Optimized/uniform_q4_log_fits.py C=../data/ConstantJ/q4/run3_Cpeak_summary.csv
+chi=…run3_chipeak_summary.csv D=…run3_Dpeak_summary.csv` (reads the saved run-3 summaries; no new
+simulation). For each observable at each peak it fits, in log space: a pure power law; the exact
+leading log correction (L^x (ln L)^p0 with p0 exact: −3/2 for c, −1/8 for L²χ, +1/8 for ⟨m²⟩, −3/4
+for D) with x free; the exact exponent with the log power free; the leading log plus a subleading
+(ln ln L)/ln L term (three parameters, all L); and the fully exact form (amplitude only).
+
+Reading (numbers below):
+- **The exact leading form is rejected at L ≤ 128** (reduced χ² of tens to about a hundred).
+- **Thermal exponents are bracketed:** for c and D the pure power law gives exponents below exact
+  and the leading-log fit above exact, at every peak (as in the scratch check of run 2).
+- **Magnetic exponents are not:** for L²χ and ⟨m²⟩ both fits lie on the same side of exact, and
+  the free log power has the opposite sign to the exact one, so the subleading corrections dominate.
+- **The subleading fit is not usable:** with five sizes the (ln ln L)/ln L term is nearly degenerate
+  with the others, giving large coefficients and exponents that scatter between peaks.
+- Conclusion: the L range is too small to resolve the q = 4 log corrections; the exact exponents
+  are only bracketed for the thermal observables.
+
+`run3_logfits.txt`:
+
+```
+q = 4 log-corrected fits; two-parameter fits over L >= 32, lead+sub over all L
+C = ../data/ConstantJ/q4/run3_Cpeak_summary.csv
+chi = ../data/ConstantJ/q4/run3_chipeak_summary.csv
+D = ../data/ConstantJ/q4/run3_Dpeak_summary.csv
+value +- error [chi2_red]; exponent x of L, log power p of ln L, subleading coefficient b
+
+C peak
+  c        exact x = +1.0000, p = -1.5000
+    power      x = +0.7598 +- 0.0073 [0.05]
+    lead log   x = +1.1295 +- 0.0073 [1.92]
+    free log   p = -0.9732 +- 0.0298 [0.76]
+    lead+sub   x = +1.5618 +- 0.1053, b = +18.258 +- 4.628 [0.37]
+    exact      [104.79]
+  L^2 chi  exact x = +1.7500, p = -0.1250
+    power      x = +1.8103 +- 0.0056 [1.30]
+    lead log   x = +1.8408 +- 0.0056 [1.67]
+    free log   p = +0.2480 +- 0.0230 [0.71]
+    lead+sub   x = +2.1561 +- 0.0930, b = +13.266 +- 4.061 [0.43]
+    exact      [88.25]
+  <m^2>    exact x = -0.2500, p = +0.1250
+    power      x = -0.2660 +- 0.0070 [0.25]
+    lead log   x = -0.2969 +- 0.0070 [0.24]
+    free log   p = -0.0646 +- 0.0283 [0.27]
+    lead+sub   x = -0.4497 +- 0.0996, b = -6.399 +- 4.403 [0.38]
+    exact      [15.10]
+  D        exact x = +1.5000, p = -0.7500
+    power      x = +1.4135 +- 0.0088 [0.03]
+    lead log   x = +1.5983 +- 0.0088 [0.58]
+    free log   p = -0.3501 +- 0.0357 [0.19]
+    lead+sub   x = +1.9491 +- 0.1289, b = +14.783 +- 5.681 [0.09]
+    exact      [41.87]
+
+chi peak
+  c        exact x = +1.0000, p = -1.5000
+    power      x = +0.7635 +- 0.0095 [3.64]
+    lead log   x = +1.1316 +- 0.0095 [0.48]
+    free log   p = -0.9664 +- 0.0386 [1.21]
+    lead+sub   x = +1.2768 +- 0.1553, b = +5.970 +- 6.769 [0.93]
+    exact      [64.44]
+  L^2 chi  exact x = +1.7500, p = -0.1250
+    power      x = +1.8005 +- 0.0059 [0.20]
+    lead log   x = +1.8313 +- 0.0059 [0.09]
+    free log   p = +0.2037 +- 0.0241 [0.52]
+    lead+sub   x = +1.9005 +- 0.0846, b = +2.868 +- 3.738 [0.24]
+    exact      [62.57]
+  <m^2>    exact x = -0.2500, p = +0.1250
+    power      x = -0.2528 +- 0.0024 [3.34]
+    lead log   x = -0.2840 +- 0.0024 [4.93]
+    free log   p = -0.0123 +- 0.0096 [3.21]
+    lead+sub   x = -0.3538 +- 0.0356, b = -3.006 +- 1.570 [3.61]
+    exact      [70.18]
+  D        exact x = +1.5000, p = -0.7500
+    power      x = +1.3978 +- 0.0079 [2.81]
+    lead log   x = +1.5822 +- 0.0079 [0.78]
+    free log   p = -0.4183 +- 0.0322 [1.51]
+    lead+sub   x = +1.5664 +- 0.1168, b = -0.773 +- 5.133 [0.82]
+    exact      [36.39]
+
+D peak
+  c        exact x = +1.0000, p = -1.5000
+    power      x = +0.7481 +- 0.0065 [0.03]
+    lead log   x = +1.1203 +- 0.0065 [0.98]
+    free log   p = -1.0145 +- 0.0261 [0.37]
+    lead+sub   x = +1.7099 +- 0.0804, b = +24.873 +- 3.560 [0.08]
+    exact      [115.13]
+  L^2 chi  exact x = +1.7500, p = -0.1250
+    power      x = +1.7792 +- 0.0038 [0.91]
+    lead log   x = +1.8104 +- 0.0038 [1.16]
+    free log   p = +0.1175 +- 0.0153 [0.71]
+    lead+sub   x = +2.1415 +- 0.0494, b = +13.988 +- 2.180 [0.58]
+    exact      [84.31]
+  <m^2>    exact x = -0.2500, p = +0.1250
+    power      x = -0.2929 +- 0.0067 [0.29]
+    lead log   x = -0.3240 +- 0.0067 [0.25]
+    free log   p = -0.1723 +- 0.0269 [0.39]
+    lead+sub   x = -0.1588 +- 0.1183, b = +6.953 +- 5.173 [0.27]
+    exact      [40.85]
+  D        exact x = +1.5000, p = -0.7500
+    power      x = +1.4041 +- 0.0058 [0.07]
+    lead log   x = +1.5878 +- 0.0058 [0.31]
+    free log   p = -0.3914 +- 0.0237 [0.04]
+    lead+sub   x = +1.8267 +- 0.0910, b = +10.037 +- 3.998 [0.01]
+    exact      [76.44]
+```
