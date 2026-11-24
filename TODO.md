@@ -32,13 +32,26 @@ their autocorrelation time). Only if the r = 5 runs show sampling problems (e.g.
 fraction that falls with L, double-peaked P(E), workers disagreeing), consider n_meas = 1e5.
 Save as `data/BimodalJ/q{q}_r{r}_n45/` with fits, diagnostics, figure and worklog entry.
 
-- [ ] q = 2, r = 5 (existing `q2_r5/` has 15 realizations, all three peaks)
-- [ ] q = 3, r = 5 (no r = 5 run exists yet for q = 3)
-- [ ] q = 5, r = 5 (existing `q5_r5_n18_m1e5/` has 18 realizations at 1e5 sweeps, which also gives
-      a run-length check at r = 5)
-- [ ] q = 6, r = 5 (existing `q6_r5_n18_m1e5/` has 18 realizations at 1e5 sweeps)
-- [ ] q = 6, r = 2 (no r = 2 run exists yet for q = 6)
-- [ ] Decide C peak only, or all three peaks (C, chi, D) as in the existing `_n45` runs.
+- [x] q = 2, r = 5: `q2_r5_n45/` (1e4, three peaks). The peaks disagree; a 1e5 reference was not
+      run (user: focus on q = 3, 5, 6).
+- [x] q = 3, r = 5: `q3_r5_n45/` (1e4, three peaks). q = 3 stays at 45 realizations and 1e4 sweeps
+      (user); `q3_r2_n27_m1e5/` is the 1e5 C-peak cross-check at r = 2.
+- [x] q = 5, r = 5: `q5_r5_n45/` at 1e4 has a biased C peak (kept for reference); redone as
+      `q5_r5_n27_m1e5/` (1e5, C peak), reproducing `q5_r5_n18_m1e5/`.
+- [x] q = 6, r = 5: `q6_r5_n27_m1e5/` (1e5, C peak), reproducing `q6_r5_n18_m1e5/`.
+- [x] q = 6, r = 2 and q = 5, r = 2: `q{5,6}_r2_n27_m1e5/` (1e5, C peak).
+- [x] Decided: three peaks at 1e4 for q = 2, 3; C peak only at 1e5 for q = 5, 6.
+
+### Longer r = 2 runs for q = 5, 6 (from the autocorrelation times)
+
+`data/BimodalJ/autocorrelation_L128/` gives mean τ_exp(E) of order 1e2 sweeps at L = 128 for
+q = 5, 6 at r = 2 (one q = 6 realization near 1e3), so the 1e5-sweep runs have only a few hundred
+independent measurements per realization; the r = 5 and q = 3 cases are an order of magnitude
+faster. τ is not expected to be larger at smaller L, so L = 128 sets the requirement.
+- [ ] q = 5, r = 2 and q = 6, r = 2 with n_meas = 5e5: C peak, 27 realizations, default seeds
+      (same couplings as `q{5,6}_r2_n27_m1e5/`, for a paired 1e5-vs-5e5 comparison), n_therm = 1e3.
+      Choose meas_steps (5 keeps 1e5 recorded measurements). Save as
+      `data/BimodalJ/q{5,6}_r2_n27_m5e5/`. Ask before running (several hours on 9 threads).
 
 ## Gaussian random bonds (after the r = 2 vs r = 5 runs)
 
