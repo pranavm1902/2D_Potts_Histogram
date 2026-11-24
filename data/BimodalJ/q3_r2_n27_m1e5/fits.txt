@@ -1,0 +1,13 @@
+NOTE C run, L = 96: 1 realizations stopped at max_iters
+saved ../data/BimodalJ/q3_r2_n27_m1e5/Cpeak_summary.csv
+
+q = 3, J1 = 1.0, J2 = 2.0; two-parameter fits over L >= 32; +B fit over all L
+value +- error (deviation from the 2D Ising value in sigma, where one applies) [chi2_red]
+                   Ising                C / avg of peaks                 C / peak of avg
+c slope vs ln L        -         1.8689 +- 0.0389 [1.76]         1.8634 +- 0.0394 [1.71]
+alpha/nu               -         0.3455 +- 0.0071 [7.32]         0.3444 +- 0.0072 [7.75]
+alpha/nu (+B)          -         0.1029 +- 0.0705 [2.67]         0.0939 +- 0.0701 [2.65]
+gamma/nu          1.7500   1.7281 +- 0.0083 (2.6) [4.08]   1.7268 +- 0.0088 (2.7) [4.15]
+beta/nu           0.1250   0.1351 +- 0.0026 (3.8) [0.02]   0.1347 +- 0.0025 (3.9) [0.03]
+1/nu              1.0000  1.1156 +- 0.0086 (13.4) [3.74]  1.1149 +- 0.0089 (12.9) [3.89]
+nu = 1/(1/nu)     1.0000         0.8964 +- 0.0069 (14.9)         0.8969 +- 0.0072 (14.4)

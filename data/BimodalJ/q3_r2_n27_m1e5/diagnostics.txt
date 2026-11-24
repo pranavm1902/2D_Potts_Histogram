@@ -1,0 +1,11 @@
+q = 3, J1 = 1.0, J2 = 2.0; C peak, average of peaks, fits over L >= 32
+histograms = ../data/BimodalJ/q3_r2_n27_m1e5/Cpeak_histograms.npz
+summary = ../data/BimodalJ/q3_r2_n27_m1e5/Cpeak_summary.csv
+1/nu from D at the C peak = 1.1156 +- 0.0086 [chi2_red 3.74]
+T_c = 1.442627 +- 0.000163  (exact self-dual T_c = 1.442695, deviation 0.4 sigma) [chi2_red 0.40]
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak; double-peaked P(E) at each worker's own peak
+  L =  24: fluctuation fraction 0.1086; double-peaked 0/27 (dip < 80%), 0/27 (dip < 50%)
+  L =  32: fluctuation fraction 0.1077; double-peaked 0/27 (dip < 80%), 0/27 (dip < 50%)
+  L =  64: fluctuation fraction 0.1095; double-peaked 0/27 (dip < 80%), 0/27 (dip < 50%)
+  L =  96: fluctuation fraction 0.1058; double-peaked 0/27 (dip < 80%), 0/27 (dip < 50%)
+  L = 128: fluctuation fraction 0.1057; double-peaked 0/27 (dip < 80%), 0/27 (dip < 50%)

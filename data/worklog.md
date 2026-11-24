@@ -1952,3 +1952,94 @@ subset fits over L >= 24 (stored peaks, no edge drop)
   a, seeds only in a   n = 30: 1/nu = 0.8814 +- 0.0053; beta/nu = 0.0904 +- 0.0066; gamma/nu = 1.8238 +- 0.0083
   a, all               n = 45: 1/nu = 0.8810 +- 0.0044; beta/nu = 0.0899 +- 0.0060; gamma/nu = 1.8216 +- 0.0077
 ```
+
+### `BimodalJ/q3_r2_n27_m1e5/` (q = 3, J1 = 1, J2 = 2; C peak only, 1e5 sweeps; generated 2026-11-24)
+
+Run-length check for `q3_r2_n45/` (user's plan), at the settings of the q = 5, 6 `_n27_m1e5` runs:
+27 realizations, one worker each, default seeds (realizations 0–26 have the couplings of
+`q3_r2_n45/` and of `q3_r2/` for 0–14; **not independent of either, do not pool**), n_therm = 1e3,
+n_meas = 1e5, meas_steps = 5, C peak only. Wall time about 14 minutes on 9 threads.
+
+Files (commands as for `q5_r2_n27_m1e5/`, with q = 3): `Cpeak.csv`, `Cpeak_histograms.npz`,
+`Cpeak_summary.csv`, `fits.txt`, `diagnostics.txt`, and `compare_Cpeak_n45_1e4_vs_this.txt`
+(`random_compare_runs.py a=../data/BimodalJ/q3_r2_n45/Cpeak_histograms.npz b=<this run>`: same 27
+couplings, 1e4 against 1e5 sweeps). Figure `figures/bimodal/q3/bimodal_q3_r2_n27_m1e5_Cpeak_fss.png`.
+
+Reading (numbers in the outputs below):
+- **Same qualitative picture as `q3_r2_n45/`:** ν below 1, γ/ν close to both Ising and pure
+  q = 3, β/ν above Ising, the power-law α/ν positive while the background fit allows a smaller value;
+  T_c agrees with the exact self-dual value.
+- **Mild run-length effect at the C peak:** the paired per-realization peaks show the same
+  pattern as `q5_r5_n45/` vs 1e5, weaker: at L = 24, 32 the 1e4 peaks sit at higher β with higher
+  ⟨m²⟩ and lower D (about 2–3σ), at L = 96 the other way (about 2σ). On the shared couplings the
+  1e4 C-peak β/ν is higher than at 1e5 by about 3σ; ν and γ/ν move by less than 2σ.
+- **Open (user's plan):** measure the autocorrelation times directly.
+
+Run header (from `Cpeak.csv`):
+
+```
+q = 3, bimodal random bonds P(J) = 0.5 delta(J - 1.0) + 0.5 delta(J - 2.0), fixed fraction (exactly half J1)
+periodic L x L square lattice
+L_array = [24, 32, 64, 96, 128]
+n_realizations = 27, workers per realization = 1 (9 threads), disorder seed = 0 + 1000*L + r
+n_therm = 1000, n_meas = 100000, meas_steps = 5, max_iters = 5, method = C
+stopping: per realization, |delta beta_peak| <= std of beta_peak over all realizations (random_bond.py)
+exact self-dual beta_c = 0.6931471805599452; seed beta = 0.69 (truncated to 2 d.p.)
+histogram bins: min_E = -L^2 (J1 + J2), max_E = 0, delta_E = J1 = 1.0
+C total (per-spin c = C/L^2); chi as returned by the code (per-spin chi = L^2 * chi); M2 = <m^2>; D = d ln<m^2>/d beta
+values at each realization's own peak (worker-averaged if workers > 1); *_std = std over realizations (not standard error)
+generated 2026-11-24
+L, beta, beta_std, C, C_std, chi, chi_std, M2, M2_std, D, D_std
+```
+
+`fits.txt`:
+
+```
+NOTE C run, L = 96: 1 realizations stopped at max_iters
+saved ../data/BimodalJ/q3_r2_n27_m1e5/Cpeak_summary.csv
+
+q = 3, J1 = 1.0, J2 = 2.0; two-parameter fits over L >= 32; +B fit over all L
+value +- error (deviation from the 2D Ising value in sigma, where one applies) [chi2_red]
+                   Ising                C / avg of peaks                 C / peak of avg
+c slope vs ln L        -         1.8689 +- 0.0389 [1.76]         1.8634 +- 0.0394 [1.71]
+alpha/nu               -         0.3455 +- 0.0071 [7.32]         0.3444 +- 0.0072 [7.75]
+alpha/nu (+B)          -         0.1029 +- 0.0705 [2.67]         0.0939 +- 0.0701 [2.65]
+gamma/nu          1.7500   1.7281 +- 0.0083 (2.6) [4.08]   1.7268 +- 0.0088 (2.7) [4.15]
+beta/nu           0.1250   0.1351 +- 0.0026 (3.8) [0.02]   0.1347 +- 0.0025 (3.9) [0.03]
+1/nu              1.0000  1.1156 +- 0.0086 (13.4) [3.74]  1.1149 +- 0.0089 (12.9) [3.89]
+nu = 1/(1/nu)     1.0000         0.8964 +- 0.0069 (14.9)         0.8969 +- 0.0072 (14.4)
+```
+
+`diagnostics.txt`:
+
+```
+q = 3, J1 = 1.0, J2 = 2.0; C peak, average of peaks, fits over L >= 32
+histograms = ../data/BimodalJ/q3_r2_n27_m1e5/Cpeak_histograms.npz
+summary = ../data/BimodalJ/q3_r2_n27_m1e5/Cpeak_summary.csv
+1/nu from D at the C peak = 1.1156 +- 0.0086 [chi2_red 3.74]
+T_c = 1.442627 +- 0.000163  (exact self-dual T_c = 1.442695, deviation 0.4 sigma) [chi2_red 0.40]
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak; double-peaked P(E) at each worker's own peak
+  L =  24: fluctuation fraction 0.1086; double-peaked 0/27 (dip < 80%), 0/27 (dip < 50%)
+  L =  32: fluctuation fraction 0.1077; double-peaked 0/27 (dip < 80%), 0/27 (dip < 50%)
+  L =  64: fluctuation fraction 0.1095; double-peaked 0/27 (dip < 80%), 0/27 (dip < 50%)
+  L =  96: fluctuation fraction 0.1058; double-peaked 0/27 (dip < 80%), 0/27 (dip < 50%)
+  L = 128: fluctuation fraction 0.1057; double-peaked 0/27 (dip < 80%), 0/27 (dip < 50%)
+```
+
+`compare_Cpeak_n45_1e4_vs_this.txt`:
+
+```
+a = ../data/BimodalJ/q3_r2_n45/Cpeak_histograms.npz
+b = ../data/BimodalJ/q3_r2_n27_m1e5/Cpeak_histograms.npz
+paired comparison on shared seeds: mean of a/b - 1 +- standard error (sigma)
+  L =  24 (n = 27): beta +0.13% +- 0.05% (+2.9); C -0.97% +- 0.89% (-1.1); chi -2.70% +- 1.14% (-2.4); M2 +3.15% +- 0.99% (+3.2); D -3.45% +- 1.41% (-2.4); beta_peak correlation 0.44
+  L =  32 (n = 27): beta +0.08% +- 0.03% (+2.6); C -1.93% +- 0.94% (-2.1); chi -2.71% +- 1.13% (-2.4); M2 +2.77% +- 1.03% (+2.7); D -3.90% +- 1.44% (-2.7); beta_peak correlation 0.36
+  L =  64 (n = 27): beta -0.00% +- 0.02% (-0.2); C +0.99% +- 1.23% (+0.8); chi -0.54% +- 1.19% (-0.5); M2 +0.34% +- 1.41% (+0.2); D +0.57% +- 1.95% (+0.3); beta_peak correlation 0.37
+  L =  96 (n = 27): beta -0.04% +- 0.02% (-2.0); C +1.07% +- 1.09% (+1.0); chi +3.06% +- 1.55% (+2.0); M2 -4.01% +- 2.03% (-2.0); D +5.32% +- 2.53% (+2.1); beta_peak correlation 0.29
+  L = 128 (n = 27): beta +0.01% +- 0.02% (+0.7); C -2.44% +- 1.10% (-2.2); chi -2.13% +- 1.98% (-1.1); M2 +1.30% +- 2.43% (+0.5); D -2.02% +- 2.73% (-0.7); beta_peak correlation 0.22
+subset fits over L >= 32 (stored peaks, no edge drop)
+  b, all               n = 27: 1/nu = 1.1160 +- 0.0087; beta/nu = 0.1354 +- 0.0027; gamma/nu = 1.7284 +- 0.0084
+  a, shared seeds      n = 27: 1/nu = 1.1632 +- 0.0175; beta/nu = 0.1517 +- 0.0062; gamma/nu = 1.7584 +- 0.0135
+  a, seeds only in a   n = 18: 1/nu = 1.1567 +- 0.0279; beta/nu = 0.1627 +- 0.0102; gamma/nu = 1.7356 +- 0.0184
+  a, all               n = 45: 1/nu = 1.1577 +- 0.0159; beta/nu = 0.1565 +- 0.0055; gamma/nu = 1.7452 +- 0.0119
+```
