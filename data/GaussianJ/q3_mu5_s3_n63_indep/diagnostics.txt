@@ -1,0 +1,37 @@
+C peak diagnostics
+histograms = ../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_histograms.npz
+summary = ../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_summary.csv
+  q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn); realizations are independent draws
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak (avg of peaks); double-peaked P(E) at each realization's own peak; realizations at max_iters; edge-flagged peaks
+  L =  24: fluctuation fraction 0.1035; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  32: fluctuation fraction 0.1007; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  64: fluctuation fraction 0.1042; double-peaked 2/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+      double-peaked realization 5 (seed 64005): beta_peak = 0.207402
+      double-peaked realization 21 (seed 64021): beta_peak = 0.209030
+  L =  96: fluctuation fraction 0.1005; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L = 128: fluctuation fraction 0.1051; double-peaked 1/63 (dip < 80%), 0/63 (dip < 50%); max_iters 2; edge-flagged 2
+      double-peaked realization 35 (seed 128035): beta_peak = 0.212320, max_iters, edge-flagged
+
+chi peak diagnostics
+histograms = ../data/GaussianJ/q3_mu5_s3_n63_indep/chipeak_histograms.npz
+summary = ../data/GaussianJ/q3_mu5_s3_n63_indep/chipeak_summary.csv
+  q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn); realizations are independent draws
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak (avg of peaks); double-peaked P(E) at each realization's own peak; realizations at max_iters; edge-flagged peaks
+  L =  24: fluctuation fraction 0.1500; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  32: fluctuation fraction 0.1518; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  64: fluctuation fraction 0.1519; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  96: fluctuation fraction 0.1510; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L = 128: fluctuation fraction 0.1497; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+
+D peak diagnostics
+histograms = ../data/GaussianJ/q3_mu5_s3_n63_indep/Dpeak_histograms.npz
+summary = ../data/GaussianJ/q3_mu5_s3_n63_indep/Dpeak_summary.csv
+  q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn); realizations are independent draws
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak (avg of peaks); double-peaked P(E) at each realization's own peak; realizations at max_iters; edge-flagged peaks
+  L =  24: fluctuation fraction 0.2042; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  32: fluctuation fraction 0.2051; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  64: fluctuation fraction 0.1993; double-peaked 1/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+      double-peaked realization 46 (seed 64046): beta_peak = 0.207759
+  L =  96: fluctuation fraction 0.1978; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L = 128: fluctuation fraction 0.1986; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+
