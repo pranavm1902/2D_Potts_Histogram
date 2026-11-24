@@ -1,0 +1,7 @@
+q = 3, r = 2 (q3_r2_m1e4.npz): tau_exp_E mean 15.39 std 3.86 max 22.73; tau_int_E mean 14.97 std 4.19 max 24.30; tau_exp_M2 mean 9.31 std 2.11 max 12.98; tau_int_M2 mean 10.44 std 2.45 max 15.44
+q = 5, r = 2 (q5_r2_m1e5.npz): tau_exp_E mean 135.05 std 57.86 max 248.19; tau_int_E mean 143.43 std 69.91 max 282.41; tau_exp_M2 mean 98.15 std 44.71 max 185.18; tau_int_M2 mean 112.56 std 54.20 max 210.71
+q = 6, r = 2 (q6_r2_m1e5.npz): tau_exp_E mean 314.13 std 242.82 max 971.23; tau_int_E mean 330.98 std 253.91 max 1019.19; tau_exp_M2 mean 229.26 std 162.94 max 669.44; tau_int_M2 mean 264.70 std 200.00 max 810.16
+q = 3, r = 5 (q3_r5_m1e4.npz): tau_exp_E mean 8.05 std 1.34 max 9.99; tau_int_E mean 9.21 std 2.24 max 13.57; tau_exp_M2 mean 4.04 std 1.13 max 5.40; tau_int_M2 mean 5.29 std 1.60 max 7.58
+q = 5, r = 5 (q5_r5_m1e5.npz): tau_exp_E mean 30.90 std 4.12 max 34.95; tau_int_E mean 33.44 std 4.59 max 37.92; tau_exp_M2 mean 18.06 std 3.68 max 22.79; tau_int_M2 mean 21.98 std 4.21 max 26.59
+q = 6, r = 5 (q6_r5_m1e5.npz): tau_exp_E mean 47.98 std 11.53 max 72.92; tau_int_E mean 49.83 std 11.87 max 78.13; tau_exp_M2 mean 30.22 std 8.30 max 43.07; tau_int_M2 mean 34.99 std 8.34 max 50.02
+saved ../data/BimodalJ/autocorrelation_L128/tau_exp_E.csv

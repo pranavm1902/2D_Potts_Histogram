@@ -2043,3 +2043,67 @@ subset fits over L >= 32 (stored peaks, no edge drop)
   a, seeds only in a   n = 18: 1/nu = 1.1567 +- 0.0279; beta/nu = 0.1627 +- 0.0102; gamma/nu = 1.7356 +- 0.0184
   a, all               n = 45: 1/nu = 1.1577 +- 0.0159; beta/nu = 0.1565 +- 0.0055; gamma/nu = 1.7452 +- 0.0119
 ```
+
+### `BimodalJ/autocorrelation_L128/` (autocorrelation times at L = 128; generated 2026-11-24)
+
+Order-of-magnitude autocorrelation times at the C peak, to calibrate n_meas (user's plan), from
+`Numba_Optimized/random_autocorrelation.py`. For realizations 0–8 of a saved C-peak run (same
+seeds, so the same couplings), each lattice is thermalized as in production (n_therm = 1e3
+adaptive sweeps, then fixed n_clusters) at that realization's saved β_peak, and E and m² are
+recorded after every sweep. The normalized autocorrelation comes from `np.correlate` on the
+mean-subtracted series (each lag divided by its number of pairs). τ_exp is the first lag where it
+drops below 1/e; τ_int is ½ + Σρ(t) with the window W ≥ 6τ_int. Units: lattice sweeps (the unit of
+n_meas). 9 realizations in parallel on 9 threads; about 10 s per case at 1e4 sweeps.
+
+Couplings and β_peak from `q3_r2_n27_m1e5/`, `q3_r5_n45/`, `q{5,6}_r{2,5}_n27_m1e5/` (`Cpeak_histograms.npz`).
+
+Files:
+- **`q{q}_r{r}_m1e4.npz`, `.txt`** (q = 3, 5, 6; r = 2, 5): 1e4-sweep series. Command:
+  `random_autocorrelation.py q 1 r <Cpeak_histograms.npz> out.npz L=128 n_realizations=9`;
+  `.txt` is its printed output, unedited. The npz holds the time series (`E`, `M2`), β, seeds,
+  n_clusters and the τ values per realization.
+- **`q{5,6}_r{2,5}_m1e5.npz`, `.txt`:** the same with `n_meas=1e5` (longer series, since τ is long there).
+- **`tau_exp_E.csv`:** mean τ_exp(E) over realizations; rows r = 2, 5, columns q = 3, 5, 6; the
+  1e5 series where available. From `random_tau_table.py ../data/BimodalJ/autocorrelation_L128
+  ../data/BimodalJ/autocorrelation_L128/tau_exp_E.csv q=3,5,6 r=2,5`.
+- **`tau_table.txt`:** printed output of that command (mean, std, max of τ_exp and τ_int, E and m², per cell).
+
+Reading (numbers in the outputs below):
+- τ is short for q = 3 at both r and for q = 5, 6 at r = 5, and an order of magnitude longer for
+  q = 5, 6 at r = 2, with a broad spread between realizations (one q = 6, r = 2 realization is far
+  above the rest; the 1e4 series underestimated it).
+- n_therm = 1e3 adaptive sweeps is long compared with τ in every case.
+- Independent measurements per realization, N/(2τ_int): the 1e4 runs whose C peak was biased
+  (`q5_r5_n45/`) or mildly biased (`q3_r2_n45/`) had a few hundred; the 1e5 runs confirmed
+  reproducible had of order a thousand or more. The q = 5, 6, r = 2 runs at 1e5 sweeps have only
+  a few hundred, so they are probably still short.
+
+`tau_table.txt`:
+
+```
+q = 3, r = 2 (q3_r2_m1e4.npz): tau_exp_E mean 15.39 std 3.86 max 22.73; tau_int_E mean 14.97 std 4.19 max 24.30; tau_exp_M2 mean 9.31 std 2.11 max 12.98; tau_int_M2 mean 10.44 std 2.45 max 15.44
+q = 5, r = 2 (q5_r2_m1e5.npz): tau_exp_E mean 135.05 std 57.86 max 248.19; tau_int_E mean 143.43 std 69.91 max 282.41; tau_exp_M2 mean 98.15 std 44.71 max 185.18; tau_int_M2 mean 112.56 std 54.20 max 210.71
+q = 6, r = 2 (q6_r2_m1e5.npz): tau_exp_E mean 314.13 std 242.82 max 971.23; tau_int_E mean 330.98 std 253.91 max 1019.19; tau_exp_M2 mean 229.26 std 162.94 max 669.44; tau_int_M2 mean 264.70 std 200.00 max 810.16
+q = 3, r = 5 (q3_r5_m1e4.npz): tau_exp_E mean 8.05 std 1.34 max 9.99; tau_int_E mean 9.21 std 2.24 max 13.57; tau_exp_M2 mean 4.04 std 1.13 max 5.40; tau_int_M2 mean 5.29 std 1.60 max 7.58
+q = 5, r = 5 (q5_r5_m1e5.npz): tau_exp_E mean 30.90 std 4.12 max 34.95; tau_int_E mean 33.44 std 4.59 max 37.92; tau_exp_M2 mean 18.06 std 3.68 max 22.79; tau_int_M2 mean 21.98 std 4.21 max 26.59
+q = 6, r = 5 (q6_r5_m1e5.npz): tau_exp_E mean 47.98 std 11.53 max 72.92; tau_int_E mean 49.83 std 11.87 max 78.13; tau_exp_M2 mean 30.22 std 8.30 max 43.07; tau_int_M2 mean 34.99 std 8.34 max 50.02
+saved ../data/BimodalJ/autocorrelation_L128/tau_exp_E.csv
+```
+
+`tau_exp_E.csv`:
+
+```
+# mean over realizations of tau_exp(E), in lattice sweeps, at each realization's C-peak beta, L = 128
+# tau_exp = first lag where the normalized energy autocorrelation drops below 1/e (random_autocorrelation.py)
+# rows: r = J2/J1 (bimodal, J1 = 1); columns: q
+# q = 3, r = 2: ../data/BimodalJ/autocorrelation_L128/q3_r2_m1e4.npz, n_meas = 10000, 9 realizations
+# q = 5, r = 2: ../data/BimodalJ/autocorrelation_L128/q5_r2_m1e5.npz, n_meas = 100000, 9 realizations
+# q = 6, r = 2: ../data/BimodalJ/autocorrelation_L128/q6_r2_m1e5.npz, n_meas = 100000, 9 realizations
+# q = 3, r = 5: ../data/BimodalJ/autocorrelation_L128/q3_r5_m1e4.npz, n_meas = 10000, 9 realizations
+# q = 5, r = 5: ../data/BimodalJ/autocorrelation_L128/q5_r5_m1e5.npz, n_meas = 100000, 9 realizations
+# q = 6, r = 5: ../data/BimodalJ/autocorrelation_L128/q6_r5_m1e5.npz, n_meas = 100000, 9 realizations
+# generated 2026-11-24 by random_tau_table.py
+# r, q=3, q=5, q=6
+2.00,15.39,135.05,314.13
+5.00,8.05,30.90,47.98
+```

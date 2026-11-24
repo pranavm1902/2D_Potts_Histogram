@@ -1,0 +1,13 @@
+# mean over realizations of tau_exp(E), in lattice sweeps, at each realization's C-peak beta, L = 128
+# tau_exp = first lag where the normalized energy autocorrelation drops below 1/e (random_autocorrelation.py)
+# rows: r = J2/J1 (bimodal, J1 = 1); columns: q
+# q = 3, r = 2: ../data/BimodalJ/autocorrelation_L128/q3_r2_m1e4.npz, n_meas = 10000, 9 realizations
+# q = 5, r = 2: ../data/BimodalJ/autocorrelation_L128/q5_r2_m1e5.npz, n_meas = 100000, 9 realizations
+# q = 6, r = 2: ../data/BimodalJ/autocorrelation_L128/q6_r2_m1e5.npz, n_meas = 100000, 9 realizations
+# q = 3, r = 5: ../data/BimodalJ/autocorrelation_L128/q3_r5_m1e4.npz, n_meas = 10000, 9 realizations
+# q = 5, r = 5: ../data/BimodalJ/autocorrelation_L128/q5_r5_m1e5.npz, n_meas = 100000, 9 realizations
+# q = 6, r = 5: ../data/BimodalJ/autocorrelation_L128/q6_r5_m1e5.npz, n_meas = 100000, 9 realizations
+# generated 2026-11-24 by random_tau_table.py
+# r, q=3, q=5, q=6
+2.00,15.39,135.05,314.13
+5.00,8.05,30.90,47.98

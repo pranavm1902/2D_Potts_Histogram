@@ -1,0 +1,22 @@
+q = 6, bimodal J1 = 1.0, J2 = 5.0, fixed fraction; L = 128; n_realizations = 9 (9 threads)
+couplings and beta_peak from ../data/BimodalJ/q6_r5_n27_m1e5/Cpeak_histograms.npz (seeds [128000, 128001, 128002, 128003, 128004, 128005, 128006, 128007, 128008])
+n_therm = 1000 (adaptive), then n_meas = 100000 lattice sweeps (fixed n_clusters), E and m^2 recorded every sweep
+tau in sweeps: tau_exp = first lag with rho < 1/e; tau_int = 1/2 + sum rho(t), window W >= 6 tau_int
+generated 2026-11-24
+ r  seed       beta_peak   n_clusters   tau_exp(E)  tau_int(E)   tau_exp(m2)  tau_int(m2)
+ 0  128000  0.475157           4       53.47       54.73        37.19        40.72
+ 1  128001  0.476270           6       34.98       42.40        21.88        27.25
+ 2  128002  0.472673           6       35.97       38.86        17.08        22.24
+ 3  128003  0.474984           4       55.45       50.16        37.52        40.37
+ 4  128004  0.476511           4       41.58       39.83        26.42        30.30
+ 5  128005  0.476394           3       40.67       46.54        27.21        32.15
+ 6  128006  0.473930           4       54.73       57.73        37.40        42.40
+ 7  128007  0.472854           6       42.05       40.13        24.24        29.44
+ 8  128008  0.475983           4       72.92       78.13        43.07        50.02
+tau_exp(E): mean 47.98, min 34.98, max 72.92 sweeps
+tau_int(E): mean 49.83, min 38.86, max 78.13 sweeps
+tau_exp(M2): mean 30.22, min 17.08, max 43.07 sweeps
+tau_int(M2): mean 34.99, min 22.24, max 50.02 sweeps
+independent measurements in N = 10000 sweeps, N/(2 tau_int) with the largest tau_int: 64
+independent measurements in N = 100000 sweeps, N/(2 tau_int) with the largest tau_int: 640
+saved /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/78e9042c-1de9-4a1d-9dd5-eadc1d13ac5d/scratchpad/q6_r5_tau_L128_m1e5.npz
