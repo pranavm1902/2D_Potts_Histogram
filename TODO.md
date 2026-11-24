@@ -61,3 +61,23 @@ random fixed point is universal, the exponents should match the bimodal r = 5 re
   `fixed_fraction=True`.
 - **Bins and realizations:** `compute_bimodal_bins` assumes all realizations share their bin
   centers, which no longer holds when ΣJ differs per realization.
+
+## Uniform J, q = 4: fits with the logarithmic corrections
+
+The pure power-law fits at q = 4 give α/ν ≈ 0.75–0.77 (exact 1) and ν ≈ 0.71–0.73 (exact 2/3) at
+all three peaks, from the known multiplicative log corrections: c ~ L (ln L)^(−3/2),
+χ ~ L^(7/4) (ln L)^(−1/8), ⟨m²⟩ ~ L^(−1/4) (ln L)^(1/8), D ~ L^(3/2) (ln L)^(−3/4). A scratch check
+(worklog, q = 4 section) divided out the leading correction and over-corrected (α/ν ≈ 1.12–1.14,
+ν ≈ 0.63–0.65); that script was not kept.
+- [ ] Add the log-corrected fits to the analysis as a committed script (new file, reading the saved
+      `run2_*_summary.csv` / histograms), not a scratch check.
+- [ ] Try forms that absorb the subleading terms, e.g. a free log power, L^x (ln L)^p, or the
+      leading correction times (1 + b ln ln L/ln L), and see whether the exact exponents come out
+      with a sensible χ².
+- [ ] Add the log-corrected lines to the q = 4 figure (new file in `figures/UniformJ/q4/`).
+
+## Uniform J: general review of the q = 2, 3, 4 data
+
+- [ ] Re-check the uniform-J datasets (`data/ConstantJ/q{2,3,4}/`, `run2_*` files) and figures
+      (`figures/UniformJ/`) end to end: fits against the exact exponents and T_c, agreement between
+      the three peaks, edge-flag counts, and that the worklog entries match the files.
