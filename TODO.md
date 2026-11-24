@@ -65,7 +65,11 @@ seed beta from direct c(beta) scans at L = 96 (`gaussian_seed_scan.py`, `gaussia
 peak runs with `gaussian_simulate.py` at the q = 3 bimodal parameters (45 realizations, 1e4 sweeps,
 C, chi, D).
 - [x] Seed-beta scans at L = 96 (coarse 1e4, fine 1e4, fine 1e5) with fits and figure.
-- [ ] C, chi, D peak runs (L = 24-128), analysis without an exact T_c, figure, worklog.
+- [x] C, chi, D peak runs, permuted realizations (`q3_mu5_s1_n45/`): beta_peak(L) not monotonic
+      (one coupling composition per L); kept for reference.
+- [x] Rerun with independent realizations, 63 per L (`q3_mu5_s1_n63_indep/`), analysis, worklog.
+- [ ] Figure of the peak-tracking fits (Gaussian variant of `random_plot_peaks.py`).
+- [ ] Coupling histogram for the independent realizations (on hold, user).
 
 Original plan: continuous disorder for one q (q = 5): J_ij drawn from a Gaussian truncated to J > 0. If the
 random fixed point is universal, the exponents should match the bimodal r = 5 results.

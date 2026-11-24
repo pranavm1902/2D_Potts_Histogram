@@ -125,16 +125,24 @@ def generate_gaussian_J(L: int, mu: float, sigma: float, J_min: float, J_max: fl
     return bonds.reshape((2, L, L))
 
 
-def compute_gaussian_bins(J_realizations: npt.NDArray[np.float64], delta_E: float):
-    '''Returns E_min, E_max and delta_E for a set of realizations sharing one coupling multiset
-    (generate_gaussian_J), in the format of compute_bin_size in Wolff2DHistogram.py.
-    E_min = -sum(J) (the ground state, identical for all realizations), E_max = 0.
+def compute_gaussian_bins(J_realizations: npt.NDArray[np.float64], delta_E: float,
+                          shared_multiset = True):
+    '''Returns E_min, E_max and delta_E for a set of Gaussian coupling realizations
+    (generate_gaussian_J), in the format of compute_bin_size in Wolff2DHistogram.py. E_max = 0.
+
+    shared_multiset = True: the realizations are permutations of one base set, so they share the
+        ground-state energy; E_min = -sum(J) (checked identical for all realizations).
+    shared_multiset = False: independent draws, each with its own ground state -sum(J_r). One grid
+        serves all of them: E_min = -max_r sum(J_r), the lowest ground state, so every energy of
+        every realization lies inside the grid.
 
     Energies are not multiples of delta_E, so the reweighting at bin centers is approximate,
     with an error controlled by delta_E/sigma_E.'''
 
     sums = np.sum(J_realizations, axis = (1, 2, 3))
-    if not np.allclose(sums, sums[0]):
-        raise ValueError("realizations do not share a coupling multiset (sum(J) differs)")
+    if shared_multiset:
+        if not np.allclose(sums, sums[0]):
+            raise ValueError("realizations do not share a coupling multiset (sum(J) differs)")
+        return (-1*sums[0], 0.0, delta_E)
 
-    return (-1*sums[0], 0.0, delta_E)
+    return (-1*np.max(sums), 0.0, delta_E)
