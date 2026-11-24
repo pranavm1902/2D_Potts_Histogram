@@ -2346,3 +2346,117 @@ D peak
     lead+sub   x = +1.8267 +- 0.0910, b = +10.037 +- 3.998 [0.01]
     exact      [76.44]
 ```
+
+## Gaussian random bonds (`GaussianJ/`)
+
+**Model:** J_ij drawn from a Gaussian N(μ, σ²) truncated to [J_min, J_max]; draws outside the
+range are redrawn from the same Gaussian (`tools.generate_gaussian_J`). The folder name
+`q{q}_mu{μ}_s{σ}_n{N}` gives q, μ, σ and the number of realizations. Energies and T are in
+absolute units (J = 1 is the unit, not the mean bond).
+- **Realizations:** for each L, one base set of 2L² couplings is drawn with seed
+  base_seed + 1000·L (default base_seed = 0). Its sample mean is kept as drawn (not shifted to μ).
+  Realization 0 is the base set in drawn order (layer 0 then layer 1, row-major, reshaped to
+  (2, L, L)); realization r > 0 is `np.random.default_rng(1000·L + r).permutation(base set)`.
+  All realizations at one L therefore share the same coupling multiset and ground-state energy
+  −ΣJ, so they share one bin grid. The seed numbers are the same as in the bimodal runs (by
+  choice; the Gaussian draws are unrelated to the bimodal ones).
+- **No exact β_c:** the model is not self-dual. The seed β for the peak runs comes from direct
+  (no-histogram) Wolff scans of c(β) (`Numba_Optimized/gaussian_seed_scan.py`).
+- **Monte Carlo random numbers** (spin updates) come from Numba's unseeded `np.random`, as in all
+  other runs: results are statistically, not bitwise, reproducible.
+
+### `GaussianJ/q3_mu5_s1_n45/seed_peak_finding/`: seed-β scans (q = 3, μ = 5, σ = 1, J ∈ [1, 9]; generated 2026-11-24)
+
+All four files below were first saved in `GaussianJ/q3_mu5_s1_n45/` and then moved by the user into
+`seed_peak_finding/` (2026-11-24; checked byte-identical with `cmp` afterwards). The paths printed
+inside `seed_peak.txt` are the pre-move paths; to reproduce, use the `seed_peak_finding/` paths.
+
+Three direct Wolff scans of the per-spin heat capacity c = C/L² vs β on realization 0 at
+L = 96, each with 27 evenly spaced β values (`np.linspace`), n_therm = 1000, meas_steps = 1,
+9 Numba threads (`compute_temperature_dependence` in `Wolff2DPotts.py`, per-spin output).
+Columns `beta, e, m, c`: e = ⟨E⟩/L², m = ⟨m⟩, c = C/L². Run from `Numba_Optimized/`, written to
+the session scratchpad and copied here with `cp -n` (checked identical with `cmp`):
+
+- **`seed_scan_L96_coarse_m1e4.csv`:** β over ln(1+√3)/5 · (1 ∓ 0.1) (the uniform-J q = 3 β_c
+  for J = μ), n_meas = 1e4.
+  `python gaussian_seed_scan.py 3 5 1 1 9 96 <scratch>/seed_scan_L96.csv`
+- **`seed_scan_L96_fine_m1e4.csv`:** β over 0.2025567424234645 · (1 ∓ 0.01), centered on the
+  coarse grid maximum, n_meas = 1e4.
+  `python gaussian_seed_scan.py 3 5 1 1 9 96 <scratch>/seed_scan_L96_fine1.csv center=0.2025567424234645 spread=0.01`
+- **`seed_scan_L96_fine_m1e5.csv`:** same β grid as the fine scan, n_meas = 1e5. Its header also
+  records the full command line (added to the script before this run; the two earlier headers
+  hold the same parameters but not the command line, given above instead).
+  `python gaussian_seed_scan.py 3 5 1 1 9 96 <scratch>/seed_scan_L96_fine_m1e5.csv center=0.2025567424234645 spread=0.01 n_meas=1e5`
+
+The "seed beta (2 d.p.)" line in the scan headers is the grid maximum truncated to 2 d.p.; it is
+**not** the seed used. Truncating to 2 d.p. puts the seed several reweighting windows (1/σ_E)
+below the L ≥ 96 peaks, more than in the bimodal runs. Proposed instead (pending user
+confirmation, 2026-11-24): seed the peak runs at the fitted peak of the 1e5 scan truncated to
+3 d.p., **β_seed = 0.203**.
+
+- **`seed_peak.txt`:** printed output of
+  `python gaussian_seed_peak.py ../figures/GaussianJ/q3/gaussian_q3_mu5_s1_seed_scan_L96.png
+  ../data/GaussianJ/q3_mu5_s1_n45/seed_scan_L96_{coarse_m1e4,fine_m1e4,fine_m1e5}.csv`
+  (pre-move paths; now `../data/GaussianJ/q3_mu5_s1_n45/seed_peak_finding/seed_scan_L96_…`)
+  (unedited): each scan's header, its grid maximum and quadratic fits of c(β) over
+  |β − β_argmax| ≤ w for w = 0.0008, 0.001, 0.0012, 0.0015 (fit error from the residual-scaled
+  polyfit covariance). The coarse grid is too sparse for the fit.
+- **Figures:** `figures/GaussianJ/q3/gaussian_q3_mu5_s1_seed_scan_L96.png` (from the command
+  above; overlapping β tick labels) and `..._seed_scan_L96_v2.png` (same command and inputs after
+  limiting the number of ticks; its printed text was identical to `seed_peak.txt` apart from the
+  `saved` line). c vs β per scan, with the w = 0.0008 quadratic fit.
+
+`seed_peak.txt`:
+
+```
+== ../data/GaussianJ/q3_mu5_s1_n45/seed_scan_L96_coarse_m1e4.csv
+   q = 3, Gaussian random bonds N(5.0, 1.0^2) truncated to [1.0, 9.0] (redrawn), realization 0
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(4.995853450254141)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 10000, meas_steps = 1, 9 threads
+   27 betas in 0.2010105077484762 * (1 -+ 0.1)
+   c peak at beta = np.float64(0.2025567424234645) (index 14); seed beta (2 d.p.) = 0.2
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-24
+   beta, e, m, c
+   grid maximum: beta = 0.202557, c = 7.9704 (index 14 of 27), grid spacing = 1.546e-03
+   quadratic fit, half-width 0.0008: fewer than 5 points
+   quadratic fit, half-width 0.001: fewer than 5 points
+   quadratic fit, half-width 0.0012: fewer than 5 points
+   quadratic fit, half-width 0.0015: fewer than 5 points
+
+== ../data/GaussianJ/q3_mu5_s1_n45/seed_scan_L96_fine_m1e4.csv
+   q = 3, Gaussian random bonds N(5.0, 1.0^2) truncated to [1.0, 9.0] (redrawn), realization 0
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(4.995853450254141)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 10000, meas_steps = 1, 9 threads
+   27 betas in 0.2025567424234645 * (1 -+ 0.01)
+   c peak at beta = np.float64(0.20302418105982634) (index 16); seed beta (2 d.p.) = 0.2
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-24
+   beta, e, m, c
+   grid maximum: beta = 0.203024, c = 8.1448 (index 16 of 27), grid spacing = 1.558e-04
+   quadratic fit, half-width 0.0008: beta_peak = 0.203116 +- 0.000131 (11 points, residual rms in c = 0.375)
+   quadratic fit, half-width 0.001: beta_peak = 0.203082 +- 0.000064 (13 points, residual rms in c = 0.367)
+   quadratic fit, half-width 0.0012: beta_peak = 0.203130 +- 0.000068 (15 points, residual rms in c = 0.374)
+   quadratic fit, half-width 0.0015: beta_peak = 0.203117 +- 0.000048 (19 points, residual rms in c = 0.359)
+   fitted beta_peak over half-widths: min 0.203082, max 0.203130
+
+== ../data/GaussianJ/q3_mu5_s1_n45/seed_scan_L96_fine_m1e5.csv
+   q = 3, Gaussian random bonds N(5.0, 1.0^2) truncated to [1.0, 9.0] (redrawn), realization 0
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(4.995853450254141)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 100000, meas_steps = 1, 9 threads
+   27 betas in 0.2025567424234645 * (1 -+ 0.01), evenly spaced (np.linspace)
+   Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+   command: python gaussian_seed_scan.py 3 5 1 1 9 96 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/seed_scan_L96_fine_m1e5.csv center=0.2025567424234645 spread=0.01 n_meas=1e5
+   c peak at beta = np.float64(0.20302418105982634) (index 16); seed beta (2 d.p.) = 0.2
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-24
+   beta, e, m, c
+   grid maximum: beta = 0.203024, c = 8.0841 (index 16 of 27), grid spacing = 1.558e-04
+   quadratic fit, half-width 0.0008: beta_peak = 0.203070 +- 0.000029 (11 points, residual rms in c = 0.131)
+   quadratic fit, half-width 0.001: beta_peak = 0.203083 +- 0.000022 (13 points, residual rms in c = 0.125)
+   quadratic fit, half-width 0.0012: beta_peak = 0.203080 +- 0.000017 (15 points, residual rms in c = 0.119)
+   quadratic fit, half-width 0.0015: beta_peak = 0.203086 +- 0.000021 (19 points, residual rms in c = 0.176)
+   fitted beta_peak over half-widths: min 0.203070, max 0.203086
+
+saved ../figures/GaussianJ/q3/gaussian_q3_mu5_s1_seed_scan_L96.png
+```

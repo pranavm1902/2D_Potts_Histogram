@@ -95,3 +95,46 @@ def bimodal_seed_beta(q: int, J1: float, J2: float) -> float:
     '''Exact bimodal beta_c (bimodal_beta_c), truncated to 2 decimal places, used to seed
     converge_transition_temperature (same convention as the uniform runs).'''
     return math.floor(100*bimodal_beta_c(q, J1, J2))/100
+
+
+def generate_gaussian_J(L: int, mu: float, sigma: float, J_min: float, J_max: float,
+                        realization: int, base_seed: int) -> npt.NDArray[np.float64]:
+    '''Returns one quenched disorder realization of the coupling matrix J_coupling[2, L, L]
+    for a Gaussian N(mu, sigma^2) truncated to [J_min, J_max].
+
+    The base bond set (2L^2 values) is drawn with seed base_seed: values outside
+    [J_min, J_max] are redrawn from the same Gaussian until all lie inside. Its sample mean is
+    kept as drawn. realization = 0 is the base set itself, in drawn order; realization r > 0
+    is a random permutation of it, with seed base_seed + r. Every realization therefore has
+    the same multiset of couplings (the analogue of fixed_fraction = True for bimodal J), and
+    the same ground-state energy -sum(J).'''
+
+    if J_min <= 0 or not J_min < J_max:
+        raise ValueError(f"expected 0 < J_min < J_max; got J_min = {J_min}, J_max = {J_max}")
+
+    rng = np.random.default_rng(base_seed)
+    bonds = rng.normal(mu, sigma, 2*L*L)
+    outside = (bonds < J_min) | (bonds > J_max)
+    while np.any(outside):
+        bonds[outside] = rng.normal(mu, sigma, np.sum(outside))
+        outside = (bonds < J_min) | (bonds > J_max)
+
+    if realization > 0:
+        bonds = np.random.default_rng(base_seed + realization).permutation(bonds)
+
+    return bonds.reshape((2, L, L))
+
+
+def compute_gaussian_bins(J_realizations: npt.NDArray[np.float64], delta_E: float):
+    '''Returns E_min, E_max and delta_E for a set of realizations sharing one coupling multiset
+    (generate_gaussian_J), in the format of compute_bin_size in Wolff2DHistogram.py.
+    E_min = -sum(J) (the ground state, identical for all realizations), E_max = 0.
+
+    Energies are not multiples of delta_E, so the reweighting at bin centers is approximate,
+    with an error controlled by delta_E/sigma_E.'''
+
+    sums = np.sum(J_realizations, axis = (1, 2, 3))
+    if not np.allclose(sums, sums[0]):
+        raise ValueError("realizations do not share a coupling multiset (sum(J) differs)")
+
+    return (-1*sums[0], 0.0, delta_E)

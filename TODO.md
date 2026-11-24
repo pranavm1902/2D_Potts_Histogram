@@ -58,7 +58,16 @@ faster. τ is not expected to be larger at smaller L, so L = 128 sets the requir
 
 ## Gaussian random bonds (after the r = 2 vs r = 5 runs)
 
-Try continuous disorder for one q (q = 5): J_ij drawn from a Gaussian truncated to J > 0. If the
+**q = 3 first (user, 2026-11-24); q = 5 is pending the q = 3 results.** Setup for q = 3
+(`data/GaussianJ/q3_mu5_s1_n45/`, seed scans in `seed_peak_finding/`; worklog): J ~ N(5, 1) redrawn outside [1, 9]; realizations are
+permutations of one base set per L (realization 0 = base set, mean kept as drawn); delta_E = 1;
+seed beta from direct c(beta) scans at L = 96 (`gaussian_seed_scan.py`, `gaussian_seed_peak.py`);
+peak runs with `gaussian_simulate.py` at the q = 3 bimodal parameters (45 realizations, 1e4 sweeps,
+C, chi, D).
+- [x] Seed-beta scans at L = 96 (coarse 1e4, fine 1e4, fine 1e5) with fits and figure.
+- [ ] C, chi, D peak runs (L = 24-128), analysis without an exact T_c, figure, worklog.
+
+Original plan: continuous disorder for one q (q = 5): J_ij drawn from a Gaussian truncated to J > 0. If the
 random fixed point is universal, the exponents should match the bimodal r = 5 results.
 - **No exact T_c:** the Gaussian model is not self-dual, so run all three peaks (C, chi, D) and get
   T_c from the peak shifts. The seed β also needs a pilot run (or a short β scan) at small L instead
