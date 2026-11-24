@@ -2798,3 +2798,12 @@ T_c from peak shift, 1/nu fixed to the D-peak value of the same scheme (no exact
   D / avg of peaks     T_c = 4.916413 +- 0.001259 (beta_c = 0.203400) [0.56]
   D / peak of avg      T_c = 4.917842 +- 0.001712 (beta_c = 0.203341) [3.36]
 ```
+
+**Figure (`q3_mu5_s1_n63_indep/`):** `figures/GaussianJ/q3/gaussian_q3_mu5_s1_n63_indep_peak_tracking_fss_v2.png`, from
+(run from `Numba_Optimized/`)
+`python gaussian_plot_peaks.py 3 5 1 1 9 ../figures/GaussianJ/q3/gaussian_q3_mu5_s1_n63_indep_peak_tracking_fss_v2.png C=../data/GaussianJ/q3_mu5_s1_n63_indep/Cpeak_summary.csv chi=…/chipeak_summary.csv D=…/Dpeak_summary.csv`
+(average of peaks; fits over L ≥ 32, L = 24 drawn open). `gaussian_plot_peaks.py` is a copy of
+`random_plot_peaks.py` without the exact T_c and with pure q = 3 reference slopes and table column
+next to the Ising ones. Its table values agree with `fits.txt` (average-of-peaks columns). An
+earlier rendering without `_v2` (same data; overlong T axis label, overflowing T_c cells) was not
+committed.
