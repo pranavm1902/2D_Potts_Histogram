@@ -1,0 +1,37 @@
+offset = |beta_peak - beta0|/(1/sigma_E at beta0), per realization; tolerance = std(beta_peak)/mean(window)
+s1_C: ../data/GaussianJ/q3_mu5_s1_n63_indep/Cpeak_histograms.npz
+  L =  24: offset median 0.13, max 0.35, > 0.5:  0/63; tolerance 0.37
+  L =  32: offset median 0.11, max 0.35, > 0.5:  0/63; tolerance 0.37
+  L =  64: offset median 0.15, max 0.39, > 0.5:  0/63; tolerance 0.42
+  L =  96: offset median 0.15, max 0.43, > 0.5:  0/63; tolerance 0.39
+  L = 128: offset median 0.17, max 0.52, > 0.5:  2/63; tolerance 0.49
+s1_chi: ../data/GaussianJ/q3_mu5_s1_n63_indep/chipeak_histograms.npz
+  L =  24: offset median 0.09, max 0.35, > 0.5:  0/63; tolerance 0.35
+  L =  32: offset median 0.07, max 0.35, > 0.5:  0/63; tolerance 0.35
+  L =  64: offset median 0.07, max 0.39, > 0.5:  0/63; tolerance 0.40
+  L =  96: offset median 0.09, max 0.39, > 0.5:  0/63; tolerance 0.41
+  L = 128: offset median 0.11, max 0.41, > 0.5:  0/63; tolerance 0.47
+s1_D: ../data/GaussianJ/q3_mu5_s1_n63_indep/Dpeak_histograms.npz
+  L =  24: offset median 0.11, max 0.31, > 0.5:  0/63; tolerance 0.34
+  L =  32: offset median 0.11, max 0.31, > 0.5:  0/63; tolerance 0.33
+  L =  64: offset median 0.13, max 0.35, > 0.5:  0/63; tolerance 0.39
+  L =  96: offset median 0.13, max 0.41, > 0.5:  0/63; tolerance 0.40
+  L = 128: offset median 0.15, max 0.49, > 0.5:  0/63; tolerance 0.50
+s3_C: ../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_histograms.npz
+  L =  24: offset median 0.21, max 0.56, > 0.5:  1/63; tolerance 0.61
+  L =  32: offset median 0.19, max 0.62, > 0.5:  7/63; tolerance 0.67
+  L =  64: offset median 0.31, max 0.78, > 0.5: 16/63; tolerance 0.80
+  L =  96: offset median 0.19, max 0.74, > 0.5: 12/63; tolerance 0.69
+  L = 128: offset median 0.35, max 1.00, > 0.5: 17/63; tolerance 0.85
+s3_chi: ../data/GaussianJ/q3_mu5_s3_n63_indep/chipeak_histograms.npz
+  L =  24: offset median 0.17, max 0.49, > 0.5:  0/63; tolerance 0.58
+  L =  32: offset median 0.19, max 0.60, > 0.5:  4/63; tolerance 0.70
+  L =  64: offset median 0.21, max 0.74, > 0.5:  8/63; tolerance 0.81
+  L =  96: offset median 0.13, max 0.62, > 0.5:  5/63; tolerance 0.68
+  L = 128: offset median 0.15, max 0.72, > 0.5:  9/63; tolerance 0.78
+s3_D: ../data/GaussianJ/q3_mu5_s3_n63_indep/Dpeak_histograms.npz
+  L =  24: offset median 0.15, max 0.47, > 0.5:  0/63; tolerance 0.55
+  L =  32: offset median 0.17, max 0.62, > 0.5:  7/63; tolerance 0.63
+  L =  64: offset median 0.21, max 0.76, > 0.5: 11/63; tolerance 0.78
+  L =  96: offset median 0.21, max 0.64, > 0.5:  8/63; tolerance 0.59
+  L = 128: offset median 0.31, max 0.72, > 0.5: 11/63; tolerance 0.73

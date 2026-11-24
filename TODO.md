@@ -70,6 +70,10 @@ C, chi, D).
 - [x] Rerun with independent realizations, 63 per L (`q3_mu5_s1_n63_indep/`), analysis, worklog.
 - [ ] Figure of the peak-tracking fits (Gaussian variant of `random_plot_peaks.py`).
 - [ ] Coupling histogram for the independent realizations (on hold, user).
+- [x] sigma = 3 (`q3_mu5_s3_n63_indep/`, branch `gaussian-q3-s3`): seed scans (seed 0.210), autocorrelation
+      and double-peak checks at L = 96, 128, C/chi/D runs (63 independent realizations, 1e4 sweeps), fits,
+      double-peak diagnostics at each realization's own peak, flagged-realization figure, peak-offset table.
+      Kept as is (user): peaks sit further out in the window than at sigma = 1 (peak_offsets.txt).
 
 Original plan: continuous disorder for one q (q = 5): J_ij drawn from a Gaussian truncated to J > 0. If the
 random fixed point is universal, the exponents should match the bimodal r = 5 results.

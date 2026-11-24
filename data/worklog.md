@@ -2807,3 +2807,427 @@ T_c from peak shift, 1/nu fixed to the D-peak value of the same scheme (no exact
 next to the Ising ones. Its table values agree with `fits.txt` (average-of-peaks columns). An
 earlier rendering without `_v2` (same data; overlong T axis label, overflowing T_c cells) was not
 committed.
+
+### `GaussianJ/q3_mu5_s3_n63_indep/seed_peak_finding/`: seed-β scans (q = 3, μ = 5, nominal σ = 3, J ∈ [1, 9]; generated 2026-11-24)
+
+Stronger disorder: J drawn from N(5, 3²), redrawn outside [1, 9] (same cut as σ = 1, user). The cut
+lies at ±1.33σ, so 18% of draws are redrawn and the couplings are much narrower than N(5, 9): the
+L = 96 base set (realization 0, seed 96000) has sample mean 5.0048 and **std 2.056**, min 1.001,
+max 9.000. The folder names the nominal σ. The user accepts this trade-off (larger disorder with
+bounded bond strengths). Folder name assumes the peak runs will follow `q3_mu5_s1_n63_indep/`
+(63 independent realizations); to be confirmed.
+
+Same procedure as `q3_mu5_s1_n45/seed_peak_finding/`: direct Wolff scans of c(β) on realization 0
+at L = 96, 27 evenly spaced β, n_therm = 1000, meas_steps = 1, 9 threads. Run from
+`Numba_Optimized/` into the session scratchpad, copied with `cp -n`, checked with `cmp`; every header
+holds the full command line.
+- **`seed_scan_L96_coarse_m1e4.csv`:** β over ln(1+√3)/5 · (1 ∓ 0.1), n_meas = 1e4.
+  `python gaussian_seed_scan.py 3 5 3 1 9 96 <scratch>/s3/seed_scan_L96_coarse_m1e4.csv`
+- **`seed_scan_L96_fine_m1e4.csv`:** β over 0.2102879157984059 · (1 ∓ 0.01) (the coarse grid
+  maximum), n_meas = 1e4.
+  `python gaussian_seed_scan.py 3 5 3 1 9 96 <scratch>/s3/seed_scan_L96_fine_m1e4.csv center=0.2102879157984059 spread=0.01`
+- **`seed_scan_L96_fine_m1e5.csv`:** same grid, n_meas = 1e5.
+  `python gaussian_seed_scan.py 3 5 3 1 9 96 <scratch>/s3/seed_scan_L96_fine_m1e5.csv center=0.2102879157984059 spread=0.01 n_meas=1e5`
+- **`seed_peak.txt`:** printed output, unedited, of
+  `python gaussian_seed_peak.py ../figures/GaussianJ/q3/gaussian_q3_mu5_s3_seed_scan_L96.png ../data/GaussianJ/q3_mu5_s3_n63_indep/seed_peak_finding/seed_scan_L96_{coarse_m1e4,fine_m1e4,fine_m1e5}.csv half_widths=0.001,0.0008,0.0012,0.0015,0.002`.
+  The half-width 0.001 is listed first, so it is the fit drawn in the figure: the c peak is
+  flatter than at σ = 1 and the grid maximum lies right of the fitted peak, so the ±0.0008 range is
+  lopsided. The fits are centred on the grid maximum (script behaviour).
+- **Figure:** `figures/GaussianJ/q3/gaussian_q3_mu5_s3_seed_scan_L96.png` (c vs β per scan).
+
+The "seed beta (2 d.p.)" header line is the script default, not the seed used. Proposed (pending
+user): seed β = fitted peak of the 1e5 scan truncated to 3 d.p.
+
+`seed_peak.txt`:
+
+```
+== ../data/GaussianJ/q3_mu5_s3_n63_indep/seed_peak_finding/seed_scan_L96_coarse_m1e4.csv
+   q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn), realization 0
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(5.004846191100403)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 10000, meas_steps = 1, 9 threads
+   27 betas in 0.2010105077484762 * (1 -+ 0.1), evenly spaced (np.linspace)
+   Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+   command: python gaussian_seed_scan.py 3 5 3 1 9 96 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/s3/seed_scan_L96_coarse_m1e4.csv
+   c peak at beta = np.float64(0.2102879157984059) (index 19); seed beta (2 d.p.) = 0.21
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-24
+   beta, e, m, c
+   grid maximum: beta = 0.210288, c = 4.2035 (index 19 of 27), grid spacing = 1.546e-03
+   quadratic fit, half-width 0.001: fewer than 5 points
+   quadratic fit, half-width 0.0008: fewer than 5 points
+   quadratic fit, half-width 0.0012: fewer than 5 points
+   quadratic fit, half-width 0.0015: fewer than 5 points
+   quadratic fit, half-width 0.002: fewer than 5 points
+
+== ../data/GaussianJ/q3_mu5_s3_n63_indep/seed_peak_finding/seed_scan_L96_fine_m1e4.csv
+   q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn), realization 0
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(5.004846191100403)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 10000, meas_steps = 1, 9 threads
+   27 betas in 0.2102879157984059 * (1 -+ 0.01), evenly spaced (np.linspace)
+   Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+   command: python gaussian_seed_scan.py 3 5 3 1 9 96 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/s3/seed_scan_L96_fine_m1e4.csv center=0.2102879157984059 spread=0.01
+   c peak at beta = np.float64(0.21125847540978315) (index 19); seed beta (2 d.p.) = 0.21
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-24
+   beta, e, m, c
+   grid maximum: beta = 0.211258, c = 5.1132 (index 19 of 27), grid spacing = 1.618e-04
+   quadratic fit, half-width 0.001: beta_peak = 0.210815 +- 0.000251 (13 points, residual rms in c = 0.258)
+   quadratic fit, half-width 0.0008: beta_peak = 0.211164 +- 0.000054 (9 points, residual rms in c = 0.176)
+   quadratic fit, half-width 0.0012: beta_peak = 0.210719 +- 0.000287 (15 points, residual rms in c = 0.256)
+   quadratic fit, half-width 0.0015: beta_peak = 0.210761 +- 0.000143 (17 points, residual rms in c = 0.240)
+   quadratic fit, half-width 0.002: beta_peak = 0.210704 +- 0.000094 (20 points, residual rms in c = 0.234)
+   fitted beta_peak over half-widths: min 0.210704, max 0.211164
+
+== ../data/GaussianJ/q3_mu5_s3_n63_indep/seed_peak_finding/seed_scan_L96_fine_m1e5.csv
+   q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn), realization 0
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(5.004846191100403)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 100000, meas_steps = 1, 9 threads
+   27 betas in 0.2102879157984059 * (1 -+ 0.01), evenly spaced (np.linspace)
+   Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+   command: python gaussian_seed_scan.py 3 5 3 1 9 96 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/s3/seed_scan_L96_fine_m1e5.csv center=0.2102879157984059 spread=0.01 n_meas=1e5
+   c peak at beta = np.float64(0.2110967154745536) (index 18); seed beta (2 d.p.) = 0.21
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-24
+   beta, e, m, c
+   grid maximum: beta = 0.211097, c = 4.7663 (index 18 of 27), grid spacing = 1.618e-04
+   quadratic fit, half-width 0.001: beta_peak = 0.210630 +- 0.000109 (13 points, residual rms in c = 0.058)
+   quadratic fit, half-width 0.0008: beta_peak = 0.210500 +- 0.000400 (9 points, residual rms in c = 0.063)
+   quadratic fit, half-width 0.0012: beta_peak = 0.210614 +- 0.000076 (15 points, residual rms in c = 0.055)
+   quadratic fit, half-width 0.0015: beta_peak = 0.210621 +- 0.000048 (18 points, residual rms in c = 0.058)
+   quadratic fit, half-width 0.002: beta_peak = 0.210631 +- 0.000025 (21 points, residual rms in c = 0.054)
+   fitted beta_peak over half-widths: min 0.210500, max 0.210631
+
+saved ../figures/GaussianJ/q3/gaussian_q3_mu5_s3_seed_scan_L96.png
+```
+
+### `GaussianJ/q3_mu5_s3_n63_indep/autocorrelation_L{96,128}/` (autocorrelation and double-peak check, σ = 3; generated 2026-11-24)
+
+Run before the σ = 3 peak runs (user), to look for slow realizations and double-peaked energy
+histograms at strong disorder. `Numba_Optimized/gaussian_autocorrelation.py`, now with
+`realizations=independent` (realization r drawn with seed 1000·L + r, as in the planned peak runs)
+and a double-peak check: each realization's 1e4 recorded energies are histogrammed in bins of
+width 1 and tested with `random_peak_diagnostics.double_peaked` (unchanged; dip < 80% / < 50%),
+plus a count of mean crossings of E smoothed over 2τ_int. The test was checked on synthetic data
+(two equal Gaussians: not flagged at 2σ separation, flagged at 4σ and 6σ; scratch check, not saved).
+All 9 realizations at the seed β = 0.210, not at their own peaks; n_therm = 1e3, n_meas = 1e4,
+9 threads. Files (scratchpad, copied with `cp -n`, checked with `cmp`):
+- **`autocorrelation_L96/q3_mu5_s3_beta0.210_m1e4.{npz,txt}`:**
+  `python gaussian_autocorrelation.py 3 5 3 1 9 0.210 <scratch>/s3/autocorr_L96_m1e4.npz L=96 realizations=independent > <scratch>/s3/autocorr_L96_m1e4.txt`
+- **`autocorrelation_L128/q3_mu5_s3_beta0.210_m1e4.{npz,txt}`:** the same with `L=128`.
+The npz also stores `double_80`, `double_50`, `crossings` per realization. The `.txt` is the
+printed output, unedited (columns include each realization's mean and std of J and n_clusters).
+
+Caveat: at a common β the realizations sit at different distances from their own transition (see
+the spread of n_clusters per sweep), so neither τ nor the double-peak test is measured where the
+peak runs will sample. The definitive check is at each realization's own peak, after the peak runs.
+
+`autocorrelation_L96/q3_mu5_s3_beta0.210_m1e4.txt`:
+
+```
+q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn); L = 96; n_realizations = 9 (9 threads)
+realizations as in gaussian_simulate.py, independent draws: realization r drawn with seed 0 + 1000*L + r (seeds [96000, 96001, 96002, 96003, 96004, 96005, 96006, 96007, 96008])
+double-peaked P(E): random_peak_diagnostics.double_peaked on the recorded energies (bins of width 1), dip < 80% / < 50%; crossings: sign changes of E - mean(E) smoothed over 2 tau_int(E)
+all realizations at beta = 0.21
+n_therm = 1000 (adaptive), then n_meas = 10000 lattice sweeps (fixed n_clusters), E and m^2 recorded every sweep
+tau in sweeps: tau_exp = first lag with rho < 1/e; tau_int = 1/2 + sum rho(t), window W >= 6 tau_int
+Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+command: python gaussian_autocorrelation.py 3 5 3 1 9 0.210 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/s3/autocorr_L96_m1e4.npz L=96 realizations=independent
+generated 2026-11-24
+ r  seed       beta   n_clusters  mean J  std J   tau_exp(E)  tau_int(E)   tau_exp(m2)  tau_int(m2)  double(80/50)  crossings
+ 0   96000  0.210000           4  5.005  2.056        8.99        8.04         4.47         5.05    no /no           311
+ 1   96001  0.210000           6  4.998  2.055        9.76       11.72         2.94         4.78    no /no           264
+ 2   96002  0.210000           6  5.001  2.037        8.08        8.27         3.38         4.94    no /no           340
+ 3   96003  0.210000           7  4.985  2.054        8.70        9.08         2.56         3.63    no /no           299
+ 4   96004  0.210000           4  5.008  2.048       14.06       15.44         5.52         7.57    no /no           199
+ 5   96005  0.210000           4  5.004  2.034        9.83       12.81         4.81         7.80    no /no           233
+ 6   96006  0.210000           5  5.010  2.052       10.06       10.94         4.62         6.03    no /no           265
+ 7   96007  0.210000           6  4.981  2.056       10.00       12.75         2.01         3.49    no /no           250
+ 8   96008  0.210000           7  4.984  2.038       10.08       10.27         2.47         4.37    no /no           278
+double-peaked P(E): 0/9 (dip < 80%), 0/9 (dip < 50%)
+tau_exp(E): mean 9.95, min 8.08, max 14.06 sweeps
+tau_int(E): mean 11.04, min 8.04, max 15.44 sweeps
+tau_exp(M2): mean 3.64, min 2.01, max 5.52 sweeps
+tau_int(M2): mean 5.30, min 3.49, max 7.80 sweeps
+independent measurements in N = 10000 sweeps, N/(2 tau_int) with the largest tau_int: 324
+independent measurements in N = 100000 sweeps, N/(2 tau_int) with the largest tau_int: 3238
+saved /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/s3/autocorr_L96_m1e4.npz
+```
+
+`autocorrelation_L128/q3_mu5_s3_beta0.210_m1e4.txt`:
+
+```
+q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn); L = 128; n_realizations = 9 (9 threads)
+realizations as in gaussian_simulate.py, independent draws: realization r drawn with seed 0 + 1000*L + r (seeds [128000, 128001, 128002, 128003, 128004, 128005, 128006, 128007, 128008])
+double-peaked P(E): random_peak_diagnostics.double_peaked on the recorded energies (bins of width 1), dip < 80% / < 50%; crossings: sign changes of E - mean(E) smoothed over 2 tau_int(E)
+all realizations at beta = 0.21
+n_therm = 1000 (adaptive), then n_meas = 10000 lattice sweeps (fixed n_clusters), E and m^2 recorded every sweep
+tau in sweeps: tau_exp = first lag with rho < 1/e; tau_int = 1/2 + sum rho(t), window W >= 6 tau_int
+Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+command: python gaussian_autocorrelation.py 3 5 3 1 9 0.210 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/s3/autocorr_L128_m1e4.npz L=128 realizations=independent
+generated 2026-11-24
+ r  seed       beta   n_clusters  mean J  std J   tau_exp(E)  tau_int(E)   tau_exp(m2)  tau_int(m2)  double(80/50)  crossings
+ 0  128000  0.210000           5  5.022  2.047        9.99       12.60         5.28         7.27    no /no           226
+ 1  128001  0.210000           8  4.996  2.046       10.07        9.85         2.49         3.75    no /no           270
+ 2  128002  0.210000           6  5.001  2.038       11.27       13.07         3.80         4.76    no /no           216
+ 3  128003  0.210000           5  5.016  2.044        9.70        8.48         4.87         5.98    no /no           304
+ 4  128004  0.210000          12  4.986  2.055        8.09        8.60         1.06         2.19    no /no           342
+ 5  128005  0.210000           9  4.995  2.047        7.70        8.21         1.79         2.97    no /no           343
+ 6  128006  0.210000           7  5.002  2.057       12.32       16.09         2.38         3.91    no /no           175
+ 7  128007  0.210000           4  5.020  2.040       12.03       11.29         5.87         7.15    no /no           240
+ 8  128008  0.210000          11  4.984  2.042        8.60       10.23         1.05         2.07    no /no           287
+double-peaked P(E): 0/9 (dip < 80%), 0/9 (dip < 50%)
+tau_exp(E): mean 9.97, min 7.70, max 12.32 sweeps
+tau_int(E): mean 10.93, min 8.21, max 16.09 sweeps
+tau_exp(M2): mean 3.18, min 1.05, max 5.87 sweeps
+tau_int(M2): mean 4.45, min 2.07, max 7.27 sweeps
+independent measurements in N = 10000 sweeps, N/(2 tau_int) with the largest tau_int: 311
+independent measurements in N = 100000 sweeps, N/(2 tau_int) with the largest tau_int: 3107
+saved /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/s3/autocorr_L128_m1e4.npz
+```
+
+### `GaussianJ/q3_mu5_s3_n63_indep/`: C, χ, D peak runs, σ = 3 (q = 3, μ = 5, nominal σ = 3, J ∈ [1, 9], 63 independent realizations, 1e4 sweeps; generated 2026-11-24)
+
+Stronger-disorder counterpart of `q3_mu5_s1_n63_indep/`, same settings (user): 63 independent
+realizations per L (realization r drawn with seed 1000·L + r), 1 worker each, n_therm = 1e3,
+n_meas = 1e4, meas_steps = 1, max_iters = 5, L = 24, 32, 64, 96, 128, 9 threads, δE = 1 (shared grid
+from the lowest ground state), seeded at **β = 0.210** (fitted L = 96 peak 0.2106 truncated to
+3 d.p., user-confirmed; `seed_peak_finding/`). Effective coupling std ≈ 2.06 because of the [1, 9]
+cut (see `seed_peak_finding/`). Wall time about 9 min for the three peaks. A first launch with 64
+realizations (a typo) was stopped before it wrote any data; only its partial log existed, in the
+scratchpad.
+
+Files:
+- **`{C,chi,D}peak.csv`, `{C,chi,D}peak_histograms.npz`:** from (run from `Numba_Optimized/`)
+  `python gaussian_simulate.py 3 5 3 1 9 0.210 <scratch>/s3/peak_runs_n63/{C,chi,D}peak.csv method={C,chi,D} n_realizations=63 n_threads=9 realizations=independent`
+  (scratchpad, copied with `cp -n`, checked with `cmp`; headers hold the full command line).
+- **`{C,chi,D}peak_summary.csv`, `fits.txt`:** from
+  `python gaussian_fss_analysis.py 3 ../data/GaussianJ/q3_mu5_s3_n63_indep C=…/Cpeak_histograms.npz chi=…/chipeak_histograms.npz D=…/Dpeak_histograms.npz > ../data/GaussianJ/q3_mu5_s3_n63_indep/fits.txt`
+  on the copies in `data/`; unedited printed output.
+- **`diagnostics.txt`:** the printed output, unedited, of the new
+  `Numba_Optimized/gaussian_peak_diagnostics.py peak=X histograms=…/Xpeak_histograms.npz summary=…/Xpeak_summary.csv`
+  for X = C, chi, D in turn (the Gaussian counterpart of `random_peak_diagnostics.py`, reusing its
+  `at_beta` and `double_peaked`; no exact T_c). Per L: each realization's P(E) reweighted to its own
+  peak and tested for a double peak (dip < 80% / < 50%), double-peaked realizations listed by index,
+  fluctuation fraction, max_iters and edge-flag counts. This is the user's check for slowly
+  converging, double-peaked realizations at strong disorder. Wall time about 6 min.
+- **Figure:** `figures/GaussianJ/q3/gaussian_q3_mu5_s3_n63_indep_peak_tracking_fss.png`, from
+  `python gaussian_plot_peaks.py 3 5 3 1 9 ../figures/GaussianJ/q3/gaussian_q3_mu5_s3_n63_indep_peak_tracking_fss.png C=…/Cpeak_summary.csv chi=…/chipeak_summary.csv D=…/Dpeak_summary.csv`
+  (average of peaks; the title gives the nominal σ).
+- **Peak of average:** the reweighting windows of the 63 realizations do not overlap at almost any
+  L, so there are no peak-of-average values (cross-check only).
+
+Reading (numbers in the outputs below): β_peak(L) is monotonic at all three peaks and the T_c
+fits have χ²_red below 1, with T_c agreeing between the three peaks. Compared with σ = 1, ν moves
+further from pure q = 3 towards the Ising value 1 and α/ν drops, while γ/ν stays near both reference
+values. Double peaks are rare and never pass the strict test; the one realization that stopped at
+max_iters and was edge-flagged (C peak, L = 128) is among the loosely double-peaked ones and is
+dropped from the average. The fluctuation fraction is flat in L at every peak.
+
+`fits.txt`:
+
+```
+input C: ../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_histograms.npz
+  q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn); realizations are independent draws
+  periodic L x L square lattice
+  L_array = [24, 32, 64, 96, 128]
+  sample mean J over all bonds of all realizations per L = {24: 5.003426204816007, 32: 4.991576110334161, 64: 5.000821580861963, 96: 4.999735812823073, 128: 5.001015757414991}
+  n_realizations = 63, workers per realization = 1 (9 threads), realization r drawn with seed 0 + 1000*L + r
+  n_therm = 1000, n_meas = 10000, meas_steps = 1, max_iters = 5, method = C
+  stopping: per realization, |delta beta_peak| <= std of beta_peak over all realizations (random_bond.py)
+  no exact beta_c (not self-dual); seed beta = 0.21 (from gaussian_seed_scan.py)
+  histogram bins: min_E = -max_r sum(J_r), max_E = 0, delta_E = 1.0 (bin-center reweighting approximate)
+  Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+  command: python gaussian_simulate.py 3 5 3 1 9 0.210 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/s3/peak_runs_n63/Cpeak.csv method=C n_realizations=63 n_threads=9 realizations=independent
+  C total (per-spin c = C/L^2); chi as returned by the code (per-spin chi = L^2 * chi); M2 = <m^2>; D = d ln<m^2>/d beta
+  values at each realization's own peak; *_std = std over realizations (not standard error)
+  generated 2026-11-24
+  L, beta, beta_std, C, C_std, chi, chi_std, M2, M2_std, D, D_std
+NOTE C run, L = 24: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 32: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 64: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 96: reweighting windows do not overlap; no peak of avg
+NOTE C run, L = 128: 2 realizations stopped at max_iters
+NOTE C run, L = 128: 2 edge-flagged realization peaks dropped (avg of peaks)
+NOTE C run, L = 128: reweighting windows do not overlap; no peak of avg
+saved ../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_summary.csv
+input chi: ../data/GaussianJ/q3_mu5_s3_n63_indep/chipeak_histograms.npz
+  q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn); realizations are independent draws
+  periodic L x L square lattice
+  L_array = [24, 32, 64, 96, 128]
+  sample mean J over all bonds of all realizations per L = {24: 5.003426204816007, 32: 4.991576110334161, 64: 5.000821580861963, 96: 4.999735812823073, 128: 5.001015757414991}
+  n_realizations = 63, workers per realization = 1 (9 threads), realization r drawn with seed 0 + 1000*L + r
+  n_therm = 1000, n_meas = 10000, meas_steps = 1, max_iters = 5, method = chi
+  stopping: per realization, |delta beta_peak| <= std of beta_peak over all realizations (random_bond.py)
+  no exact beta_c (not self-dual); seed beta = 0.21 (from gaussian_seed_scan.py)
+  histogram bins: min_E = -max_r sum(J_r), max_E = 0, delta_E = 1.0 (bin-center reweighting approximate)
+  Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+  command: python gaussian_simulate.py 3 5 3 1 9 0.210 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/s3/peak_runs_n63/chipeak.csv method=chi n_realizations=63 n_threads=9 realizations=independent
+  C total (per-spin c = C/L^2); chi as returned by the code (per-spin chi = L^2 * chi); M2 = <m^2>; D = d ln<m^2>/d beta
+  values at each realization's own peak; *_std = std over realizations (not standard error)
+  generated 2026-11-24
+  L, beta, beta_std, C, C_std, chi, chi_std, M2, M2_std, D, D_std
+NOTE chi run, L = 32: reweighting windows do not overlap; no peak of avg
+NOTE chi run, L = 64: reweighting windows do not overlap; no peak of avg
+NOTE chi run, L = 96: reweighting windows do not overlap; no peak of avg
+NOTE chi run, L = 128: reweighting windows do not overlap; no peak of avg
+saved ../data/GaussianJ/q3_mu5_s3_n63_indep/chipeak_summary.csv
+input D: ../data/GaussianJ/q3_mu5_s3_n63_indep/Dpeak_histograms.npz
+  q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn); realizations are independent draws
+  periodic L x L square lattice
+  L_array = [24, 32, 64, 96, 128]
+  sample mean J over all bonds of all realizations per L = {24: 5.003426204816007, 32: 4.991576110334161, 64: 5.000821580861963, 96: 4.999735812823073, 128: 5.001015757414991}
+  n_realizations = 63, workers per realization = 1 (9 threads), realization r drawn with seed 0 + 1000*L + r
+  n_therm = 1000, n_meas = 10000, meas_steps = 1, max_iters = 5, method = D
+  stopping: per realization, |delta beta_peak| <= std of beta_peak over all realizations (random_bond.py)
+  no exact beta_c (not self-dual); seed beta = 0.21 (from gaussian_seed_scan.py)
+  histogram bins: min_E = -max_r sum(J_r), max_E = 0, delta_E = 1.0 (bin-center reweighting approximate)
+  Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+  command: python gaussian_simulate.py 3 5 3 1 9 0.210 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/s3/peak_runs_n63/Dpeak.csv method=D n_realizations=63 n_threads=9 realizations=independent
+  C total (per-spin c = C/L^2); chi as returned by the code (per-spin chi = L^2 * chi); M2 = <m^2>; D = d ln<m^2>/d beta
+  values at each realization's own peak; *_std = std over realizations (not standard error)
+  generated 2026-11-24
+  L, beta, beta_std, C, C_std, chi, chi_std, M2, M2_std, D, D_std
+NOTE D run, L = 24: reweighting windows do not overlap; no peak of avg
+NOTE D run, L = 32: reweighting windows do not overlap; no peak of avg
+NOTE D run, L = 64: reweighting windows do not overlap; no peak of avg
+NOTE D run, L = 96: reweighting windows do not overlap; no peak of avg
+NOTE D run, L = 128: reweighting windows do not overlap; no peak of avg
+saved ../data/GaussianJ/q3_mu5_s3_n63_indep/Dpeak_summary.csv
+
+q = 3, Gaussian random bonds; two-parameter fits over L >= 32; +B fit over all L
+value +- error (deviation from the 2D Ising value in sigma, where one applies) [chi2_red]
+                   Ising  pure q=3                C / avg of peaks                 C / peak of avg              chi / avg of peaks               chi / peak of avg                D / avg of peaks                 D / peak of avg
+c slope vs ln L        -         -         1.4085 +- 0.0360 [2.27]                nan +- nan [nan]         1.3163 +- 0.0334 [0.45]                nan +- nan [nan]         1.2826 +- 0.0291 [0.56]                nan +- nan [nan]
+alpha/nu               -    0.4000         0.3024 +- 0.0079 [4.83]                nan +- nan [nan]         0.2929 +- 0.0074 [4.22]                nan +- nan [nan]         0.3306 +- 0.0077 [4.37]                nan +- nan [nan]
+alpha/nu (+B)          -    0.4000         0.1553 +- 0.0948 [3.57]                nan +- nan [nan]         0.0003 +- 0.1620 [0.47]                nan +- nan [nan]         0.1170 +- 0.0830 [1.48]                nan +- nan [nan]
+gamma/nu          1.7500    1.7333   1.7313 +- 0.0117 (1.6) [1.49]                nan +- nan [nan]   1.7159 +- 0.0069 (4.9) [2.64]                nan +- nan [nan]   1.7304 +- 0.0087 (2.3) [6.24]                nan +- nan [nan]
+beta/nu           0.1250    0.1333   0.1452 +- 0.0049 (4.1) [1.20]                nan +- nan [nan]   0.1429 +- 0.0019 (9.2) [1.59]                nan +- nan [nan]   0.1282 +- 0.0061 (0.5) [4.24]                nan +- nan [nan]
+1/nu              1.0000    1.2000   1.1032 +- 0.0135 (7.6) [2.61]                nan +- nan [nan]   1.0697 +- 0.0071 (9.8) [2.11]                nan +- nan [nan]   1.0664 +- 0.0081 (8.2) [0.79]                nan +- nan [nan]
+nu = 1/(1/nu)     1.0000    0.8333          0.9065 +- 0.0111 (8.4)                nan +- nan (nan)         0.9348 +- 0.0062 (10.5)                nan +- nan (nan)          0.9378 +- 0.0071 (8.8)                nan +- nan (nan)
+
+T_c from peak shift, 1/nu fixed to the D-peak value of the same scheme (no exact T_c: not self-dual)
+  C / avg of peaks     T_c = 4.729535 +- 0.002707 (beta_c = 0.211437) [0.41]
+  C / peak of avg      not enough sizes with a value (0)
+  chi / avg of peaks   T_c = 4.728324 +- 0.002735 (beta_c = 0.211491) [0.09]
+  chi / peak of avg    not enough sizes with a value (0)
+  D / avg of peaks     T_c = 4.726835 +- 0.002712 (beta_c = 0.211558) [0.21]
+  D / peak of avg      not enough sizes with a value (0)
+```
+
+`diagnostics.txt`:
+
+```
+C peak diagnostics
+histograms = ../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_histograms.npz
+summary = ../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_summary.csv
+  q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn); realizations are independent draws
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak (avg of peaks); double-peaked P(E) at each realization's own peak; realizations at max_iters; edge-flagged peaks
+  L =  24: fluctuation fraction 0.1035; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  32: fluctuation fraction 0.1007; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  64: fluctuation fraction 0.1042; double-peaked 2/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+      double-peaked realization 5 (seed 64005): beta_peak = 0.207402
+      double-peaked realization 21 (seed 64021): beta_peak = 0.209030
+  L =  96: fluctuation fraction 0.1005; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L = 128: fluctuation fraction 0.1051; double-peaked 1/63 (dip < 80%), 0/63 (dip < 50%); max_iters 2; edge-flagged 2
+      double-peaked realization 35 (seed 128035): beta_peak = 0.212320, max_iters, edge-flagged
+
+chi peak diagnostics
+histograms = ../data/GaussianJ/q3_mu5_s3_n63_indep/chipeak_histograms.npz
+summary = ../data/GaussianJ/q3_mu5_s3_n63_indep/chipeak_summary.csv
+  q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn); realizations are independent draws
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak (avg of peaks); double-peaked P(E) at each realization's own peak; realizations at max_iters; edge-flagged peaks
+  L =  24: fluctuation fraction 0.1500; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  32: fluctuation fraction 0.1518; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  64: fluctuation fraction 0.1519; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  96: fluctuation fraction 0.1510; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L = 128: fluctuation fraction 0.1497; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+
+D peak diagnostics
+histograms = ../data/GaussianJ/q3_mu5_s3_n63_indep/Dpeak_histograms.npz
+summary = ../data/GaussianJ/q3_mu5_s3_n63_indep/Dpeak_summary.csv
+  q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn); realizations are independent draws
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak (avg of peaks); double-peaked P(E) at each realization's own peak; realizations at max_iters; edge-flagged peaks
+  L =  24: fluctuation fraction 0.2042; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  32: fluctuation fraction 0.2051; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  64: fluctuation fraction 0.1993; double-peaked 1/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+      double-peaked realization 46 (seed 64046): beta_peak = 0.207759
+  L =  96: fluctuation fraction 0.1978; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L = 128: fluctuation fraction 0.1986; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+
+```
+
+**Flagged realizations (`q3_mu5_s3_n63_indep/`):** c(β) of the four loosely double-peaked
+realizations of `diagnostics.txt` (C run L = 64 r = 5, 21; C run L = 128 r = 35; D run L = 64
+r = 46), each reweighted from its own final histogram over β₀ ± 1/σ_E (user request).
+- **Figure:** `figures/GaussianJ/q3/gaussian_q3_mu5_s3_n63_indep_double_peaked_c.png`, one panel per
+  realization, marking β₀, the window edges and the peak the run tracked (from `analyse_worker`).
+- **`double_peaked_realizations_c.txt`:** the printed output, unedited, of (from `Numba_Optimized/`)
+  `python gaussian_plot_realization_c.py ../figures/GaussianJ/q3/gaussian_q3_mu5_s3_n63_indep_double_peaked_c.png panel=../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_histograms.npz:C:64:5 panel=…/Cpeak_histograms.npz:C:64:21 panel=…/Cpeak_histograms.npz:C:128:35 panel=…/Dpeak_histograms.npz:D:64:46`
+  (new script; β₀, window, tracked peak, edge flag, n_iters, converged per panel).
+
+`double_peaked_realizations_c.txt`:
+
+```
+../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_histograms.npz (C run), L = 64, realization 5 (seed 64005): beta0 = 0.208416, window +- 0.001523, tracked C peak at beta = 0.207402; n_iters = 2, converged = True
+../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_histograms.npz (C run), L = 64, realization 21 (seed 64021): beta0 = 0.210000, window +- 0.001527, tracked C peak at beta = 0.209030; n_iters = 1, converged = True
+../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_histograms.npz (C run), L = 128, realization 35 (seed 128035): beta0 = 0.211612, window +- 0.000708, tracked C peak at beta = 0.212320 (edge-flagged); n_iters = 5, converged = False
+../data/GaussianJ/q3_mu5_s3_n63_indep/Dpeak_histograms.npz (D run), L = 64, realization 46 (seed 64046): beta0 = 0.208589, window +- 0.001551, tracked D peak at beta = 0.207759; n_iters = 2, converged = True
+saved ../figures/GaussianJ/q3/gaussian_q3_mu5_s3_n63_indep_double_peaked_c.png
+```
+
+**Peak offsets in the reweighting window (`q3_mu5_s3_n63_indep/peak_offsets.txt`; generated 2026-11-24):**
+the flagged-realization figure showed peaks close to the window edge (user), so the distance of
+every realization's stored peak from the β₀ of its final histogram was measured in units of the
+window 1/σ_E, for the σ = 1 and σ = 3 independent runs. From (run from `Numba_Optimized/`)
+`python random_peak_offsets.py s1_C=../data/GaussianJ/q3_mu5_s1_n63_indep/Cpeak_histograms.npz s1_chi=… s1_D=… s3_C=../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_histograms.npz s3_chi=… s3_D=… > ../data/GaussianJ/q3_mu5_s3_n63_indep/peak_offsets.txt`
+(new script; printed output unedited). The stopping test of
+`converge_random_transition_temperature` (|Δβ_peak| ≤ std of β_peak over realizations) has a
+tolerance set by the realization-to-realization spread, which with independent couplings is mostly
+disorder. At σ = 3 that tolerance is a large fraction of the window, so many realizations stop
+with their peak far out in the window (still inside it; edge-flagged peaks are dropped as usual).
+At σ = 1 the offsets stay at or below about half the window. **Decision (user, 2026-11-24): the
+σ = 3 run is kept as is**, for consistency with how every other J distribution was converged; the
+±1/σ_E window is considered reliable. A per-window stopping tolerance, an extra iteration at the
+found peak, or rerunning the far-out realizations were considered and not adopted.
+
+`peak_offsets.txt`:
+
+```
+offset = |beta_peak - beta0|/(1/sigma_E at beta0), per realization; tolerance = std(beta_peak)/mean(window)
+s1_C: ../data/GaussianJ/q3_mu5_s1_n63_indep/Cpeak_histograms.npz
+  L =  24: offset median 0.13, max 0.35, > 0.5:  0/63; tolerance 0.37
+  L =  32: offset median 0.11, max 0.35, > 0.5:  0/63; tolerance 0.37
+  L =  64: offset median 0.15, max 0.39, > 0.5:  0/63; tolerance 0.42
+  L =  96: offset median 0.15, max 0.43, > 0.5:  0/63; tolerance 0.39
+  L = 128: offset median 0.17, max 0.52, > 0.5:  2/63; tolerance 0.49
+s1_chi: ../data/GaussianJ/q3_mu5_s1_n63_indep/chipeak_histograms.npz
+  L =  24: offset median 0.09, max 0.35, > 0.5:  0/63; tolerance 0.35
+  L =  32: offset median 0.07, max 0.35, > 0.5:  0/63; tolerance 0.35
+  L =  64: offset median 0.07, max 0.39, > 0.5:  0/63; tolerance 0.40
+  L =  96: offset median 0.09, max 0.39, > 0.5:  0/63; tolerance 0.41
+  L = 128: offset median 0.11, max 0.41, > 0.5:  0/63; tolerance 0.47
+s1_D: ../data/GaussianJ/q3_mu5_s1_n63_indep/Dpeak_histograms.npz
+  L =  24: offset median 0.11, max 0.31, > 0.5:  0/63; tolerance 0.34
+  L =  32: offset median 0.11, max 0.31, > 0.5:  0/63; tolerance 0.33
+  L =  64: offset median 0.13, max 0.35, > 0.5:  0/63; tolerance 0.39
+  L =  96: offset median 0.13, max 0.41, > 0.5:  0/63; tolerance 0.40
+  L = 128: offset median 0.15, max 0.49, > 0.5:  0/63; tolerance 0.50
+s3_C: ../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_histograms.npz
+  L =  24: offset median 0.21, max 0.56, > 0.5:  1/63; tolerance 0.61
+  L =  32: offset median 0.19, max 0.62, > 0.5:  7/63; tolerance 0.67
+  L =  64: offset median 0.31, max 0.78, > 0.5: 16/63; tolerance 0.80
+  L =  96: offset median 0.19, max 0.74, > 0.5: 12/63; tolerance 0.69
+  L = 128: offset median 0.35, max 1.00, > 0.5: 17/63; tolerance 0.85
+s3_chi: ../data/GaussianJ/q3_mu5_s3_n63_indep/chipeak_histograms.npz
+  L =  24: offset median 0.17, max 0.49, > 0.5:  0/63; tolerance 0.58
+  L =  32: offset median 0.19, max 0.60, > 0.5:  4/63; tolerance 0.70
+  L =  64: offset median 0.21, max 0.74, > 0.5:  8/63; tolerance 0.81
+  L =  96: offset median 0.13, max 0.62, > 0.5:  5/63; tolerance 0.68
+  L = 128: offset median 0.15, max 0.72, > 0.5:  9/63; tolerance 0.78
+s3_D: ../data/GaussianJ/q3_mu5_s3_n63_indep/Dpeak_histograms.npz
+  L =  24: offset median 0.15, max 0.47, > 0.5:  0/63; tolerance 0.55
+  L =  32: offset median 0.17, max 0.62, > 0.5:  7/63; tolerance 0.63
+  L =  64: offset median 0.21, max 0.76, > 0.5: 11/63; tolerance 0.78
+  L =  96: offset median 0.21, max 0.64, > 0.5:  8/63; tolerance 0.59
+  L = 128: offset median 0.31, max 0.72, > 0.5: 11/63; tolerance 0.73
+```

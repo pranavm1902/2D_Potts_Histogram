@@ -1,0 +1,5 @@
+../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_histograms.npz (C run), L = 64, realization 5 (seed 64005): beta0 = 0.208416, window +- 0.001523, tracked C peak at beta = 0.207402; n_iters = 2, converged = True
+../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_histograms.npz (C run), L = 64, realization 21 (seed 64021): beta0 = 0.210000, window +- 0.001527, tracked C peak at beta = 0.209030; n_iters = 1, converged = True
+../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_histograms.npz (C run), L = 128, realization 35 (seed 128035): beta0 = 0.211612, window +- 0.000708, tracked C peak at beta = 0.212320 (edge-flagged); n_iters = 5, converged = False
+../data/GaussianJ/q3_mu5_s3_n63_indep/Dpeak_histograms.npz (D run), L = 64, realization 46 (seed 64046): beta0 = 0.208589, window +- 0.001551, tracked D peak at beta = 0.207759; n_iters = 2, converged = True
+saved ../figures/GaussianJ/q3/gaussian_q3_mu5_s3_n63_indep_double_peaked_c.png
