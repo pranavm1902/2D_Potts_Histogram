@@ -1,0 +1,37 @@
+C peak diagnostics
+histograms = ../data/UniformJ/q3_J1_9_n63_indep/Cpeak_histograms.npz
+summary = ../data/UniformJ/q3_J1_9_n63_indep/Cpeak_summary.csv
+  q = 3, uniform random bonds on [1.0, 9.0]; realizations are independent draws
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak (avg of peaks); double-peaked P(E) at each realization's own peak; realizations at max_iters; edge-flagged peaks
+  L =  24: fluctuation fraction 0.1055; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  32: fluctuation fraction 0.1029; double-peaked 1/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+      double-peaked realization 25 (seed 32025): beta_peak = 0.210851
+  L =  64: fluctuation fraction 0.1016; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  96: fluctuation fraction 0.1046; double-peaked 3/63 (dip < 80%), 1/63 (dip < 50%); max_iters 0; edge-flagged 0
+      double-peaked realization 28 (seed 96028): beta_peak = 0.213351, strict
+      double-peaked realization 48 (seed 96048): beta_peak = 0.213183
+      double-peaked realization 49 (seed 96049): beta_peak = 0.213014
+  L = 128: fluctuation fraction 0.1091; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 1; edge-flagged 0
+
+chi peak diagnostics
+histograms = ../data/UniformJ/q3_J1_9_n63_indep/chipeak_histograms.npz
+summary = ../data/UniformJ/q3_J1_9_n63_indep/chipeak_summary.csv
+  q = 3, uniform random bonds on [1.0, 9.0]; realizations are independent draws
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak (avg of peaks); double-peaked P(E) at each realization's own peak; realizations at max_iters; edge-flagged peaks
+  L =  24: fluctuation fraction 0.1470; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  32: fluctuation fraction 0.1484; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  64: fluctuation fraction 0.1497; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  96: fluctuation fraction 0.1475; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L = 128: fluctuation fraction 0.1495; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+
+D peak diagnostics
+histograms = ../data/UniformJ/q3_J1_9_n63_indep/Dpeak_histograms.npz
+summary = ../data/UniformJ/q3_J1_9_n63_indep/Dpeak_summary.csv
+  q = 3, uniform random bonds on [1.0, 9.0]; realizations are independent draws
+per L: fluctuation fraction (<m^2>-<m>^2)/<m^2> at the peak (avg of peaks); double-peaked P(E) at each realization's own peak; realizations at max_iters; edge-flagged peaks
+  L =  24: fluctuation fraction 0.2037; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  32: fluctuation fraction 0.1981; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  64: fluctuation fraction 0.1978; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L =  96: fluctuation fraction 0.1931; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+  L = 128: fluctuation fraction 0.2005; double-peaked 0/63 (dip < 80%), 0/63 (dip < 50%); max_iters 0; edge-flagged 0
+

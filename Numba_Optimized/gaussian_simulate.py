@@ -5,7 +5,7 @@ import numba
 import numpy as np
 from Wolff2DHistogram import compute_histogram_bins
 from random_bond import converge_random_transition_temperature
-from tools import generate_gaussian_J, compute_gaussian_bins
+from tools import generate_continuous_J, describe_continuous_J, parse_distribution_args, compute_gaussian_bins
 from fss_simulate import L_array, n_therm, n_meas, meas_steps, max_iters
 
 '''
@@ -26,6 +26,9 @@ Each realization stops once its peak moves by less than the std of beta_peak ove
 realizations, or after max_iters iterations (then flagged as not converged).
 At most n_threads threads are used, never all cores.
 
+distribution=uniform draws uniform couplings on [J_min, J_max] instead (tools.generate_uniform_J, same
+seeding; give mu and sigma as '-').
+
 Bins: E_min as above, E_max = 0, delta_E (default 1.0). Energies are not multiples of delta_E, so
 the reweighting at bin centers is approximate (error controlled by delta_E/sigma_E).
 
@@ -43,7 +46,7 @@ D = d ln<m^2>/d beta (total energy). *_std is the std over realizations.
 Usage: python gaussian_simulate.py q mu sigma J_min J_max beta_seed out_path [method=C]
                                    [n_realizations=45] [n_threads=9] [base_seed=0]
                                    [delta_E=1.0] [L=24,32,64,96,128] [n_meas=10000] [meas_steps=1]
-                                   [realizations=permuted|independent]
+                                   [realizations=permuted|independent] [distribution=gaussian|uniform]
        method in {C, chi, D}; L defaults to L_array of fss_simulate.py
 '''
 
@@ -52,7 +55,7 @@ columns = "L, beta, beta_std, C, C_std, chi, chi_std, M2, M2_std, D, D_std"
 
 
 def make_header(q, mu, sigma, J_min, J_max, L_values, beta_0, method, n_realizations, n_threads,
-                base_seed, delta_E, mean_J, mode):
+                base_seed, delta_E, mean_J, mode, distribution = "gaussian", std_J = None):
     if mode == "permuted":
         model = "realizations are permutations of one base set per L"
         couplings = f"sample mean J of the base set per L = {mean_J}"
@@ -64,10 +67,11 @@ def make_header(q, mu, sigma, J_min, J_max, L_values, beta_0, method, n_realizat
         seeds = f"realization r drawn with seed {base_seed} + 1000*L + r"
         bins = "min_E = -max_r sum(J_r)"
     return "\n".join([
-        f"q = {q}, Gaussian random bonds N({mu}, {sigma}^2) truncated to [{J_min}, {J_max}] (redrawn); {model}",
+        f"q = {q}, {describe_continuous_J(distribution, mu, sigma, J_min, J_max)}; {model}",
         "periodic L x L square lattice",
         f"L_array = {list(L_values)}",
         couplings,
+        f"sample std J (same bonds as the mean) per L = {std_J}",
         f"n_realizations = {n_realizations}, workers per realization = 1 ({n_threads} threads), {seeds}",
         f"n_therm = {n_therm}, n_meas = {n_meas}, meas_steps = {meas_steps}, max_iters = {max_iters}, method = {method}",
         "stopping: per realization, |delta beta_peak| <= std of beta_peak over all realizations (random_bond.py)",
@@ -84,10 +88,11 @@ def make_header(q, mu, sigma, J_min, J_max, L_values, beta_0, method, n_realizat
 
 if __name__ == "__main__":
     q = int(sys.argv[1])
-    mu, sigma, J_min, J_max = (float(x) for x in sys.argv[2:6])
     beta_0 = float(sys.argv[6])
     out_path = sys.argv[7]
     options = dict(arg.split("=", 1) for arg in sys.argv[8:])
+    distribution = options.pop("distribution", "gaussian")
+    mu, sigma, J_min, J_max = parse_distribution_args(distribution, sys.argv[2:6])
     method = options.pop("method", "C")
     n_realizations = int(options.pop("n_realizations", 45))
     n_threads = int(options.pop("n_threads", max_threads))
@@ -116,17 +121,20 @@ if __name__ == "__main__":
     results_array[:, 0] = L_values
     histograms = {}
     mean_J = {}
+    std_J = {}
 
     for idx, L in enumerate(L_values):
         seeds = base_seed + 1000*L + np.arange(n_realizations)
         if mode == "permuted":
-            J_realizations = np.array([generate_gaussian_J(L, mu, sigma, J_min, J_max, r, int(seeds[0]))
+            J_realizations = np.array([generate_continuous_J(distribution, L, mu, sigma, J_min, J_max, r, int(seeds[0]))
                                        for r in range(n_realizations)])
             mean_J[L] = float(J_realizations[0].mean())
+            std_J[L] = float(J_realizations[0].std())
         else:
-            J_realizations = np.array([generate_gaussian_J(L, mu, sigma, J_min, J_max, 0, int(s))
+            J_realizations = np.array([generate_continuous_J(distribution, L, mu, sigma, J_min, J_max, 0, int(s))
                                        for s in seeds])
             mean_J[L] = float(J_realizations.mean())
+            std_J[L] = float(J_realizations.std())
         central_energies = compute_histogram_bins(*compute_gaussian_bins(
             J_realizations, delta_E, shared_multiset = (mode == "permuted")))[1]
 
@@ -153,7 +161,7 @@ if __name__ == "__main__":
               f"not converged: {int(np.sum(~converged))}", flush = True)
 
     header = make_header(q, mu, sigma, J_min, J_max, L_values, beta_0, method, n_realizations,
-                         n_threads, base_seed, delta_E, mean_J, mode)
+                         n_threads, base_seed, delta_E, mean_J, mode, distribution, std_J)
     np.savetxt(out_path, results_array, delimiter = ",", header = header)
     np.savez_compressed(hist_path, header = header, **histograms)
     print(f"saved {out_path}\nsaved {hist_path}")
