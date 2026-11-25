@@ -1,0 +1,27 @@
+q = 3, uniform random bonds on [1.0, 9.0]; L = 128; n_realizations = 9 (9 threads)
+realizations as in gaussian_simulate.py, independent draws: realization r drawn with seed 0 + 1000*L + r (seeds [128000, 128001, 128002, 128003, 128004, 128005, 128006, 128007, 128008])
+double-peaked P(E): random_peak_diagnostics.double_peaked on the recorded energies (bins of width 1), dip < 80% / < 50%; crossings: sign changes of E - mean(E) smoothed over 2 tau_int(E)
+all realizations at beta = 0.213
+n_therm = 1000 (adaptive), then n_meas = 10000 lattice sweeps (fixed n_clusters), E and m^2 recorded every sweep
+tau in sweeps: tau_exp = first lag with rho < 1/e; tau_int = 1/2 + sum rho(t), window W >= 6 tau_int
+Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+command: python gaussian_autocorrelation.py 3 - - 1 9 0.213 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/uniform/autocorr_L128_m1e4.npz L=128 realizations=independent distribution=uniform
+generated 2026-11-25
+ r  seed       beta   n_clusters  mean J  std J   tau_exp(E)  tau_int(E)   tau_exp(m2)  tau_int(m2)  double(80/50)  crossings
+ 0  128000  0.213000           7  5.007  2.314       10.31       10.33         2.84         4.06    no /no           266
+ 1  128001  0.213000          11  4.985  2.305        9.23       10.70         1.18         2.14    no /no           258
+ 2  128002  0.213000          11  4.994  2.305        7.08        8.08         1.03         1.95    no /no           357
+ 3  128003  0.213000          17  4.981  2.318        7.63        7.33         0.77         1.03    no /no           372
+ 4  128004  0.213000           9  4.999  2.316        8.99        9.65         1.55         2.83    no /no           295
+ 5  128005  0.213000          11  4.992  2.308        7.09        7.73         1.40         2.26    no /no           359
+ 6  128006  0.213000          11  4.983  2.313        7.82        9.83         0.98         2.14    no /no           303
+ 7  128007  0.213000           5  5.006  2.303       13.55       17.09         3.98         6.80    no /no           182
+ 8  128008  0.213000          15  4.983  2.325        7.42        7.96         0.86         1.45    no /no           360
+double-peaked P(E): 0/9 (dip < 80%), 0/9 (dip < 50%)
+tau_exp(E): mean 8.79, min 7.08, max 13.55 sweeps
+tau_int(E): mean 9.86, min 7.33, max 17.09 sweeps
+tau_exp(M2): mean 1.62, min 0.77, max 3.98 sweeps
+tau_int(M2): mean 2.74, min 1.03, max 6.80 sweeps
+independent measurements in N = 10000 sweeps, N/(2 tau_int) with the largest tau_int: 293
+independent measurements in N = 100000 sweeps, N/(2 tau_int) with the largest tau_int: 2925
+saved /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/uniform/autocorr_L128_m1e4.npz

@@ -74,6 +74,11 @@ C, chi, D).
       and double-peak checks at L = 96, 128, C/chi/D runs (63 independent realizations, 1e4 sweeps), fits,
       double-peak diagnostics at each realization's own peak, flagged-realization figure, peak-offset table.
       Kept as is (user): peaks sit further out in the window than at sigma = 1 (peak_offsets.txt).
+- [x] sigma = 5 on [1, 9]: coarse scan only (`GaussianJ/q3_mu5_s5/`); effective std 2.21, barely above
+      sigma = 3, so replaced by the uniform limit (user).
+- [x] Uniform random bonds on [1, 9] (`UniformJ/q3_J1_9_n63_indep/`, std 2.31): seed scans (seed 0.213),
+      autocorrelation at L = 96, 128, C/chi/D runs (63 independent, 1e4 sweeps), fits, diagnostics,
+      peak offsets, figure (`figures/UniformRandomJ/q3/`).
 
 Original plan: continuous disorder for one q (q = 5): J_ij drawn from a Gaussian truncated to J > 0. If the
 random fixed point is universal, the exponents should match the bimodal r = 5 results.

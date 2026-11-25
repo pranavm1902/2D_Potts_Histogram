@@ -125,6 +125,59 @@ def generate_gaussian_J(L: int, mu: float, sigma: float, J_min: float, J_max: fl
     return bonds.reshape((2, L, L))
 
 
+def generate_uniform_J(L: int, J_min: float, J_max: float,
+                       realization: int, base_seed: int) -> npt.NDArray[np.float64]:
+    '''Returns one quenched disorder realization of the coupling matrix J_coupling[2, L, L] for
+    the uniform distribution on [J_min, J_max] (the sigma -> infinity limit of generate_gaussian_J
+    with the same cut-offs). Same seeding as generate_gaussian_J: the base set (2L^2 values) is drawn
+    with seed base_seed; realization = 0 is the base set, realization r > 0 a random permutation of
+    it with seed base_seed + r.'''
+
+    if J_min <= 0 or not J_min < J_max:
+        raise ValueError(f"expected 0 < J_min < J_max; got J_min = {J_min}, J_max = {J_max}")
+
+    bonds = np.random.default_rng(base_seed).uniform(J_min, J_max, 2*L*L)
+
+    if realization > 0:
+        bonds = np.random.default_rng(base_seed + realization).permutation(bonds)
+
+    return bonds.reshape((2, L, L))
+
+
+def generate_continuous_J(distribution: str, L: int, mu: float, sigma: float, J_min: float, J_max: float,
+                          realization: int, base_seed: int) -> npt.NDArray[np.float64]:
+    '''generate_gaussian_J (distribution = "gaussian") or generate_uniform_J (distribution =
+    "uniform"; mu and sigma unused).'''
+
+    if distribution == "gaussian":
+        return generate_gaussian_J(L, mu, sigma, J_min, J_max, realization, base_seed)
+    if distribution == "uniform":
+        return generate_uniform_J(L, J_min, J_max, realization, base_seed)
+    raise ValueError(f"unknown distribution {distribution}")
+
+
+def describe_continuous_J(distribution: str, mu: float, sigma: float, J_min: float, J_max: float) -> str:
+    '''One-line description of the coupling distribution, for file headers.'''
+
+    if distribution == "gaussian":
+        return f"Gaussian random bonds N({mu}, {sigma}^2) truncated to [{J_min}, {J_max}] (redrawn)"
+    if distribution == "uniform":
+        return f"uniform random bonds on [{J_min}, {J_max}]"
+    raise ValueError(f"unknown distribution {distribution}")
+
+
+def parse_distribution_args(distribution: str, args):
+    '''Parses the positional "mu sigma J_min J_max" of the Gaussian scripts. For distribution =
+    "uniform", mu and sigma must be given as "-" and are returned as nan.'''
+
+    mu, sigma, J_min, J_max = args
+    if distribution == "uniform":
+        if mu != "-" or sigma != "-":
+            raise ValueError("for distribution=uniform give mu and sigma as '-'")
+        return np.nan, np.nan, float(J_min), float(J_max)
+    return float(mu), float(sigma), float(J_min), float(J_max)
+
+
 def compute_gaussian_bins(J_realizations: npt.NDArray[np.float64], delta_E: float,
                           shared_multiset = True):
     '''Returns E_min, E_max and delta_E for a set of Gaussian coupling realizations

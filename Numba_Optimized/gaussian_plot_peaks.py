@@ -5,6 +5,7 @@ import matplotlib
 import matplotlib.pyplot as plt
 from fss_plot_peaks import series, exact_color, power_fit, shift_fit
 from fss_analysis import fit
+from tools import parse_distribution_args
 
 '''
 Figure of the disorder-averaged peak-tracking fits for the truncated-Gaussian random-bond Potts
@@ -29,7 +30,8 @@ Error bars: std/sqrt(n) over realizations (avgpk) or bootstrap (pkavg), as in th
 Normalizations: c = C/L^2 (C total), per-spin chi = L^2 * chi, D uses the total energy.
 
 Usage: python gaussian_plot_peaks.py q mu sigma J_min J_max out_png C=<summary.csv> chi=<summary.csv> D=<summary.csv>
-                                   [scheme=avgpk|pkavg] [Lmin=<L>]
+                                   [scheme=avgpk|pkavg] [Lmin=<L>] [distribution=gaussian|uniform]
+       distribution=uniform (uniform random bonds on [J_min, J_max]): give mu and sigma as '-'.
        Any non-empty subset of C, chi, D may be given; only those peaks are plotted.
 '''
 
@@ -52,9 +54,10 @@ def load_summary(path, scheme):
 
 if __name__ == "__main__":
     q = int(sys.argv[1])
-    mu, sigma, J_min, J_max = (float(x) for x in sys.argv[2:6])
     out_png = sys.argv[6]
     inputs = dict(arg.split("=", 1) for arg in sys.argv[7:])
+    distribution = inputs.pop("distribution", "gaussian")
+    mu, sigma, J_min, J_max = parse_distribution_args(distribution, sys.argv[2:6])
     scheme = inputs.pop("scheme", "avgpk")
     L_min = int(inputs.pop("Lmin", 32 if q > 2 else 0))
     if os.path.exists(out_png):
@@ -207,8 +210,9 @@ if __name__ == "__main__":
 , fontsize = 10)
 
     scheme_name = "average of realization peaks" if scheme == "avgpk" else "peak of realization-averaged curves"
-    fig.suptitle(rf"$q = {q}$ Gaussian random bonds $J \sim N({mu:g}, {sigma:g}^2)$ on $[{J_min:g}, {J_max:g}]$: "
-                 f"peak-tracking FSS ({scheme_name})")
+    model = (rf"Gaussian random bonds $J \sim N({mu:g}, {sigma:g}^2)$ on $[{J_min:g}, {J_max:g}]$"
+             if distribution == "gaussian" else rf"uniform random bonds $J \in [{J_min:g}, {J_max:g}]$")
+    fig.suptitle(rf"$q = {q}$ {model}: peak-tracking FSS ({scheme_name})")
     fig.tight_layout()
     fig.savefig(out_png, dpi = 200)
     print(f"saved {out_png}")

@@ -1,0 +1,60 @@
+== ../data/UniformJ/q3_J1_9_n63_indep/seed_peak_finding/seed_scan_L96_coarse_m1e4.csv
+   q = 3, uniform random bonds on [1.0, 9.0], realization 0
+   coupling sample std of this realization = np.float64(2.309754593057306)
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(5.025726324506645)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 10000, meas_steps = 1, 9 threads
+   27 betas in 0.211437 * (1 -+ 0.1), evenly spaced (np.linspace)
+   Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+   command: python gaussian_seed_scan.py 3 - - 1 9 96 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/uniform/seed_scan_L96_coarse_m1e4.csv center=0.211437 distribution=uniform
+   c peak at beta = np.float64(0.2130634384615385) (index 14); seed beta (2 d.p.) = 0.21
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-25
+   beta, e, m, c
+   grid maximum: beta = 0.213063, c = 5.1732 (index 14 of 27), grid spacing = 1.626e-03
+   quadratic fit, half-width 0.001: fewer than 5 points
+   quadratic fit, half-width 0.0008: fewer than 5 points
+   quadratic fit, half-width 0.0012: fewer than 5 points
+   quadratic fit, half-width 0.0015: fewer than 5 points
+   quadratic fit, half-width 0.002: fewer than 5 points
+
+== ../data/UniformJ/q3_J1_9_n63_indep/seed_peak_finding/seed_scan_L96_fine_m1e4.csv
+   q = 3, uniform random bonds on [1.0, 9.0], realization 0
+   coupling sample std of this realization = np.float64(2.309754593057306)
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(5.025726324506645)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 10000, meas_steps = 1, 9 threads
+   27 betas in 0.2130634384615385 * (1 -+ 0.01), evenly spaced (np.linspace)
+   Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+   command: python gaussian_seed_scan.py 3 - - 1 9 96 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/uniform/seed_scan_L96_fine_m1e4.csv center=0.2130634384615385 spread=0.01 distribution=uniform
+   c peak at beta = np.float64(0.21322733341420122) (index 14); seed beta (2 d.p.) = 0.21
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-25
+   beta, e, m, c
+   grid maximum: beta = 0.213227, c = 5.2155 (index 14 of 27), grid spacing = 1.639e-04
+   quadratic fit, half-width 0.001: beta_peak = 0.212938 +- 0.000213 (13 points, residual rms in c = 0.201)
+   quadratic fit, half-width 0.0008: beta_peak = 0.213143 +- 0.000082 (9 points, residual rms in c = 0.181)
+   quadratic fit, half-width 0.0012: beta_peak = 0.213007 +- 0.000139 (15 points, residual rms in c = 0.194)
+   quadratic fit, half-width 0.0015: beta_peak = 0.213139 +- 0.000074 (19 points, residual rms in c = 0.197)
+   quadratic fit, half-width 0.002: beta_peak = 0.213130 +- 0.000053 (25 points, residual rms in c = 0.186)
+   fitted beta_peak over half-widths: min 0.212938, max 0.213143
+
+== ../data/UniformJ/q3_J1_9_n63_indep/seed_peak_finding/seed_scan_L96_fine_m1e5.csv
+   q = 3, uniform random bonds on [1.0, 9.0], realization 0
+   coupling sample std of this realization = np.float64(2.309754593057306)
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(5.025726324506645)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 100000, meas_steps = 1, 9 threads
+   27 betas in 0.2130634384615385 * (1 -+ 0.01), evenly spaced (np.linspace)
+   Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+   command: python gaussian_seed_scan.py 3 - - 1 9 96 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/uniform/seed_scan_L96_fine_m1e5.csv center=0.2130634384615385 spread=0.01 n_meas=1e5 distribution=uniform
+   c peak at beta = np.float64(0.21322733341420122) (index 14); seed beta (2 d.p.) = 0.21
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-25
+   beta, e, m, c
+   grid maximum: beta = 0.213227, c = 4.8046 (index 14 of 27), grid spacing = 1.639e-04
+   quadratic fit, half-width 0.001: beta_peak = 0.213035 +- 0.000038 (13 points, residual rms in c = 0.059)
+   quadratic fit, half-width 0.0008: beta_peak = 0.213018 +- 0.000064 (9 points, residual rms in c = 0.055)
+   quadratic fit, half-width 0.0012: beta_peak = 0.213029 +- 0.000038 (15 points, residual rms in c = 0.066)
+   quadratic fit, half-width 0.0015: beta_peak = 0.213066 +- 0.000037 (19 points, residual rms in c = 0.085)
+   quadratic fit, half-width 0.002: beta_peak = 0.213076 +- 0.000029 (25 points, residual rms in c = 0.089)
+   fitted beta_peak over half-widths: min 0.213018, max 0.213076
+
+saved ../figures/UniformRandomJ/q3/uniform_q3_J1_9_seed_scan_L96.png

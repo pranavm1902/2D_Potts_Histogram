@@ -3,7 +3,7 @@ import sys
 import datetime
 import numba
 import numpy as np
-from tools import generate_gaussian_J
+from tools import generate_continuous_J, describe_continuous_J, parse_distribution_args
 from random_autocorrelation import record_time_series, autocorrelation, tau_exp, tau_int
 from random_peak_diagnostics import double_peaked
 
@@ -36,6 +36,7 @@ seeds, n_clusters, tau_exp and tau_int per realization, and `header`.
 Usage: python gaussian_autocorrelation.py q mu sigma J_min J_max beta out_npz [L=96]
                                           [n_realizations=9] [n_therm=1000] [n_meas=10000]
                                           [n_threads=9] [base_seed=0] [realizations=permuted|independent]
+                                          [distribution=gaussian|uniform]  (uniform: mu and sigma given as '-')
 '''
 
 max_threads = 9
@@ -43,10 +44,11 @@ max_threads = 9
 
 if __name__ == "__main__":
     q = int(sys.argv[1])
-    mu, sigma, J_min, J_max = (float(x) for x in sys.argv[2:6])
     beta = float(sys.argv[6])
     out_npz = sys.argv[7]
     options = dict(arg.split("=", 1) for arg in sys.argv[8:])
+    distribution = options.pop("distribution", "gaussian")
+    mu, sigma, J_min, J_max = parse_distribution_args(distribution, sys.argv[2:6])
     L = int(options.pop("L", 96))
     n_realizations = int(options.pop("n_realizations", 9))
     n_therm = int(float(options.pop("n_therm", 1000)))
@@ -65,10 +67,10 @@ if __name__ == "__main__":
 
     seeds = base_seed + 1000*L + np.arange(n_realizations)
     if mode == "permuted":
-        J_realizations = np.array([generate_gaussian_J(L, mu, sigma, J_min, J_max, r, int(seeds[0]))
+        J_realizations = np.array([generate_continuous_J(distribution, L, mu, sigma, J_min, J_max, r, int(seeds[0]))
                                    for r in range(n_realizations)])
     else:
-        J_realizations = np.array([generate_gaussian_J(L, mu, sigma, J_min, J_max, 0, int(s))
+        J_realizations = np.array([generate_continuous_J(distribution, L, mu, sigma, J_min, J_max, 0, int(s))
                                    for s in seeds])
     betas = np.full(n_realizations, beta)
 
@@ -93,7 +95,7 @@ if __name__ == "__main__":
         crossings[r] = int(np.sum(np.diff(np.sign(smooth)) != 0))
 
     header = "\n".join([
-        f"q = {q}, Gaussian random bonds N({mu}, {sigma}^2) truncated to [{J_min}, {J_max}] (redrawn); L = {L}; n_realizations = {n_realizations} ({n_threads} threads)",
+        f"q = {q}, {describe_continuous_J(distribution, mu, sigma, J_min, J_max)}; L = {L}; n_realizations = {n_realizations} ({n_threads} threads)",
         (f"realizations as in gaussian_simulate.py: base set seed {seeds[0]}, realization r = permutation with seed {base_seed} + 1000*L + r (seeds {seeds.tolist()}); mean J = {J_realizations[0].mean()!r}"
          if mode == "permuted" else
          f"realizations as in gaussian_simulate.py, independent draws: realization r drawn with seed {base_seed} + 1000*L + r (seeds {seeds.tolist()})"),
