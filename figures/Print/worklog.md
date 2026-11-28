@@ -192,3 +192,25 @@ The one difference is the peak-shift panel title only: ", 1/nu from D peak" was 
 and every other element match. Since the Print changes, the script's default output also differs
 in the in-figure table (value ± error instead of errors in the last digits); the plot panels are
 unchanged.
+
+### Exception: `q6_r2_n27_m1e5` (included although it fails the cut)
+
+User decision (2026-11-28), one time only: `q6_r2_n27_m1e5` is included in Print although it fails
+the reliability cut (49.1 independent measurements per realization at L = 128, from the selection
+output above; tau_int,max = 1019 sweeps). Treat its exponents with that in mind; the cut is
+unchanged for every other run.
+
+| figure (in `figures/Print/bimodal/`) | raw data (in `data/BimodalJ/`) | realizations, sweeps |
+|---|---|---|
+| `q6/bimodal_q6_r2_n27_m1e5_Cpeak_fss.svg`, `..._table.png` | `q6_r2_n27_m1e5/Cpeak_summary.csv` from `q6_r2_n27_m1e5/Cpeak_histograms.npz` | 27, n_meas = 1e5, meas_steps = 5 |
+
+```
+python random_plot_peaks.py 6 1 2 ../figures/Print/bimodal/q6/bimodal_q6_r2_n27_m1e5_Cpeak_fss.svg C=../data/BimodalJ/q6_r2_n27_m1e5/Cpeak_summary.csv table=../figures/Print/bimodal/q6/bimodal_q6_r2_n27_m1e5_Cpeak_fss_table.png
+```
+
+Provenance check, with `random_plot_peaks.py` as it was before the Print changes (commit
+`17c50f3`, run from the scratchpad with `PYTHONPATH=Numba_Optimized`). Output (verbatim):
+
+```
+q6_r2_n27_m1e5 (random_plot_peaks.py before the Print changes, no table=) vs figures/bimodal/q6/bimodal_q6_r2_n27_m1e5_Cpeak_fss.png: pixel-identical
+```
