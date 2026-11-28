@@ -21,7 +21,7 @@ Panels (one series per peak, all four observables read at that peak's beta(L)):
     <m^2> vs L         : power law L^(-2 beta/nu) over L >= Lmin
     D vs L             : power law L^(1/nu) over L >= Lmin
     T_peak vs L^(-1/nu): T_c + a L^(-1/nu), 1/nu fixed to the D-peak value, over L >= Lmin
-    fitted exponents vs exact (with table=<png>: written to that file instead, and the figure has
+    fitted exponents vs exact, as value ± fit standard error (with table=<png>: written to that file instead, and the figure has
                          only the five plot panels)
 Points excluded from the two-parameter fits (L < Lmin) are drawn hollow. Grey dashed lines show
 the exact slope, anchored at the largest L of the C-peak series.
@@ -29,7 +29,8 @@ the exact slope, anchored at the largest L of the C-peak series.
 Normalizations: c = C/L^2 (C total), per-spin chi = L^2 * chi, D uses the total energy.
 
 Usage: python fss_plot_peaks.py q out_png C=<npz> chi=<npz> D=<npz> [Lmin=<L>] [table=<png>]
-Neither png is overwritten if it exists.
+The figure format follows the extension of out_png (e.g. .svg for figures/Print); the table is
+always written as given (PNG). Neither file is overwritten if it exists.
 '''
 
 style = "/Users/pranav/Library/CloudStorage/OneDrive-Stanford/Personal/mplstylesheets/custom.mplstyle"
@@ -110,7 +111,7 @@ if __name__ == "__main__":
         grid = fig.add_gridspec(2, 6)
         slots = [grid[0, 0:2], grid[0, 2:4], grid[0, 4:6], grid[1, 1:3], grid[1, 3:5]]
         ax_list = {key: fig.add_subplot(slot) for key, slot in zip(["c", "chi", "M2", "D", "T"], slots)}
-        table_fig, table_ax = plt.subplots(figsize = (5.6, 3.6))
+        table_fig, table_ax = plt.subplots(figsize = (7.6, 3.6))
         ax_list["table"] = table_ax
     fitted = {p: {} for p in series}
 
@@ -211,17 +212,17 @@ if __name__ == "__main__":
                 v, e = 1/v, e/v**2
             elif scale:
                 v, e = v*scale, e*abs(scale)
-            cells.append(f"{v:.5f}({e*1e5:.0f})" if key == "T_c" else f"{v:.3f}({e*1e3:.0f})")
+            cells.append(f"{v:.5f} ± {e:.5f}" if key == "T_c" else f"{v:.3f} ± {e:.3f}")
         cell_text.append(cells)
     if q == 2:
         cell_text[0][0] = r"$b$ in $a + b\ln L$"
         cell_text[0][1] = f"{8/np.pi*np.log(1 + np.sqrt(2))**2/4:.4f}"
     table = ax.table(cellText = cell_text, colLabels = ["", "exact"] + [s[0] for s in series.values()],
-                     loc = "center", cellLoc = "center", colWidths = [0.2, 0.18, 0.21, 0.21, 0.21])
+                     loc = "center", cellLoc = "center", colWidths = [0.17, 0.14, 0.23, 0.23, 0.23])
     table.auto_set_font_size(False)
     table.set_fontsize(8.5)
     table.scale(1.05, 1.7)
-    ax.set_title(f"Fitted values (error in last digits)\nL ≥ {max(L_min, int(L_all.min()))}"
+    ax.set_title(f"Fitted values: value ± fit standard error\nL ≥ {max(L_min, int(L_all.min()))}"
                  + (r"; $\alpha/\nu$ (+$B$) uses all L" if q > 2 else ""), fontsize = 10)
 
     title = rf"$q = {q}$ peak-tracking finite-size scaling (uniform $J$, 8 workers per run)"

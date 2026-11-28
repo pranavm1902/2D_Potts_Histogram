@@ -116,6 +116,23 @@ Model: P(J) = 0.5 δ(J − J1) + 0.5 δ(J − J2), J1 = 1, J2 = r (an integer). 
 4. **Save and log:** save to `data/BimodalJ/q{q}_r{r}[_n{N}]/` with `fits.txt` (the script
    output, unedited), and include it verbatim in `data/worklog.md`.
 
+## Print figures (`figures/Print/`)
+
+Final figures for print. Rules:
+
+- **Layout:** mirrors `figures/` (by coupling distribution, then q, e.g. `figures/Print/UniformJ/q3/`).
+- **Reliable runs only:** a run is included only if it has more than 100 independent measurements
+  per worker at L = 128, n_meas/(2 τ_int,max). Compute it with `Numba_Optimized/print_selection.py`
+  (from the autocorrelation table), never by hand.
+- **Log:** every figure's raw data files, run settings and exact command go in
+  `figures/Print/worklog.md`, with script outputs included verbatim.
+- **Tables are separate:** the fitted-exponent table is not drawn in the figure. It is saved as its
+  own image (`fss_plot_peaks.py ... table=<png>`).
+- **Formats:** plots are saved as SVG. Tables are the only exception; PNG is fine for them.
+- **Table errors:** written as x ± σ_x (value ± fit standard error) by default, not as
+  errors in the last digits.
+- **New versions:** never overwrite a Print figure; save a new version (`_v2`, `_v3`, …) and log it.
+
 ## Physics and code conventions
 
 Match the existing code style: `@njit` functions, `'''` docstrings, `npt.NDArray` type hints.

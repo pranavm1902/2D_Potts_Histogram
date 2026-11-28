@@ -81,3 +81,23 @@ pixel for pixel (the provenance check above was run before it). Use the `_v2` fi
 ```
 python fss_plot_peaks.py 2 ../figures/Print/UniformJ/q2/q2_peak_tracking_fss_v2.png C=../data/ConstantJ/q2/run2_Cpeak_histograms.npz chi=../data/ConstantJ/q2/run2_chipeak_histograms.npz D=../data/ConstantJ/q2/run2_Dpeak_histograms.npz table=../figures/Print/UniformJ/q2/q2_peak_tracking_fss_v2_table.png
 ```
+
+### Print format: SVG plots, ± errors in tables (`_v3`)
+
+New rules for Print figures (also in CLAUDE.md): plots are saved as SVG (tables are the only
+exception, PNG), and table errors are written as value ± fit standard error. `fss_plot_peaks.py`
+now formats table cells as `x ± err` (3 d.p. for exponents, 5 d.p. for T_c; previously errors in
+the last digits) and writes the figure in the format given by the extension of out_png. Same fits
+and panels as `_v2` (q = 2 heat capacity on semi-log axes). Use the `_v3` files.
+
+| figure (in `figures/Print/UniformJ/`) | raw data (in `data/ConstantJ/`) | sweeps |
+|---|---|---|
+| `q2/q2_peak_tracking_fss_v3.svg`, `q2/q2_peak_tracking_fss_v3_table.png` | `q2/run2_Cpeak_histograms.npz`, `q2/run2_chipeak_histograms.npz`, `q2/run2_Dpeak_histograms.npz` | n_meas = 1e4, meas_steps = 1 |
+| `q3/q3_peak_tracking_fss_v3.svg`, `q3/q3_peak_tracking_fss_v3_table.png` | `q3/run2_Cpeak_histograms.npz`, `q3/run2_chipeak_histograms.npz`, `q3/run2_Dpeak_histograms.npz` | n_meas = 1e4, meas_steps = 1 |
+| `q4/q4_run3_peak_tracking_fss_v3.svg`, `q4/q4_run3_peak_tracking_fss_v3_table.png` | `q4/run3_Cpeak_histograms.npz`, `q4/run3_chipeak_histograms.npz`, `q4/run3_Dpeak_histograms.npz` | n_meas = 1e5, meas_steps = 5 |
+
+```
+python fss_plot_peaks.py 2 ../figures/Print/UniformJ/q2/q2_peak_tracking_fss_v3.svg C=../data/ConstantJ/q2/run2_Cpeak_histograms.npz chi=../data/ConstantJ/q2/run2_chipeak_histograms.npz D=../data/ConstantJ/q2/run2_Dpeak_histograms.npz table=../figures/Print/UniformJ/q2/q2_peak_tracking_fss_v3_table.png
+python fss_plot_peaks.py 3 ../figures/Print/UniformJ/q3/q3_peak_tracking_fss_v3.svg C=../data/ConstantJ/q3/run2_Cpeak_histograms.npz chi=../data/ConstantJ/q3/run2_chipeak_histograms.npz D=../data/ConstantJ/q3/run2_Dpeak_histograms.npz table=../figures/Print/UniformJ/q3/q3_peak_tracking_fss_v3_table.png
+python fss_plot_peaks.py 4 ../figures/Print/UniformJ/q4/q4_run3_peak_tracking_fss_v3.svg C=../data/ConstantJ/q4/run3_Cpeak_histograms.npz chi=../data/ConstantJ/q4/run3_chipeak_histograms.npz D=../data/ConstantJ/q4/run3_Dpeak_histograms.npz table=../figures/Print/UniformJ/q4/q4_run3_peak_tracking_fss_v3_table.png
+```
