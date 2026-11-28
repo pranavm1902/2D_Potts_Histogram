@@ -20,13 +20,15 @@ Panels (one series per peak, all four observables read at that peak's beta(L)):
     <m^2> vs L         : power law L^(-2 beta/nu) over L >= Lmin
     D vs L             : power law L^(1/nu) over L >= Lmin
     T_peak vs L^(-1/nu): T_c + a L^(-1/nu), 1/nu fixed to the D-peak value, over L >= Lmin
-    fitted exponents vs exact
+    fitted exponents vs exact (with table=<png>: written to that file instead, and the figure has
+                         only the five plot panels)
 Points excluded from the two-parameter fits (L < Lmin) are drawn hollow. Grey dashed lines show
 the exact slope, anchored at the largest L of the C-peak series.
 
 Normalizations: c = C/L^2 (C total), per-spin chi = L^2 * chi, D uses the total energy.
 
-Usage: python fss_plot_peaks.py q out_png C=<npz> chi=<npz> D=<npz> [Lmin=<L>]
+Usage: python fss_plot_peaks.py q out_png C=<npz> chi=<npz> D=<npz> [Lmin=<L>] [table=<png>]
+Neither png is overwritten if it exists.
 '''
 
 style = "/Users/pranav/Library/CloudStorage/OneDrive-Stanford/Personal/mplstylesheets/custom.mplstyle"
@@ -72,8 +74,10 @@ if __name__ == "__main__":
     out_png = sys.argv[2]
     inputs = dict(arg.split("=", 1) for arg in sys.argv[3:])
     L_min = int(inputs.pop("Lmin", 32 if q > 2 else 0))
-    if os.path.exists(out_png):
-        raise FileExistsError(f"{out_png} already exists; refusing to overwrite.")
+    table_png = inputs.pop("table", None)
+    for path in (out_png, table_png):
+        if path is not None and os.path.exists(path):
+            raise FileExistsError(f"{path} already exists; refusing to overwrite.")
 
     alpha_nu, gamma_nu, beta_nu = exact[q]
     T_c_exact = 1/np.log(1 + np.sqrt(q))
@@ -96,8 +100,17 @@ if __name__ == "__main__":
               "D": (lambda L, m: m["D"], lambda L, e: e["D"], 1/nu_exact[q],
                     r"$D = d\ln\langle m^2\rangle/d\beta$", r"$1/\nu$")}
 
-    fig, axes = plt.subplots(2, 3, figsize = (15, 9))
-    ax_list = dict(zip(["c", "chi", "M2", "D", "T", "table"], axes.ravel()))
+    if table_png is None:
+        fig, axes = plt.subplots(2, 3, figsize = (15, 9))
+        ax_list = dict(zip(["c", "chi", "M2", "D", "T", "table"], axes.ravel()))
+    else:
+        # five panels: three on top, two centred below; the table goes to its own figure
+        fig = plt.figure(figsize = (15, 9))
+        grid = fig.add_gridspec(2, 6)
+        slots = [grid[0, 0:2], grid[0, 2:4], grid[0, 4:6], grid[1, 1:3], grid[1, 3:5]]
+        ax_list = {key: fig.add_subplot(slot) for key, slot in zip(["c", "chi", "M2", "D", "T"], slots)}
+        table_fig, table_ax = plt.subplots(figsize = (5.6, 3.6))
+        ax_list["table"] = table_ax
     fitted = {p: {} for p in series}
 
     L_all = data["Cpk"][0]
@@ -206,7 +219,13 @@ if __name__ == "__main__":
     ax.set_title(f"Fitted values (error in last digits)\nL ≥ {max(L_min, int(L_all.min()))}"
                  + (r"; $\alpha/\nu$ (+$B$) uses all L" if q > 2 else ""), fontsize = 10)
 
-    fig.suptitle(rf"$q = {q}$ peak-tracking finite-size scaling (uniform $J$, 8 workers per run)")
+    title = rf"$q = {q}$ peak-tracking finite-size scaling (uniform $J$, 8 workers per run)"
+    fig.suptitle(title)
     fig.tight_layout()
     fig.savefig(out_png, dpi = 200)
     print(f"saved {out_png}")
+    if table_png is not None:
+        table_fig.suptitle(title, fontsize = 10)
+        table_fig.tight_layout()
+        table_fig.savefig(table_png, dpi = 200, bbox_inches = "tight")
+        print(f"saved {table_png}")

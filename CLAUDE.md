@@ -124,6 +124,7 @@ Keep the physics conventions below consistent across all new code.
 - **Units:** k_B = 1, energies in units of J, so T is in units of J. Work in terms of β = 1/T.
 - **Hamiltonian:** H = −Σ_⟨ij⟩ J_ij δ(s_i, s_j), zero field, spins s ∈ {1, …, q}, periodic L×L
   square lattice, N = L².
+  - E in the code is this physical (negative) energy, weighted by e^(−βE), so D = d ln⟨m²⟩/dβ = ⟨E⟩ − ⟨m²E⟩/⟨m²⟩ > 0. Papers that use the bond sum E′ = −E with weight e^(+KE′) (probably the source of the overall minus sign in Chen et al. 1995) write the same D as ⟨m²E′⟩/⟨m²⟩ − ⟨E′⟩.
 - **Couplings:** `J[2, L, L]` uses layer 0 for the bond (a,b)–(a+1,b) and layer 1 for the bond
   (a,b)–(a,b+1). Every J_ij > 0 (ferromagnetic). J may be random.
 - **Wolff bond probability:** p = 1 − exp(−β J_ij).
