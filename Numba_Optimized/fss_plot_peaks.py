@@ -14,7 +14,8 @@ fss_histogram_analysis.py: each peak from its own run, edge-flagged workers drop
 std/sqrt(unflagged workers).
 
 Panels (one series per peak, all four observables read at that peak's beta(L)):
-    c = C/L^2 vs L     : q = 2: a + b ln L over L >= Lmin (alpha = 0; b vs the exact Onsager slope)
+    c = C/L^2 vs L     : q = 2: a + b ln L over L >= Lmin (alpha = 0; b vs the exact Onsager slope),
+                         on semi-log axes (linear c, log L) so the fit is a straight line
                          q > 2: power law over L >= Lmin (solid) and A L^(alpha/nu) + B over all L (dotted)
     L^2 chi vs L       : power law L^(gamma/nu) over L >= Lmin
     <m^2> vs L         : power law L^(-2 beta/nu) over L >= Lmin
@@ -148,13 +149,17 @@ if __name__ == "__main__":
         else:
             ax.plot(L_line, y_anchor*(L_line/L_c[-1])**x_exact, color = exact_color, ls = "--", lw = 1.2,
                     label = f"exact {xname} = {x_exact:.3f}")
+        # q = 2 heat capacity: linear y (semi-log), where a + b ln L is a straight line
+        semilog = key == "c" and q == 2
         ax.set_xscale("log")
-        ax.set_yscale("log")
+        if not semilog:
+            ax.set_yscale("log")
         ax.set_xticks(L_all)
-        for axis in (ax.xaxis, ax.yaxis):
+        for axis in (ax.xaxis,) if semilog else (ax.xaxis, ax.yaxis):
             axis.set_major_formatter(matplotlib.ticker.ScalarFormatter())
             axis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-        ax.yaxis.set_major_locator(matplotlib.ticker.LogLocator(subs = (1.0, 2.0, 5.0)))
+        if not semilog:
+            ax.yaxis.set_major_locator(matplotlib.ticker.LogLocator(subs = (1.0, 2.0, 5.0)))
         ax.ticklabel_format(axis = "y", style = "plain")
         ax.set_xlabel(r"$L$")
         ax.set_ylabel(ylabel)

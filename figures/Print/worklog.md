@@ -64,3 +64,20 @@ q2_run2 (regenerated, no table= option) vs ../figures/UniformJ/q2/q2_peak_tracki
 q3_run2 (regenerated, no table= option) vs ../figures/UniformJ/q3/q3_peak_tracking_fss.png: pixel-identical
 q4_run3 (regenerated, no table= option) vs ../figures/UniformJ/q4/q4_run3_peak_tracking_fss.png: pixel-identical
 ```
+
+### q = 2 heat-capacity panel on semi-log axes (`_v2`)
+
+`fss_plot_peaks.py` now draws the q = 2 heat-capacity panel with a linear c axis (log L axis), so
+the fit c = a + b ln L and the exact Onsager slope are straight lines; on the earlier log-log axes
+they curved. Only that panel changed; the fits, the other panels and q > 2 are unchanged (the
+`_v2_table.png` is pixel-identical to `q2_peak_tracking_fss_table.png`). Since this change, the
+default output for q = 2 no longer reproduces `figures/UniformJ/q2/q2_peak_tracking_fss_v2.png`
+pixel for pixel (the provenance check above was run before it). Use the `_v2` files for q = 2.
+
+| figure (in `figures/Print/UniformJ/`) | raw data (in `data/ConstantJ/`) | sweeps |
+|---|---|---|
+| `q2/q2_peak_tracking_fss_v2.png`, `q2/q2_peak_tracking_fss_v2_table.png` | `q2/run2_Cpeak_histograms.npz`, `q2/run2_chipeak_histograms.npz`, `q2/run2_Dpeak_histograms.npz` | n_meas = 1e4, meas_steps = 1 |
+
+```
+python fss_plot_peaks.py 2 ../figures/Print/UniformJ/q2/q2_peak_tracking_fss_v2.png C=../data/ConstantJ/q2/run2_Cpeak_histograms.npz chi=../data/ConstantJ/q2/run2_chipeak_histograms.npz D=../data/ConstantJ/q2/run2_Dpeak_histograms.npz table=../figures/Print/UniformJ/q2/q2_peak_tracking_fss_v2_table.png
+```
