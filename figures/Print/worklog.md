@@ -101,3 +101,94 @@ python fss_plot_peaks.py 2 ../figures/Print/UniformJ/q2/q2_peak_tracking_fss_v3.
 python fss_plot_peaks.py 3 ../figures/Print/UniformJ/q3/q3_peak_tracking_fss_v3.svg C=../data/ConstantJ/q3/run2_Cpeak_histograms.npz chi=../data/ConstantJ/q3/run2_chipeak_histograms.npz D=../data/ConstantJ/q3/run2_Dpeak_histograms.npz table=../figures/Print/UniformJ/q3/q3_peak_tracking_fss_v3_table.png
 python fss_plot_peaks.py 4 ../figures/Print/UniformJ/q4/q4_run3_peak_tracking_fss_v3.svg C=../data/ConstantJ/q4/run3_Cpeak_histograms.npz chi=../data/ConstantJ/q4/run3_chipeak_histograms.npz D=../data/ConstantJ/q4/run3_Dpeak_histograms.npz table=../figures/Print/UniformJ/q4/q4_run3_peak_tracking_fss_v3_table.png
 ```
+
+## Bimodal J (J1 = 1, J2 = r), peak-tracking FSS
+
+### Selection
+
+Same cut as for uniform J, per realization (one worker per realization): independent measurements
+at L = 128 = n_meas/(2 tau_int,max), with tau_int,max the largest tau_int over the 9 realizations of
+the run's L = 128 autocorrelation check (`data/BimodalJ/autocorrelation_L128/`, from
+`random_autocorrelation.py`) and over E and m^2. For q = 5, 6 the 1e5-sweep autocorrelation runs are
+used (they resolve the long tau better than the 1e4 ones). Output (verbatim):
+
+```
+$ python print_selection.py ../data/ConstantJ/autocorrelation_L128/tau_table.csv 3:BimodalJ/q3_r2:../data/BimodalJ/q3_r2/Cpeak.csv:../data/BimodalJ/autocorrelation_L128/q3_r2_m1e4.npz 3:BimodalJ/q3_r2_n45:../data/BimodalJ/q3_r2_n45/Cpeak.csv:../data/BimodalJ/autocorrelation_L128/q3_r2_m1e4.npz 3:BimodalJ/q3_r2_n27_m1e5:../data/BimodalJ/q3_r2_n27_m1e5/Cpeak.csv:../data/BimodalJ/autocorrelation_L128/q3_r2_m1e4.npz 3:BimodalJ/q3_r5_n45:../data/BimodalJ/q3_r5_n45/Cpeak.csv:../data/BimodalJ/autocorrelation_L128/q3_r5_m1e4.npz 5:BimodalJ/q5_r2_n45:../data/BimodalJ/q5_r2_n45/Cpeak.csv:../data/BimodalJ/autocorrelation_L128/q5_r2_m1e5.npz 5:BimodalJ/q5_r2_n27_m1e5:../data/BimodalJ/q5_r2_n27_m1e5/Cpeak.csv:../data/BimodalJ/autocorrelation_L128/q5_r2_m1e5.npz 5:BimodalJ/q5_r5_n45:../data/BimodalJ/q5_r5_n45/Cpeak.csv:../data/BimodalJ/autocorrelation_L128/q5_r5_m1e5.npz 5:BimodalJ/q5_r5_n18_m1e5:../data/BimodalJ/q5_r5_n18_m1e5/Cpeak.csv:../data/BimodalJ/autocorrelation_L128/q5_r5_m1e5.npz 5:BimodalJ/q5_r5_n27_m1e5:../data/BimodalJ/q5_r5_n27_m1e5/Cpeak.csv:../data/BimodalJ/autocorrelation_L128/q5_r5_m1e5.npz 6:BimodalJ/q6_r2_n27_m1e5:../data/BimodalJ/q6_r2_n27_m1e5/Cpeak.csv:../data/BimodalJ/autocorrelation_L128/q6_r2_m1e5.npz 6:BimodalJ/q6_r5_n18_m1e5:../data/BimodalJ/q6_r5_n18_m1e5/Cpeak.csv:../data/BimodalJ/autocorrelation_L128/q6_r5_m1e5.npz 6:BimodalJ/q6_r5_n27_m1e5:../data/BimodalJ/q6_r5_n27_m1e5/Cpeak.csv:../data/BimodalJ/autocorrelation_L128/q6_r5_m1e5.npz
+tau table: ../data/ConstantJ/autocorrelation_L128/tau_table.csv
+criterion: independent measurements per worker at L = 128 > 100
+ q  run                                   n_meas  meas_steps  tau_int,max(L=128)  independent/worker  included  tau source
+ 3  BimodalJ/q3_r2                         10000           1               24.30               205.7  yes       ../data/BimodalJ/autocorrelation_L128/q3_r2_m1e4.npz
+ 3  BimodalJ/q3_r2_n45                     10000           1               24.30               205.7  yes       ../data/BimodalJ/autocorrelation_L128/q3_r2_m1e4.npz
+ 3  BimodalJ/q3_r2_n27_m1e5               100000           5               24.30              2057.4  yes       ../data/BimodalJ/autocorrelation_L128/q3_r2_m1e4.npz
+ 3  BimodalJ/q3_r5_n45                     10000           1               13.57               368.5  yes       ../data/BimodalJ/autocorrelation_L128/q3_r5_m1e4.npz
+ 5  BimodalJ/q5_r2_n45                     10000           1              282.41                17.7  no        ../data/BimodalJ/autocorrelation_L128/q5_r2_m1e5.npz
+ 5  BimodalJ/q5_r2_n27_m1e5               100000           5              282.41               177.0  yes       ../data/BimodalJ/autocorrelation_L128/q5_r2_m1e5.npz
+ 5  BimodalJ/q5_r5_n45                     10000           1               37.92               131.9  yes       ../data/BimodalJ/autocorrelation_L128/q5_r5_m1e5.npz
+ 5  BimodalJ/q5_r5_n18_m1e5               100000           5               37.92              1318.5  yes       ../data/BimodalJ/autocorrelation_L128/q5_r5_m1e5.npz
+ 5  BimodalJ/q5_r5_n27_m1e5               100000           5               37.92              1318.5  yes       ../data/BimodalJ/autocorrelation_L128/q5_r5_m1e5.npz
+ 6  BimodalJ/q6_r2_n27_m1e5               100000           5             1019.19                49.1  no        ../data/BimodalJ/autocorrelation_L128/q6_r2_m1e5.npz
+ 6  BimodalJ/q6_r5_n18_m1e5               100000           5               78.13               640.0  yes       ../data/BimodalJ/autocorrelation_L128/q6_r5_m1e5.npz
+ 6  BimodalJ/q6_r5_n27_m1e5               100000           5               78.13               640.0  yes       ../data/BimodalJ/autocorrelation_L128/q6_r5_m1e5.npz
+```
+
+Choices (user decisions, 2026-11-28):
+- **Excluded, no L = 128 autocorrelation data** (the cut cannot be applied): `q2_r2`, `q2_r2_n45`,
+  `q2_r5`, `q2_r5_n45`, `q8_r2_n20_m1e5`.
+- **Excluded by the cut:** `q5_r2_n45`, `q6_r2_n27_m1e5`.
+- **Included:** the best passing run per (q, r): the 45-realization C/chi/D run where it passes
+  (`q3_r2_n45`, `q3_r5_n45`, `q5_r5_n45`), otherwise the largest 1e5-sweep C-peak run
+  (`q5_r2_n27_m1e5`, `q6_r5_n27_m1e5`). Also the 1e5-sweep C-peak runs where a passing n45 run
+  exists (`q3_r2_n27_m1e5`, `q5_r5_n27_m1e5`), as a check at 10x the sweeps.
+- **Left out as superseded** (they pass the cut): `q3_r2` (15 realizations), `q5_r5_n18_m1e5`,
+  `q6_r5_n18_m1e5` (18 realizations; the n27 runs contain the same 18 couplings plus 9 more).
+
+### Figures
+
+Made by `Numba_Optimized/random_plot_peaks.py` with `table=` (average of realization peaks, error
+bars std/sqrt(n) over realizations, edge-flagged peaks dropped; Lmin = 32). Inputs are the
+`*_summary.csv` files that `random_fss_analysis.py` wrote from the run's `*_histograms.npz`; both
+are listed. Plots are SVG, tables PNG; table errors are value ± fit standard error.
+
+| figure (in `figures/Print/bimodal/`) | raw data (in `data/BimodalJ/`) | realizations, sweeps |
+|---|---|---|
+| `q3/bimodal_q3_r2_n45_peak_tracking_fss.svg`, `..._table.png` | `q3_r2_n45/{C,chi,D}peak_summary.csv` from `q3_r2_n45/{C,chi,D}peak_histograms.npz` | 45, n_meas = 1e4, meas_steps = 1 |
+| `q3/bimodal_q3_r2_n27_m1e5_Cpeak_fss.svg`, `..._table.png` | `q3_r2_n27_m1e5/Cpeak_summary.csv` from `q3_r2_n27_m1e5/Cpeak_histograms.npz` | 27, n_meas = 1e5, meas_steps = 5 |
+| `q3/bimodal_q3_r5_n45_peak_tracking_fss.svg`, `..._table.png` | `q3_r5_n45/{C,chi,D}peak_summary.csv` from `q3_r5_n45/{C,chi,D}peak_histograms.npz` | 45, n_meas = 1e4, meas_steps = 1 |
+| `q5/bimodal_q5_r2_n27_m1e5_Cpeak_fss.svg`, `..._table.png` | `q5_r2_n27_m1e5/Cpeak_summary.csv` from `q5_r2_n27_m1e5/Cpeak_histograms.npz` | 27, n_meas = 1e5, meas_steps = 5 |
+| `q5/bimodal_q5_r5_n45_peak_tracking_fss.svg`, `..._table.png` | `q5_r5_n45/{C,chi,D}peak_summary.csv` from `q5_r5_n45/{C,chi,D}peak_histograms.npz` | 45, n_meas = 1e4, meas_steps = 1 |
+| `q5/bimodal_q5_r5_n27_m1e5_Cpeak_fss.svg`, `..._table.png` | `q5_r5_n27_m1e5/Cpeak_summary.csv` from `q5_r5_n27_m1e5/Cpeak_histograms.npz` | 27, n_meas = 1e5, meas_steps = 5 |
+| `q6/bimodal_q6_r5_n27_m1e5_Cpeak_fss.svg`, `..._table.png` | `q6_r5_n27_m1e5/Cpeak_summary.csv` from `q6_r5_n27_m1e5/Cpeak_histograms.npz` | 27, n_meas = 1e5, meas_steps = 5 |
+
+The C-peak-only figures have no chi or D series; their peak shift uses 1/nu from D at the C peak.
+
+Commands:
+
+```
+python random_plot_peaks.py 3 1 2 ../figures/Print/bimodal/q3/bimodal_q3_r2_n45_peak_tracking_fss.svg C=../data/BimodalJ/q3_r2_n45/Cpeak_summary.csv chi=../data/BimodalJ/q3_r2_n45/chipeak_summary.csv D=../data/BimodalJ/q3_r2_n45/Dpeak_summary.csv table=../figures/Print/bimodal/q3/bimodal_q3_r2_n45_peak_tracking_fss_table.png
+python random_plot_peaks.py 3 1 2 ../figures/Print/bimodal/q3/bimodal_q3_r2_n27_m1e5_Cpeak_fss.svg C=../data/BimodalJ/q3_r2_n27_m1e5/Cpeak_summary.csv table=../figures/Print/bimodal/q3/bimodal_q3_r2_n27_m1e5_Cpeak_fss_table.png
+python random_plot_peaks.py 3 1 5 ../figures/Print/bimodal/q3/bimodal_q3_r5_n45_peak_tracking_fss.svg C=../data/BimodalJ/q3_r5_n45/Cpeak_summary.csv chi=../data/BimodalJ/q3_r5_n45/chipeak_summary.csv D=../data/BimodalJ/q3_r5_n45/Dpeak_summary.csv table=../figures/Print/bimodal/q3/bimodal_q3_r5_n45_peak_tracking_fss_table.png
+python random_plot_peaks.py 5 1 2 ../figures/Print/bimodal/q5/bimodal_q5_r2_n27_m1e5_Cpeak_fss.svg C=../data/BimodalJ/q5_r2_n27_m1e5/Cpeak_summary.csv table=../figures/Print/bimodal/q5/bimodal_q5_r2_n27_m1e5_Cpeak_fss_table.png
+python random_plot_peaks.py 5 1 5 ../figures/Print/bimodal/q5/bimodal_q5_r5_n45_peak_tracking_fss.svg C=../data/BimodalJ/q5_r5_n45/Cpeak_summary.csv chi=../data/BimodalJ/q5_r5_n45/chipeak_summary.csv D=../data/BimodalJ/q5_r5_n45/Dpeak_summary.csv table=../figures/Print/bimodal/q5/bimodal_q5_r5_n45_peak_tracking_fss_table.png
+python random_plot_peaks.py 5 1 5 ../figures/Print/bimodal/q5/bimodal_q5_r5_n27_m1e5_Cpeak_fss.svg C=../data/BimodalJ/q5_r5_n27_m1e5/Cpeak_summary.csv table=../figures/Print/bimodal/q5/bimodal_q5_r5_n27_m1e5_Cpeak_fss_table.png
+python random_plot_peaks.py 6 1 5 ../figures/Print/bimodal/q6/bimodal_q6_r5_n27_m1e5_Cpeak_fss.svg C=../data/BimodalJ/q6_r5_n27_m1e5/Cpeak_summary.csv table=../figures/Print/bimodal/q6/bimodal_q6_r5_n27_m1e5_Cpeak_fss_table.png
+```
+
+Provenance check: the same commands without `table=`, run before the Print changes to
+`random_plot_peaks.py` and written to the scratchpad as PNG, against the earlier figures in
+`figures/bimodal/`. Output (verbatim):
+
+```
+q3_r2_n45 vs figures/bimodal/q3/bimodal_q3_r2_n45_peak_tracking_fss.png: DIFFERENT (0.1056% of pixels)
+q3_r2_n27_m1e5 vs figures/bimodal/q3/bimodal_q3_r2_n27_m1e5_Cpeak_fss.png: pixel-identical
+q3_r5_n45 vs figures/bimodal/q3/bimodal_q3_r5_n45_peak_tracking_fss.png: pixel-identical
+q5_r2_n27_m1e5 vs figures/bimodal/q5/bimodal_q5_r2_n27_m1e5_Cpeak_fss.png: pixel-identical
+q5_r5_n45 vs figures/bimodal/q5/bimodal_q5_r5_n45_peak_tracking_fss.png: pixel-identical
+q5_r5_n27_m1e5 vs figures/bimodal/q5/bimodal_q5_r5_n27_m1e5_Cpeak_fss.png: pixel-identical
+q6_r5_n27_m1e5 vs figures/bimodal/q6/bimodal_q6_r5_n27_m1e5_Cpeak_fss.png: pixel-identical
+```
+
+The one difference is the peak-shift panel title only: ", 1/nu from D peak" was added to the script
+(`c350268`) after `bimodal_q3_r2_n45_peak_tracking_fss.png` was committed (`8fffa18`); data, fits
+and every other element match. Since the Print changes, the script's default output also differs
+in the in-figure table (value ± error instead of errors in the last digits); the plot panels are
+unchanged.

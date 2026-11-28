@@ -21,13 +21,16 @@ Panels (one series per peak, all observables at that peak's beta(L)):
     L^2 chi, <m^2>, D : power laws over L >= Lmin, with the 2D Ising slope for reference (grey)
     T_peak vs L^(-1/nu): T_c + a L^(-1/nu), 1/nu fixed to the D-peak value (or, without a D-peak
                          run, to D at the first given peak), vs the exact self-dual T_c
-    fitted values vs 2D Ising
+    fitted values vs 2D Ising, as value ± fit standard error (with table=<png>: written to that file
+                         instead, and the figure has only the five plot panels)
 Error bars: std/sqrt(n) over realizations (avgpk) or bootstrap (pkavg), as in the summaries.
 Normalizations: c = C/L^2 (C total), per-spin chi = L^2 * chi, D uses the total energy.
 
 Usage: python random_plot_peaks.py q J1 J2 out_png C=<summary.csv> chi=<summary.csv> D=<summary.csv>
-                                   [scheme=avgpk|pkavg] [Lmin=<L>]
+                                   [scheme=avgpk|pkavg] [Lmin=<L>] [table=<png>]
        Any non-empty subset of C, chi, D may be given; only those peaks are plotted.
+       The figure format follows the extension of out_png (e.g. .svg for figures/Print); the table
+       is written as given (PNG). Neither file is overwritten if it exists.
 '''
 
 observables = ["beta", "C", "chi", "M2", "D"]
@@ -50,8 +53,10 @@ if __name__ == "__main__":
     inputs = dict(arg.split("=", 1) for arg in sys.argv[5:])
     scheme = inputs.pop("scheme", "avgpk")
     L_min = int(inputs.pop("Lmin", 32 if q > 2 else 0))
-    if os.path.exists(out_png):
-        raise FileExistsError(f"{out_png} already exists; refusing to overwrite.")
+    table_png = inputs.pop("table", None)
+    for path in (out_png, table_png):
+        if path is not None and os.path.exists(path):
+            raise FileExistsError(f"{path} already exists; refusing to overwrite.")
     T_c_exact = 1/bimodal_beta_c(q, J1, J2)
 
     data = {}
@@ -65,8 +70,17 @@ if __name__ == "__main__":
     L_all = data[first][0]
     L_line = np.geomspace(L_all.min()*0.9, L_all.max()*1.1, 100)
 
-    fig, axes = plt.subplots(2, 3, figsize = (15, 9))
-    ax_list = dict(zip(["c", "chi", "M2", "D", "T", "table"], axes.ravel()))
+    if table_png is None:
+        fig, axes = plt.subplots(2, 3, figsize = (15, 9))
+        ax_list = dict(zip(["c", "chi", "M2", "D", "T", "table"], axes.ravel()))
+    else:
+        # five panels: three on top, two centred below; the table goes to its own figure
+        fig = plt.figure(figsize = (15, 9))
+        grid = fig.add_gridspec(2, 6)
+        slots = [grid[0, 0:2], grid[0, 2:4], grid[0, 4:6], grid[1, 1:3], grid[1, 3:5]]
+        ax_list = {key: fig.add_subplot(slot) for key, slot in zip(["c", "chi", "M2", "D", "T"], slots)}
+        table_fig, table_ax = plt.subplots(figsize = (2.8 + 1.6*len(active), 3.6))
+        ax_list["table"] = table_ax
     fitted = {p: {} for p in active}
 
     # heat capacity
@@ -180,18 +194,26 @@ if __name__ == "__main__":
             if np.isnan(e):
                 cells.append(f"{v:.3f}")
             else:
-                cells.append(f"{v:.5f}({e*1e5:.0f})" if key == "T_c" else f"{v:.3f}({e*1e3:.0f})")
+                cells.append(f"{v:.5f} ± {e:.5f}" if key == "T_c" else f"{v:.3f} ± {e:.3f}")
         cell_text.append(cells)
     table = ax.table(cellText = cell_text, colLabels = ["", "Ising / exact"] + [s[0] for s in active.values()],
-                     loc = "center", cellLoc = "center", colWidths = [0.2]*(2 + len(active)))
+                     loc = "center", cellLoc = "center",
+                     colWidths = [0.2]*(2 + len(active)) if table_png is None
+                     else list(np.array([1.0, 1.0] + [1.45]*len(active))/(2 + 1.45*len(active))))
     table.auto_set_font_size(False)
     table.set_fontsize(8.5)
     table.scale(1.05, 1.7)
-    ax.set_title(f"Fitted values (error in last digits), L ≥ {max(L_min, int(L_all.min()))}"
+    ax.set_title(f"Fitted values: value ± fit standard error, L ≥ {max(L_min, int(L_all.min()))}"
 , fontsize = 10)
 
     scheme_name = "average of realization peaks" if scheme == "avgpk" else "peak of realization-averaged curves"
-    fig.suptitle(rf"$q = {q}$ bimodal random bonds $J \in \{{{J1:g}, {J2:g}\}}$: peak-tracking FSS ({scheme_name})")
+    title = rf"$q = {q}$ bimodal random bonds $J \in \{{{J1:g}, {J2:g}\}}$: peak-tracking FSS ({scheme_name})"
+    fig.suptitle(title)
     fig.tight_layout()
     fig.savefig(out_png, dpi = 200)
     print(f"saved {out_png}")
+    if table_png is not None:
+        table_fig.suptitle(title, fontsize = 10)
+        table_fig.tight_layout()
+        table_fig.savefig(table_png, dpi = 200, bbox_inches = "tight")
+        print(f"saved {table_png}")

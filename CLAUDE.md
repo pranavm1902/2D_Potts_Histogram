@@ -123,11 +123,13 @@ Final figures for print. Rules:
 - **Layout:** mirrors `figures/` (by coupling distribution, then q, e.g. `figures/Print/UniformJ/q3/`).
 - **Reliable runs only:** a run is included only if it has more than 100 independent measurements
   per worker at L = 128, n_meas/(2 τ_int,max). Compute it with `Numba_Optimized/print_selection.py`
-  (from the autocorrelation table), never by hand.
+  (from the uniform-J autocorrelation table, or for random bonds from the run's L = 128
+  autocorrelation npz, one worker per realization), never by hand. A run without L = 128
+  autocorrelation data is not included.
 - **Log:** every figure's raw data files, run settings and exact command go in
   `figures/Print/worklog.md`, with script outputs included verbatim.
 - **Tables are separate:** the fitted-exponent table is not drawn in the figure. It is saved as its
-  own image (`fss_plot_peaks.py ... table=<png>`).
+  own image (`table=<png>` in `fss_plot_peaks.py` and `random_plot_peaks.py`).
 - **Formats:** plots are saved as SVG. Tables are the only exception; PNG is fine for them.
 - **Table errors:** written as x ± σ_x (value ± fit standard error) by default, not as
   errors in the last digits.
