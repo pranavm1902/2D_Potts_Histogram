@@ -23,6 +23,7 @@ Panels (one series per peak, all four observables read at that peak's beta(L)):
     T_peak vs L^(-1/nu): T_c + a L^(-1/nu), 1/nu fixed to the D-peak value, over L >= Lmin
     fitted exponents vs exact, as value ± fit standard error (with table=<png>: written to that file instead, and the figure has
                          only the five plot panels)
+The plot panels are labelled (a)-(e) in the order above.
 Points excluded from the two-parameter fits (L < Lmin) are drawn hollow. Grey dashed lines show
 the exact slope, anchored at the largest L of the C-peak series.
 
@@ -225,9 +226,14 @@ if __name__ == "__main__":
     ax.set_title(f"Fitted values: value ± fit standard error\nL ≥ {max(L_min, int(L_all.min()))}"
                  + (r"; $\alpha/\nu$ (+$B$) uses all L" if q > 2 else ""), fontsize = 10)
 
+    # panel labels (a)-(e), above the top-left corner of each plot panel
+    for letter, key in zip("abcde", ["c", "chi", "M2", "D", "T"]):
+        ax_list[key].text(-0.1, 1.06, f"({letter})", transform = ax_list[key].transAxes, fontsize = 13,
+                          fontweight = "bold", ha = "right", va = "bottom")
+
     title = rf"$q = {q}$ peak-tracking finite-size scaling (uniform $J$, 8 workers per run)"
     fig.suptitle(title)
-    fig.tight_layout()
+    fig.tight_layout(h_pad = 3.0)   # room between rows for the second-row panel labels
     fig.savefig(out_png, dpi = 200)
     print(f"saved {out_png}")
     if table_png is not None:

@@ -214,3 +214,91 @@ Provenance check, with `random_plot_peaks.py` as it was before the Print changes
 ```
 q6_r2_n27_m1e5 (random_plot_peaks.py before the Print changes, no table=) vs figures/bimodal/q6/bimodal_q6_r2_n27_m1e5_Cpeak_fss.png: pixel-identical
 ```
+
+## Uniform J, q = 2: panel labels (`_v4`)
+
+New rule for all figures (also in CLAUDE.md): plot panels are labelled (a), (b), … in reading
+order. `fss_plot_peaks.py` now labels its five plot panels (a) heat capacity, (b) susceptibility,
+(c) order parameter, (d) log-derivative, (e) peak shift. Same data, fits and table as `_v3`. Use the
+`_v4` files for q = 2.
+
+| figure (in `figures/Print/UniformJ/`) | raw data (in `data/ConstantJ/`) | sweeps |
+|---|---|---|
+| `q2/q2_peak_tracking_fss_v4.svg`, `q2/q2_peak_tracking_fss_v4_table.png` | `q2/run2_Cpeak_histograms.npz`, `q2/run2_chipeak_histograms.npz`, `q2/run2_Dpeak_histograms.npz` | n_meas = 1e4, meas_steps = 1 |
+
+```
+python fss_plot_peaks.py 2 ../figures/Print/UniformJ/q2/q2_peak_tracking_fss_v4.svg C=../data/ConstantJ/q2/run2_Cpeak_histograms.npz chi=../data/ConstantJ/q2/run2_chipeak_histograms.npz D=../data/ConstantJ/q2/run2_Dpeak_histograms.npz table=../figures/Print/UniformJ/q2/q2_peak_tracking_fss_v4_table.png
+```
+
+## Uniform J, q = 2: more space between rows (`_v5`)
+
+`fss_plot_peaks.py` now lays out the figure with extra vertical padding between the two rows
+(`tight_layout(h_pad = 3.0)`), so the second-row panel labels clear the first row's x-axis labels.
+Same data, fits, labels and table as `_v4` (which was never adopted). Use the `_v5` files for q = 2.
+
+| figure (in `figures/Print/UniformJ/`) | raw data (in `data/ConstantJ/`) | sweeps |
+|---|---|---|
+| `q2/q2_peak_tracking_fss_v5.svg`, `q2/q2_peak_tracking_fss_v5_table.png` | `q2/run2_Cpeak_histograms.npz`, `q2/run2_chipeak_histograms.npz`, `q2/run2_Dpeak_histograms.npz` | n_meas = 1e4, meas_steps = 1 |
+
+```
+python fss_plot_peaks.py 2 ../figures/Print/UniformJ/q2/q2_peak_tracking_fss_v5.svg C=../data/ConstantJ/q2/run2_Cpeak_histograms.npz chi=../data/ConstantJ/q2/run2_chipeak_histograms.npz D=../data/ConstantJ/q2/run2_Dpeak_histograms.npz table=../figures/Print/UniformJ/q2/q2_peak_tracking_fss_v5_table.png
+```
+
+## Current Print set: panel labels on every figure (2026-11-29)
+
+All earlier Print versions were moved by the user to `figures/Print/old/`, which is gitignored
+(local only; they remain in git history). The entries above that name those files describe
+superseded versions. The current set follows every Print rule, including the panel-label rule
+(plot panels (a)-(e), with extra padding between rows): `random_plot_peaks.py` now labels its
+panels and pads the rows the same way as `fss_plot_peaks.py`. Data, selection, fits and tables are
+unchanged from the previous versions of each figure.
+
+| figure | raw data |
+|---|---|
+| `UniformJ/q2/q2_peak_tracking_fss_v5.svg` + `_v5_table.png` | `data/ConstantJ/q2/run2_{C,chi,D}peak_histograms.npz` (logged above) |
+| `UniformJ/q3/q3_peak_tracking_fss_v4.svg` + `_v4_table.png` | `data/ConstantJ/q3/run2_{C,chi,D}peak_histograms.npz` |
+| `UniformJ/q4/q4_run3_peak_tracking_fss_v4.svg` + `_v4_table.png` | `data/ConstantJ/q4/run3_{C,chi,D}peak_histograms.npz` |
+| `bimodal/q3/bimodal_q3_r2_n45_peak_tracking_fss_v2.svg` + `_v2_table.png` | `data/BimodalJ/q3_r2_n45/{C,chi,D}peak_summary.csv` |
+| `bimodal/q3/bimodal_q3_r2_n27_m1e5_Cpeak_fss_v2.svg` + `_v2_table.png` | `data/BimodalJ/q3_r2_n27_m1e5/Cpeak_summary.csv` |
+| `bimodal/q3/bimodal_q3_r5_n45_peak_tracking_fss_v2.svg` + `_v2_table.png` | `data/BimodalJ/q3_r5_n45/{C,chi,D}peak_summary.csv` |
+| `bimodal/q5/bimodal_q5_r2_n27_m1e5_Cpeak_fss_v2.svg` + `_v2_table.png` | `data/BimodalJ/q5_r2_n27_m1e5/Cpeak_summary.csv` |
+| `bimodal/q5/bimodal_q5_r5_n45_peak_tracking_fss_v2.svg` + `_v2_table.png` | `data/BimodalJ/q5_r5_n45/{C,chi,D}peak_summary.csv` |
+| `bimodal/q5/bimodal_q5_r5_n27_m1e5_Cpeak_fss_v2.svg` + `_v2_table.png` | `data/BimodalJ/q5_r5_n27_m1e5/Cpeak_summary.csv` |
+| `bimodal/q6/bimodal_q6_r2_n27_m1e5_Cpeak_fss_v2.svg` + `_v2_table.png` | `data/BimodalJ/q6_r2_n27_m1e5/Cpeak_summary.csv` (one-time exception, see above) |
+| `bimodal/q6/bimodal_q6_r5_n27_m1e5_Cpeak_fss_v2.svg` + `_v2_table.png` | `data/BimodalJ/q6_r5_n27_m1e5/Cpeak_summary.csv` |
+
+The bimodal summaries were written by `random_fss_analysis.py` from the matching
+`*_histograms.npz` in the same folders. Commands and output (verbatim, run from `Numba_Optimized/`):
+
+```
+python fss_plot_peaks.py 3 ../figures/Print/UniformJ/q3/q3_peak_tracking_fss_v4.svg C=../data/ConstantJ/q3/run2_Cpeak_histograms.npz chi=../data/ConstantJ/q3/run2_chipeak_histograms.npz D=../data/ConstantJ/q3/run2_Dpeak_histograms.npz table=../figures/Print/UniformJ/q3/q3_peak_tracking_fss_v4_table.png
+saved ../figures/Print/UniformJ/q3/q3_peak_tracking_fss_v4.svg
+saved ../figures/Print/UniformJ/q3/q3_peak_tracking_fss_v4_table.png
+python fss_plot_peaks.py 4 ../figures/Print/UniformJ/q4/q4_run3_peak_tracking_fss_v4.svg C=../data/ConstantJ/q4/run3_Cpeak_histograms.npz chi=../data/ConstantJ/q4/run3_chipeak_histograms.npz D=../data/ConstantJ/q4/run3_Dpeak_histograms.npz table=../figures/Print/UniformJ/q4/q4_run3_peak_tracking_fss_v4_table.png
+saved ../figures/Print/UniformJ/q4/q4_run3_peak_tracking_fss_v4.svg
+saved ../figures/Print/UniformJ/q4/q4_run3_peak_tracking_fss_v4_table.png
+python random_plot_peaks.py 3 1 2 ../figures/Print/bimodal/q3/bimodal_q3_r2_n45_peak_tracking_fss_v2.svg C=../data/BimodalJ/q3_r2_n45/Cpeak_summary.csv chi=../data/BimodalJ/q3_r2_n45/chipeak_summary.csv D=../data/BimodalJ/q3_r2_n45/Dpeak_summary.csv table=../figures/Print/bimodal/q3/bimodal_q3_r2_n45_peak_tracking_fss_v2_table.png
+saved ../figures/Print/bimodal/q3/bimodal_q3_r2_n45_peak_tracking_fss_v2.svg
+saved ../figures/Print/bimodal/q3/bimodal_q3_r2_n45_peak_tracking_fss_v2_table.png
+python random_plot_peaks.py 3 1 2 ../figures/Print/bimodal/q3/bimodal_q3_r2_n27_m1e5_Cpeak_fss_v2.svg C=../data/BimodalJ/q3_r2_n27_m1e5/Cpeak_summary.csv table=../figures/Print/bimodal/q3/bimodal_q3_r2_n27_m1e5_Cpeak_fss_v2_table.png
+saved ../figures/Print/bimodal/q3/bimodal_q3_r2_n27_m1e5_Cpeak_fss_v2.svg
+saved ../figures/Print/bimodal/q3/bimodal_q3_r2_n27_m1e5_Cpeak_fss_v2_table.png
+python random_plot_peaks.py 3 1 5 ../figures/Print/bimodal/q3/bimodal_q3_r5_n45_peak_tracking_fss_v2.svg C=../data/BimodalJ/q3_r5_n45/Cpeak_summary.csv chi=../data/BimodalJ/q3_r5_n45/chipeak_summary.csv D=../data/BimodalJ/q3_r5_n45/Dpeak_summary.csv table=../figures/Print/bimodal/q3/bimodal_q3_r5_n45_peak_tracking_fss_v2_table.png
+saved ../figures/Print/bimodal/q3/bimodal_q3_r5_n45_peak_tracking_fss_v2.svg
+saved ../figures/Print/bimodal/q3/bimodal_q3_r5_n45_peak_tracking_fss_v2_table.png
+python random_plot_peaks.py 5 1 2 ../figures/Print/bimodal/q5/bimodal_q5_r2_n27_m1e5_Cpeak_fss_v2.svg C=../data/BimodalJ/q5_r2_n27_m1e5/Cpeak_summary.csv table=../figures/Print/bimodal/q5/bimodal_q5_r2_n27_m1e5_Cpeak_fss_v2_table.png
+saved ../figures/Print/bimodal/q5/bimodal_q5_r2_n27_m1e5_Cpeak_fss_v2.svg
+saved ../figures/Print/bimodal/q5/bimodal_q5_r2_n27_m1e5_Cpeak_fss_v2_table.png
+python random_plot_peaks.py 5 1 5 ../figures/Print/bimodal/q5/bimodal_q5_r5_n45_peak_tracking_fss_v2.svg C=../data/BimodalJ/q5_r5_n45/Cpeak_summary.csv chi=../data/BimodalJ/q5_r5_n45/chipeak_summary.csv D=../data/BimodalJ/q5_r5_n45/Dpeak_summary.csv table=../figures/Print/bimodal/q5/bimodal_q5_r5_n45_peak_tracking_fss_v2_table.png
+saved ../figures/Print/bimodal/q5/bimodal_q5_r5_n45_peak_tracking_fss_v2.svg
+saved ../figures/Print/bimodal/q5/bimodal_q5_r5_n45_peak_tracking_fss_v2_table.png
+python random_plot_peaks.py 5 1 5 ../figures/Print/bimodal/q5/bimodal_q5_r5_n27_m1e5_Cpeak_fss_v2.svg C=../data/BimodalJ/q5_r5_n27_m1e5/Cpeak_summary.csv table=../figures/Print/bimodal/q5/bimodal_q5_r5_n27_m1e5_Cpeak_fss_v2_table.png
+saved ../figures/Print/bimodal/q5/bimodal_q5_r5_n27_m1e5_Cpeak_fss_v2.svg
+saved ../figures/Print/bimodal/q5/bimodal_q5_r5_n27_m1e5_Cpeak_fss_v2_table.png
+python random_plot_peaks.py 6 1 2 ../figures/Print/bimodal/q6/bimodal_q6_r2_n27_m1e5_Cpeak_fss_v2.svg C=../data/BimodalJ/q6_r2_n27_m1e5/Cpeak_summary.csv table=../figures/Print/bimodal/q6/bimodal_q6_r2_n27_m1e5_Cpeak_fss_v2_table.png
+saved ../figures/Print/bimodal/q6/bimodal_q6_r2_n27_m1e5_Cpeak_fss_v2.svg
+saved ../figures/Print/bimodal/q6/bimodal_q6_r2_n27_m1e5_Cpeak_fss_v2_table.png
+python random_plot_peaks.py 6 1 5 ../figures/Print/bimodal/q6/bimodal_q6_r5_n27_m1e5_Cpeak_fss_v2.svg C=../data/BimodalJ/q6_r5_n27_m1e5/Cpeak_summary.csv table=../figures/Print/bimodal/q6/bimodal_q6_r5_n27_m1e5_Cpeak_fss_v2_table.png
+saved ../figures/Print/bimodal/q6/bimodal_q6_r5_n27_m1e5_Cpeak_fss_v2.svg
+saved ../figures/Print/bimodal/q6/bimodal_q6_r5_n27_m1e5_Cpeak_fss_v2_table.png
+```

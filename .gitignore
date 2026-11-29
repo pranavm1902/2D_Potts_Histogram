@@ -21,3 +21,6 @@ __pycache__/
 .coverage
 htmlcov/
 .ipynb_checkpoints/
+
+# Superseded Print figure versions (kept locally only)
+figures/Print/old/

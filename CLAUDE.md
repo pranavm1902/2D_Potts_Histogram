@@ -116,6 +116,11 @@ Model: P(J) = 0.5 δ(J − J1) + 0.5 δ(J − J2), J1 = 1, J2 = r (an integer). 
 4. **Save and log:** save to `data/BimodalJ/q{q}_r{r}[_n{N}]/` with `fits.txt` (the script
    output, unedited), and include it verbatim in `data/worklog.md`.
 
+## Figures (all)
+
+- **Panel labels:** every multi-panel figure labels its plot panels (a), (b), (c), … in reading
+  order (left to right, top to bottom), in bold above each panel's top-left corner.
+
 ## Print figures (`figures/Print/`)
 
 Final figures for print. Rules:

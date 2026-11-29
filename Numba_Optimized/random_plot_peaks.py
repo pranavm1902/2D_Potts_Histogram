@@ -23,6 +23,7 @@ Panels (one series per peak, all observables at that peak's beta(L)):
                          run, to D at the first given peak), vs the exact self-dual T_c
     fitted values vs 2D Ising, as value ± fit standard error (with table=<png>: written to that file
                          instead, and the figure has only the five plot panels)
+The plot panels are labelled (a)-(e) in the order above.
 Error bars: std/sqrt(n) over realizations (avgpk) or bootstrap (pkavg), as in the summaries.
 Normalizations: c = C/L^2 (C total), per-spin chi = L^2 * chi, D uses the total energy.
 
@@ -207,9 +208,14 @@ if __name__ == "__main__":
 , fontsize = 10)
 
     scheme_name = "average of realization peaks" if scheme == "avgpk" else "peak of realization-averaged curves"
+    # panel labels (a)-(e), above the top-left corner of each plot panel
+    for letter, key in zip("abcde", ["c", "chi", "M2", "D", "T"]):
+        ax_list[key].text(-0.1, 1.06, f"({letter})", transform = ax_list[key].transAxes, fontsize = 13,
+                          fontweight = "bold", ha = "right", va = "bottom")
+
     title = rf"$q = {q}$ bimodal random bonds $J \in \{{{J1:g}, {J2:g}\}}$: peak-tracking FSS ({scheme_name})"
     fig.suptitle(title)
-    fig.tight_layout()
+    fig.tight_layout(h_pad = 3.0)   # room between rows for the second-row panel labels
     fig.savefig(out_png, dpi = 200)
     print(f"saved {out_png}")
     if table_png is not None:
