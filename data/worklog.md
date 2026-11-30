@@ -3679,3 +3679,23 @@ $ python gaussian_plot_realization_PE.py <png> ../data/UniformJ/q3_J1_9_n63_inde
   smoothed maxima above 5% of top: E/L^2 = [np.float64(-8.17846)]
   double-peaked: loose (< 0.8) False, strict (< 0.5) False
 ```
+
+## Local-only files: biased data and scratch notebooks untracked (2026-11-30)
+
+User decision, before the repository is made public: the biased files and the scratch notebooks are
+removed from version control (`git rm --cached`) and listed in `.gitignore`. Nothing was modified,
+moved or deleted on disk (SHA-1 of every file checked before and after); all of them remain in
+the git history. Entries above that name these files still describe them; the files now exist
+only in local copies and in history.
+
+- Biased data (adaptive-sweep bug, before commit `a820af6`; labelled BIASED above):
+  `ConstantJ/q2/beta_and_C.csv`, `ConstantJ/q3/beta_and_C.csv`, `ConstantJ/q4/beta_and_C.csv`,
+  `ConstantJ/q2/beta_C_chi_M2.csv`, `ConstantJ/q2/seek_at_beta_c_biased.csv`,
+  `ConstantJ/q2/at_beta_c_biased.csv`.
+- Figure built from the biased data: `figures/UniformJ/q2/q2_compare_biased_vs_fixed.png`
+  (the biased-vs-fixed table in the q = 2 results summary above is kept).
+- Scratch notebooks: `2D_qstate_potts_Nitha.ipynb`, `Numba_Optimized/2DPotts_analysisN.ipynb`,
+  `Numba_Optimized/ipynb_implementation/Optimized_2D_Potts_Nitha.ipynb`.
+
+Kept tracked: every FIXED file (`*_fixedsweep.csv`, `run2_*`, `run3_*`), and
+`figures/UniformJ/q2/q2_peak_shift.png`, whose input file is not recorded (not known to be biased).

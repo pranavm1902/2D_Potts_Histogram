@@ -18,6 +18,9 @@ transition temperature and extracting critical exponents via finite-size scaling
   `Numba_Optimized/Wolff2DHistogram.py` may be edited, but only after asking the user.
 - **New analysis code goes in new files.** Write a new `.py` file or `.ipynb` notebook; do not
   build on `2DPotts_analysisN.ipynb`.
+- **Local-only files.** The scratch notebooks and the biased (pre-`a820af6`) data and figure are
+  untracked and gitignored (listed in `.gitignore`). They stay on disk at their original paths and
+  remain in git history. The data rules above still apply to them: never modify, move or delete them.
 - **Ask before long simulations.** Quick sanity checks at small L (L ≤ 32, modest `n_meas`) are
   fine. Ask before running L ≥ 64 or anything expected to take more than a few minutes.
 
@@ -35,14 +38,14 @@ transition temperature and extracting critical exponents via finite-size scaling
   flips, energy, order parameter, direct thermodynamic averages).
 - `Numba_Optimized/Wolff2DHistogram.py`: single-histogram collection, reweighting to nearby β,
   C/χ peak finding (`seek_transition_temperature`, `converge_transition_temperature`).
-- `Numba_Optimized/2DPotts_analysisN.ipynb`: informal scratch/test notebook the user used to check
-  that the extracted values look right. It's not a reference implementation. Its cell state is
-  inconsistent (e.g. `q` and the save path disagree, and the `results_array` has 9 columns while
-  the save header has 5), so never re-run its save cell.
-- `data/ConstantJ/q{2,3,4}/beta_and_C.csv`: extracted peak values for uniform J = 1, with columns
-  `L, beta, beta_std, C, C_std`, for L ∈ {24, 32, 64, 96, 128}.
-- `2D_qstate_potts_Nitha.ipynb`, `Numba_Optimized/ipynb_implementation/`: earlier pure-Python and
-  early-Numba versions. Historical only.
+- `Numba_Optimized/2DPotts_analysisN.ipynb` (local only, untracked): informal scratch/test notebook
+  the user used to check that the extracted values look right. It's not a reference implementation.
+  Its cell state is inconsistent (e.g. `q` and the save path disagree, and the `results_array` has
+  9 columns while the save header has 5), so never re-run its save cell.
+- `data/ConstantJ/q{2,3,4}/beta_and_C.csv` (local only, untracked; biased): extracted peak values
+  for uniform J = 1, with columns `L, beta, beta_std, C, C_std`, for L ∈ {24, 32, 64, 96, 128}.
+- `2D_qstate_potts_Nitha.ipynb`, `Numba_Optimized/ipynb_implementation/` (local only, untracked):
+  earlier pure-Python and early-Numba versions. Historical only.
 
 ## Finite-size scaling routine (per q): peak-tracking
 
@@ -83,7 +86,8 @@ found from the data, so no prior knowledge of β_c is needed and the method carr
 (`fss_critical_point.py`, `measure_at_beta`; the `bc=` input of the analysis) and are kept as a
 cross-check. `seek_transition_temperature` seeded at β_c reports values at the C peak, not at β_c,
 so never use its CSV output for fixed-β exponents. `fss_compare.py` gives the q = 2
-biased-vs-fixed figure.
+biased-vs-fixed figure (`figures/UniformJ/q2/q2_compare_biased_vs_fixed.png`, local only; it reads
+the local-only biased files).
 
 ## Random-bond routine (bimodal J)
 
@@ -116,6 +120,30 @@ Model: P(J) = 0.5 δ(J − J1) + 0.5 δ(J − J2), J1 = 1, J2 = r (an integer). 
 4. **Save and log:** save to `data/BimodalJ/q{q}_r{r}[_n{N}]/` with `fits.txt` (the script
    output, unedited), and include it verbatim in `data/worklog.md`.
 
+## Figures (all)
+
+- **Panel labels:** every multi-panel figure labels its plot panels (a), (b), (c), … in reading
+  order (left to right, top to bottom), in bold above each panel's top-left corner.
+
+## Print figures (`figures/Print/`)
+
+Final figures for print. Rules:
+
+- **Layout:** mirrors `figures/` (by coupling distribution, then q, e.g. `figures/Print/UniformJ/q3/`).
+- **Reliable runs only:** a run is included only if it has more than 100 independent measurements
+  per worker at L = 128, n_meas/(2 τ_int,max). Compute it with `Numba_Optimized/print_selection.py`
+  (from the uniform-J autocorrelation table, or for random bonds from the run's L = 128
+  autocorrelation npz, one worker per realization), never by hand. A run without L = 128
+  autocorrelation data is not included.
+- **Log:** every figure's raw data files, run settings and exact command go in
+  `figures/Print/worklog.md`, with script outputs included verbatim.
+- **Tables are separate:** the fitted-exponent table is not drawn in the figure. It is saved as its
+  own image (`table=<png>` in `fss_plot_peaks.py` and `random_plot_peaks.py`).
+- **Formats:** plots are saved as SVG. Tables are the only exception; PNG is fine for them.
+- **Table errors:** written as x ± σ_x (value ± fit standard error) by default, not as
+  errors in the last digits.
+- **New versions:** never overwrite a Print figure; save a new version (`_v2`, `_v3`, …) and log it.
+
 ## Physics and code conventions
 
 Match the existing code style: `@njit` functions, `'''` docstrings, `npt.NDArray` type hints.
@@ -124,6 +152,7 @@ Keep the physics conventions below consistent across all new code.
 - **Units:** k_B = 1, energies in units of J, so T is in units of J. Work in terms of β = 1/T.
 - **Hamiltonian:** H = −Σ_⟨ij⟩ J_ij δ(s_i, s_j), zero field, spins s ∈ {1, …, q}, periodic L×L
   square lattice, N = L².
+  - E in the code is this physical (negative) energy, weighted by e^(−βE), so D = d ln⟨m²⟩/dβ = ⟨E⟩ − ⟨m²E⟩/⟨m²⟩ > 0. Papers that use the bond sum E′ = −E with weight e^(+KE′) (probably the source of the overall minus sign in Chen et al. 1995) write the same D as ⟨m²E′⟩/⟨m²⟩ − ⟨E′⟩.
 - **Couplings:** `J[2, L, L]` uses layer 0 for the bond (a,b)–(a+1,b) and layer 1 for the bond
   (a,b)–(a,b+1). Every J_ij > 0 (ferromagnetic). J may be random.
 - **Wolff bond probability:** p = 1 − exp(−β J_ij).
@@ -134,9 +163,11 @@ Keep the physics conventions below consistent across all new code.
     states towards order: at L=4 it gave c about 40% low.
   - All data produced before this fix, including the original `beta_and_C.csv` files, carry
     that bias.
-    - Biased q=2 files: `beta_and_C.csv`, `beta_C_chi_M2.csv` and `at_beta_c_biased.csv`.
+    - Biased q=2 files: `beta_and_C.csv`, `beta_C_chi_M2.csv`, `seek_at_beta_c_biased.csv` and
+      `at_beta_c_biased.csv`.
     - Fixed q=2 files: `*_fixedsweep.csv`.
-    - The biased files are kept for comparison only.
+    - The biased files (these four and `q{3,4}/beta_and_C.csv`) are kept locally for comparison
+      only: untracked and gitignored, still in git history.
   - `Numba_Optimized/test_exact_L4.py` checks sampling against exact 4×4 enumeration. Re-run it
     after any change to the update or measurement loop.
 - **Order parameter:** m = (q·ρ_max − 1)/(q − 1), where ρ_max is the fraction of spins in the
