@@ -1,5 +1,7 @@
 import os
+import re
 import sys
+import textwrap
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -20,8 +22,14 @@ first, so the output names its inputs and their parameters.
 The figure has one panel per scan: c vs beta, with the quadratic fit for the first half-width
 drawn over its range (only where the fit range holds at least 5 points).
 
+With style=print (for figures/Print) the figure gets a title naming the model, the disorder
+realization and L (from the first scan's header), panel titles giving each scan's beta grid and
+n_meas instead of its file name, and panel labels (a), (b), ... when there is more than one panel.
+The printed output is the same in both styles.
+
 Usage: python gaussian_seed_peak.py out_png scan1.csv [scan2.csv ...] [half_widths=0.0008,0.001,0.0012,0.0015]
-The figure is not overwritten if out_png exists.
+                                    [style=default|print]
+The figure format follows the extension of out_png (e.g. .svg). It is not overwritten if it exists.
 '''
 
 min_points = 5
@@ -47,6 +55,7 @@ if __name__ == "__main__":
     paths = [a for a in sys.argv[2:] if "=" not in a]
     options = dict(a.split("=", 1) for a in sys.argv[2:] if "=" in a)
     half_widths = [float(w) for w in options.pop("half_widths", "0.0008,0.001,0.0012,0.0015").split(",")]
+    print_style = options.pop("style", "default") == "print"
     if options:
         raise ValueError(f"unknown options {list(options)}")
     if os.path.exists(out_png):
@@ -87,14 +96,34 @@ if __name__ == "__main__":
             ax.plot(x, np.polyval(p, x - b0), "-", color = "C1",
                     label = f"quadratic fit (±{half_widths[0]})")
             ax.axvline(peak, color = "C1", ls = ":", lw = 1)
-            ax.set_title(f"{os.path.basename(path)}\npeak {peak:.5f} ± {error:.5f}", fontsize = 9)
+            result_line = f"peak {peak:.5f} ± {error:.5f}"
         else:
-            ax.set_title(f"{os.path.basename(path)}\ngrid max {beta[idx]:.5f}", fontsize = 9)
+            result_line = f"grid max {beta[idx]:.5f}"
+        if print_style:
+            # beta grid and n_meas from the scan header
+            center, spread = re.search(r"betas in (\S+) \* \(1 -\+ (\S+)\)", " ".join(header)).groups()
+            n_meas = int(re.search(r"n_meas = (\d+)", " ".join(header)).group(1))
+            ax.set_title(rf"$\beta \in {float(center):.4f}\,(1 \mp {spread})$, $n_{{\mathrm{{meas}}}} = 10^{{{np.log10(n_meas):.0f}}}$"
+                         f"\n{result_line}", fontsize = 9)
+        else:
+            ax.set_title(f"{os.path.basename(path)}\n{result_line}", fontsize = 9)
         ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(5))
         ax.set_xlabel(r"$\beta$")
         ax.set_ylabel(r"$c = C/L^2$ (per spin)")
         ax.legend(fontsize = 8)
 
+    if print_style:
+        with open(paths[0]) as f:
+            first_header = [line[2:].rstrip() for line in f if line.startswith("#")]
+        L = int(re.search(r"L = (\d+)", " ".join(first_header)).group(1))
+        # wrapped to the figure width (about 75 characters per 5-inch panel at this size)
+        fig.suptitle(textwrap.fill(f"{first_header[0]}, L = {L}: seed-β scan of c(β), direct Wolff MC",
+                                   75*len(paths)), fontsize = 10)
+        if len(paths) > 1:
+            # panel labels (a), (b), ..., above the top-left corner of each panel
+            for letter, ax in zip("abcdefgh", axes[0]):
+                ax.text(-0.1, 1.06, f"({letter})", transform = ax.transAxes, fontsize = 13,
+                        fontweight = "bold", ha = "right", va = "bottom")
     fig.tight_layout()
     fig.savefig(out_png, dpi = 150)
     print(f"saved {out_png}")

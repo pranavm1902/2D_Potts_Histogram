@@ -514,3 +514,241 @@ Removed with `git rm` (they remain in the git history, commit `7def143`):
 `..._v2.svg`, `..._v2_table.png`. The run's data in `data/GaussianJ/q3_mu5_s1_n45/` and its earlier
 figures outside Print are unchanged. The Print set for q = 3 Gaussian J is now `q3_mu5_s1_n63_indep`
 and `q3_mu5_s3_n63_indep` (both versions).
+
+## Seed-β scans, q = 3 Gaussian and uniform random J
+
+User request (2026-11-29). These are the scans that chose the seed β of the peak runs: direct Wolff
+MC (`gaussian_seed_scan.py`, no histograms) of c = C/L^2 on **one disorder realization (realization
+0) at L = 96**, 27 evenly spaced β per scan; no disorder average of any kind. Coarse grid
+β0 (1 ∓ 0.1) at n_meas = 1e4, then a fine grid β_max (1 ∓ 0.01) at n_meas = 1e4 and 1e5; quadratic
+fits of c(β) near the grid maximum (`gaussian_seed_peak.py`). Realization 0 is the base coupling
+set, identical to realization 0 of the independent-draw peak runs.
+
+**Exception to the reliability cut:** the cut is defined for histogram peak runs at L = 128; these
+L = 96 direct scans have no autocorrelation data of their own, so it cannot be applied. Included at
+the user's request. `q3_mu5_s5` has only the coarse scan (no peak runs followed); it is included too.
+
+Figures: `gaussian_seed_peak.py ... style=print` (new option: title naming model, realization and L
+from the scan header; panel titles with each scan's β grid and n_meas instead of the file name;
+panel labels (a)-(c) when there is more than one panel; title wrapped to the figure width). Half-widths
+as in the original commands (`data/worklog.md`); the first one listed is the drawn fit. For each
+figure the printed output (scan headers, grid maxima, fits) is identical, apart from the `==` path
+lines and the `saved` line, to the run's `seed_peak_finding/seed_peak.txt` (checked with `diff`).
+The first `gaussian_q3_mu5_s5_seed_scan_L96.svg` had its one-panel title cut off at both edges; it
+was deleted (untracked, never committed) and regenerated after the title wrap was added; the
+three-panel titles are short enough not to wrap, so those figures are unchanged by it.
+
+| figure (in `figures/Print/`) | raw data | scans |
+|---|---|---|
+| `GaussianJ/q3/gaussian_q3_mu5_s1_seed_scan_L96.svg` | `data/GaussianJ/q3_mu5_s1_n45/seed_peak_finding/seed_scan_L96_{coarse_m1e4,fine_m1e4,fine_m1e5}.csv` | 3 |
+| `GaussianJ/q3/gaussian_q3_mu5_s3_seed_scan_L96.svg` | `data/GaussianJ/q3_mu5_s3_n63_indep/seed_peak_finding/seed_scan_L96_{coarse_m1e4,fine_m1e4,fine_m1e5}.csv` | 3 |
+| `GaussianJ/q3/gaussian_q3_mu5_s5_seed_scan_L96.svg` | `data/GaussianJ/q3_mu5_s5/seed_peak_finding/seed_scan_L96_coarse_m1e4.csv` | 1 |
+| `UniformRandomJ/q3/uniform_q3_J1_9_seed_scan_L96.svg` | `data/UniformJ/q3_J1_9_n63_indep/seed_peak_finding/seed_scan_L96_{coarse_m1e4,fine_m1e4,fine_m1e5}.csv` | 3 |
+
+The σ = 1 scans sit in the excluded `q3_mu5_s1_n45` folder, but they are on realization 0 only and
+gave the seed β = 0.203 of `q3_mu5_s1_n63_indep`; the shared-multiset problem of that run does not
+apply to a single-realization scan.
+
+Commands and output (verbatim, from `Numba_Optimized/`):
+
+```
+$ python gaussian_seed_peak.py ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s1_seed_scan_L96.svg ../data/GaussianJ/q3_mu5_s1_n45/seed_peak_finding/seed_scan_L96_coarse_m1e4.csv ../data/GaussianJ/q3_mu5_s1_n45/seed_peak_finding/seed_scan_L96_fine_m1e4.csv ../data/GaussianJ/q3_mu5_s1_n45/seed_peak_finding/seed_scan_L96_fine_m1e5.csv style=print
+== ../data/GaussianJ/q3_mu5_s1_n45/seed_peak_finding/seed_scan_L96_coarse_m1e4.csv
+   q = 3, Gaussian random bonds N(5.0, 1.0^2) truncated to [1.0, 9.0] (redrawn), realization 0
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(4.995853450254141)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 10000, meas_steps = 1, 9 threads
+   27 betas in 0.2010105077484762 * (1 -+ 0.1)
+   c peak at beta = np.float64(0.2025567424234645) (index 14); seed beta (2 d.p.) = 0.2
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-24
+   beta, e, m, c
+   grid maximum: beta = 0.202557, c = 7.9704 (index 14 of 27), grid spacing = 1.546e-03
+   quadratic fit, half-width 0.0008: fewer than 5 points
+   quadratic fit, half-width 0.001: fewer than 5 points
+   quadratic fit, half-width 0.0012: fewer than 5 points
+   quadratic fit, half-width 0.0015: fewer than 5 points
+
+== ../data/GaussianJ/q3_mu5_s1_n45/seed_peak_finding/seed_scan_L96_fine_m1e4.csv
+   q = 3, Gaussian random bonds N(5.0, 1.0^2) truncated to [1.0, 9.0] (redrawn), realization 0
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(4.995853450254141)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 10000, meas_steps = 1, 9 threads
+   27 betas in 0.2025567424234645 * (1 -+ 0.01)
+   c peak at beta = np.float64(0.20302418105982634) (index 16); seed beta (2 d.p.) = 0.2
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-24
+   beta, e, m, c
+   grid maximum: beta = 0.203024, c = 8.1448 (index 16 of 27), grid spacing = 1.558e-04
+   quadratic fit, half-width 0.0008: beta_peak = 0.203116 +- 0.000131 (11 points, residual rms in c = 0.375)
+   quadratic fit, half-width 0.001: beta_peak = 0.203082 +- 0.000064 (13 points, residual rms in c = 0.367)
+   quadratic fit, half-width 0.0012: beta_peak = 0.203130 +- 0.000068 (15 points, residual rms in c = 0.374)
+   quadratic fit, half-width 0.0015: beta_peak = 0.203117 +- 0.000048 (19 points, residual rms in c = 0.359)
+   fitted beta_peak over half-widths: min 0.203082, max 0.203130
+
+== ../data/GaussianJ/q3_mu5_s1_n45/seed_peak_finding/seed_scan_L96_fine_m1e5.csv
+   q = 3, Gaussian random bonds N(5.0, 1.0^2) truncated to [1.0, 9.0] (redrawn), realization 0
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(4.995853450254141)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 100000, meas_steps = 1, 9 threads
+   27 betas in 0.2025567424234645 * (1 -+ 0.01), evenly spaced (np.linspace)
+   Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+   command: python gaussian_seed_scan.py 3 5 1 1 9 96 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/seed_scan_L96_fine_m1e5.csv center=0.2025567424234645 spread=0.01 n_meas=1e5
+   c peak at beta = np.float64(0.20302418105982634) (index 16); seed beta (2 d.p.) = 0.2
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-24
+   beta, e, m, c
+   grid maximum: beta = 0.203024, c = 8.0841 (index 16 of 27), grid spacing = 1.558e-04
+   quadratic fit, half-width 0.0008: beta_peak = 0.203070 +- 0.000029 (11 points, residual rms in c = 0.131)
+   quadratic fit, half-width 0.001: beta_peak = 0.203083 +- 0.000022 (13 points, residual rms in c = 0.125)
+   quadratic fit, half-width 0.0012: beta_peak = 0.203080 +- 0.000017 (15 points, residual rms in c = 0.119)
+   quadratic fit, half-width 0.0015: beta_peak = 0.203086 +- 0.000021 (19 points, residual rms in c = 0.176)
+   fitted beta_peak over half-widths: min 0.203070, max 0.203086
+
+saved ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s1_seed_scan_L96.svg
+```
+
+```
+$ python gaussian_seed_peak.py ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s3_seed_scan_L96.svg ../data/GaussianJ/q3_mu5_s3_n63_indep/seed_peak_finding/seed_scan_L96_coarse_m1e4.csv ../data/GaussianJ/q3_mu5_s3_n63_indep/seed_peak_finding/seed_scan_L96_fine_m1e4.csv ../data/GaussianJ/q3_mu5_s3_n63_indep/seed_peak_finding/seed_scan_L96_fine_m1e5.csv half_widths=0.001,0.0008,0.0012,0.0015,0.002 style=print
+== ../data/GaussianJ/q3_mu5_s3_n63_indep/seed_peak_finding/seed_scan_L96_coarse_m1e4.csv
+   q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn), realization 0
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(5.004846191100403)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 10000, meas_steps = 1, 9 threads
+   27 betas in 0.2010105077484762 * (1 -+ 0.1), evenly spaced (np.linspace)
+   Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+   command: python gaussian_seed_scan.py 3 5 3 1 9 96 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/s3/seed_scan_L96_coarse_m1e4.csv
+   c peak at beta = np.float64(0.2102879157984059) (index 19); seed beta (2 d.p.) = 0.21
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-24
+   beta, e, m, c
+   grid maximum: beta = 0.210288, c = 4.2035 (index 19 of 27), grid spacing = 1.546e-03
+   quadratic fit, half-width 0.001: fewer than 5 points
+   quadratic fit, half-width 0.0008: fewer than 5 points
+   quadratic fit, half-width 0.0012: fewer than 5 points
+   quadratic fit, half-width 0.0015: fewer than 5 points
+   quadratic fit, half-width 0.002: fewer than 5 points
+
+== ../data/GaussianJ/q3_mu5_s3_n63_indep/seed_peak_finding/seed_scan_L96_fine_m1e4.csv
+   q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn), realization 0
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(5.004846191100403)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 10000, meas_steps = 1, 9 threads
+   27 betas in 0.2102879157984059 * (1 -+ 0.01), evenly spaced (np.linspace)
+   Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+   command: python gaussian_seed_scan.py 3 5 3 1 9 96 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/s3/seed_scan_L96_fine_m1e4.csv center=0.2102879157984059 spread=0.01
+   c peak at beta = np.float64(0.21125847540978315) (index 19); seed beta (2 d.p.) = 0.21
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-24
+   beta, e, m, c
+   grid maximum: beta = 0.211258, c = 5.1132 (index 19 of 27), grid spacing = 1.618e-04
+   quadratic fit, half-width 0.001: beta_peak = 0.210815 +- 0.000251 (13 points, residual rms in c = 0.258)
+   quadratic fit, half-width 0.0008: beta_peak = 0.211164 +- 0.000054 (9 points, residual rms in c = 0.176)
+   quadratic fit, half-width 0.0012: beta_peak = 0.210719 +- 0.000287 (15 points, residual rms in c = 0.256)
+   quadratic fit, half-width 0.0015: beta_peak = 0.210761 +- 0.000143 (17 points, residual rms in c = 0.240)
+   quadratic fit, half-width 0.002: beta_peak = 0.210704 +- 0.000094 (20 points, residual rms in c = 0.234)
+   fitted beta_peak over half-widths: min 0.210704, max 0.211164
+
+== ../data/GaussianJ/q3_mu5_s3_n63_indep/seed_peak_finding/seed_scan_L96_fine_m1e5.csv
+   q = 3, Gaussian random bonds N(5.0, 3.0^2) truncated to [1.0, 9.0] (redrawn), realization 0
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(5.004846191100403)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 100000, meas_steps = 1, 9 threads
+   27 betas in 0.2102879157984059 * (1 -+ 0.01), evenly spaced (np.linspace)
+   Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+   command: python gaussian_seed_scan.py 3 5 3 1 9 96 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/s3/seed_scan_L96_fine_m1e5.csv center=0.2102879157984059 spread=0.01 n_meas=1e5
+   c peak at beta = np.float64(0.2110967154745536) (index 18); seed beta (2 d.p.) = 0.21
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-24
+   beta, e, m, c
+   grid maximum: beta = 0.211097, c = 4.7663 (index 18 of 27), grid spacing = 1.618e-04
+   quadratic fit, half-width 0.001: beta_peak = 0.210630 +- 0.000109 (13 points, residual rms in c = 0.058)
+   quadratic fit, half-width 0.0008: beta_peak = 0.210500 +- 0.000400 (9 points, residual rms in c = 0.063)
+   quadratic fit, half-width 0.0012: beta_peak = 0.210614 +- 0.000076 (15 points, residual rms in c = 0.055)
+   quadratic fit, half-width 0.0015: beta_peak = 0.210621 +- 0.000048 (18 points, residual rms in c = 0.058)
+   quadratic fit, half-width 0.002: beta_peak = 0.210631 +- 0.000025 (21 points, residual rms in c = 0.054)
+   fitted beta_peak over half-widths: min 0.210500, max 0.210631
+
+saved ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s3_seed_scan_L96.svg
+```
+
+```
+$ python gaussian_seed_peak.py ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s5_seed_scan_L96.svg ../data/GaussianJ/q3_mu5_s5/seed_peak_finding/seed_scan_L96_coarse_m1e4.csv style=print
+== ../data/GaussianJ/q3_mu5_s5/seed_peak_finding/seed_scan_L96_coarse_m1e4.csv
+   q = 3, Gaussian random bonds N(5.0, 5.0^2) truncated to [1.0, 9.0] (redrawn), realization 0
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(5.001540744173225)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 10000, meas_steps = 1, 9 threads
+   27 betas in 0.211437 * (1 -+ 0.1), evenly spaced (np.linspace)
+   Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+   command: python gaussian_seed_scan.py 3 5 5 1 9 96 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/s5/seed_scan_L96_coarse_m1e4.csv center=0.211437
+   c peak at beta = np.float64(0.2130634384615385) (index 14); seed beta (2 d.p.) = 0.21
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-25
+   beta, e, m, c
+   grid maximum: beta = 0.213063, c = 4.9100 (index 14 of 27), grid spacing = 1.626e-03
+   quadratic fit, half-width 0.0008: fewer than 5 points
+   quadratic fit, half-width 0.001: fewer than 5 points
+   quadratic fit, half-width 0.0012: fewer than 5 points
+   quadratic fit, half-width 0.0015: fewer than 5 points
+
+saved ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s5_seed_scan_L96.svg
+```
+
+```
+$ python gaussian_seed_peak.py ../figures/Print/UniformRandomJ/q3/uniform_q3_J1_9_seed_scan_L96.svg ../data/UniformJ/q3_J1_9_n63_indep/seed_peak_finding/seed_scan_L96_coarse_m1e4.csv ../data/UniformJ/q3_J1_9_n63_indep/seed_peak_finding/seed_scan_L96_fine_m1e4.csv ../data/UniformJ/q3_J1_9_n63_indep/seed_peak_finding/seed_scan_L96_fine_m1e5.csv half_widths=0.001,0.0008,0.0012,0.0015,0.002 style=print
+== ../data/UniformJ/q3_J1_9_n63_indep/seed_peak_finding/seed_scan_L96_coarse_m1e4.csv
+   q = 3, uniform random bonds on [1.0, 9.0], realization 0
+   coupling sample std of this realization = np.float64(2.309754593057306)
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(5.025726324506645)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 10000, meas_steps = 1, 9 threads
+   27 betas in 0.211437 * (1 -+ 0.1), evenly spaced (np.linspace)
+   Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+   command: python gaussian_seed_scan.py 3 - - 1 9 96 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/uniform/seed_scan_L96_coarse_m1e4.csv center=0.211437 distribution=uniform
+   c peak at beta = np.float64(0.2130634384615385) (index 14); seed beta (2 d.p.) = 0.21
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-25
+   beta, e, m, c
+   grid maximum: beta = 0.213063, c = 5.1732 (index 14 of 27), grid spacing = 1.626e-03
+   quadratic fit, half-width 0.001: fewer than 5 points
+   quadratic fit, half-width 0.0008: fewer than 5 points
+   quadratic fit, half-width 0.0012: fewer than 5 points
+   quadratic fit, half-width 0.0015: fewer than 5 points
+   quadratic fit, half-width 0.002: fewer than 5 points
+
+== ../data/UniformJ/q3_J1_9_n63_indep/seed_peak_finding/seed_scan_L96_fine_m1e4.csv
+   q = 3, uniform random bonds on [1.0, 9.0], realization 0
+   coupling sample std of this realization = np.float64(2.309754593057306)
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(5.025726324506645)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 10000, meas_steps = 1, 9 threads
+   27 betas in 0.2130634384615385 * (1 -+ 0.01), evenly spaced (np.linspace)
+   Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+   command: python gaussian_seed_scan.py 3 - - 1 9 96 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/uniform/seed_scan_L96_fine_m1e4.csv center=0.2130634384615385 spread=0.01 distribution=uniform
+   c peak at beta = np.float64(0.21322733341420122) (index 14); seed beta (2 d.p.) = 0.21
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-25
+   beta, e, m, c
+   grid maximum: beta = 0.213227, c = 5.2155 (index 14 of 27), grid spacing = 1.639e-04
+   quadratic fit, half-width 0.001: beta_peak = 0.212938 +- 0.000213 (13 points, residual rms in c = 0.201)
+   quadratic fit, half-width 0.0008: beta_peak = 0.213143 +- 0.000082 (9 points, residual rms in c = 0.181)
+   quadratic fit, half-width 0.0012: beta_peak = 0.213007 +- 0.000139 (15 points, residual rms in c = 0.194)
+   quadratic fit, half-width 0.0015: beta_peak = 0.213139 +- 0.000074 (19 points, residual rms in c = 0.197)
+   quadratic fit, half-width 0.002: beta_peak = 0.213130 +- 0.000053 (25 points, residual rms in c = 0.186)
+   fitted beta_peak over half-widths: min 0.212938, max 0.213143
+
+== ../data/UniformJ/q3_J1_9_n63_indep/seed_peak_finding/seed_scan_L96_fine_m1e5.csv
+   q = 3, uniform random bonds on [1.0, 9.0], realization 0
+   coupling sample std of this realization = np.float64(2.309754593057306)
+   periodic L x L square lattice, L = 96; base seed 0 + 1000*L; mean J = np.float64(5.025726324506645)
+   direct Wolff MC (compute_temperature_dependence), n_therm = 1000, n_meas = 100000, meas_steps = 1, 9 threads
+   27 betas in 0.2130634384615385 * (1 -+ 0.01), evenly spaced (np.linspace)
+   Monte Carlo random numbers: Numba np.random, unseeded (statistically, not bitwise, reproducible)
+   command: python gaussian_seed_scan.py 3 - - 1 9 96 /private/tmp/claude-501/-Users-pranav-Documents-PHYS212-Final-Project-Ferromagnetic/8aa7c963-d486-47d4-81c2-c7b359115079/scratchpad/uniform/seed_scan_L96_fine_m1e5.csv center=0.2130634384615385 spread=0.01 n_meas=1e5 distribution=uniform
+   c peak at beta = np.float64(0.21322733341420122) (index 14); seed beta (2 d.p.) = 0.21
+   per-spin quantities: e = <E>/L^2, m = <m>, c = C/L^2
+   generated 2026-11-25
+   beta, e, m, c
+   grid maximum: beta = 0.213227, c = 4.8046 (index 14 of 27), grid spacing = 1.639e-04
+   quadratic fit, half-width 0.001: beta_peak = 0.213035 +- 0.000038 (13 points, residual rms in c = 0.059)
+   quadratic fit, half-width 0.0008: beta_peak = 0.213018 +- 0.000064 (9 points, residual rms in c = 0.055)
+   quadratic fit, half-width 0.0012: beta_peak = 0.213029 +- 0.000038 (15 points, residual rms in c = 0.066)
+   quadratic fit, half-width 0.0015: beta_peak = 0.213066 +- 0.000037 (19 points, residual rms in c = 0.085)
+   quadratic fit, half-width 0.002: beta_peak = 0.213076 +- 0.000029 (25 points, residual rms in c = 0.089)
+   fitted beta_peak over half-widths: min 0.213018, max 0.213076
+
+saved ../figures/Print/UniformRandomJ/q3/uniform_q3_J1_9_seed_scan_L96.svg
+```
+
