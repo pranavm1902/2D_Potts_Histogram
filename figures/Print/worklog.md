@@ -302,3 +302,184 @@ python random_plot_peaks.py 6 1 5 ../figures/Print/bimodal/q6/bimodal_q6_r5_n27_
 saved ../figures/Print/bimodal/q6/bimodal_q6_r5_n27_m1e5_Cpeak_fss_v2.svg
 saved ../figures/Print/bimodal/q6/bimodal_q6_r5_n27_m1e5_Cpeak_fss_v2_table.png
 ```
+
+## Uniform J, q = 3: no power-law-plus-background fit (`_v5`)
+
+User decision (2026-11-29): the q = 3 heat-capacity panel and table leave out the three-parameter
+fit A L^(alpha/nu) + B (dotted line, "alpha/nu (+B)" row). With five sizes and three strongly
+correlated parameters its alpha/nu error is about ±0.12-0.14, too loose to be informative. New
+option `background=off` in `fss_plot_peaks.py` (default `on`, so other figures are unchanged). The
+two-parameter fit c ~ L^(alpha/nu) over L >= 32 and every other panel and row are as in `_v4`.
+Use the `_v5` files for q = 3.
+
+| figure (in `figures/Print/UniformJ/`) | raw data (in `data/ConstantJ/`) | sweeps |
+|---|---|---|
+| `q3/q3_peak_tracking_fss_v5.svg`, `q3/q3_peak_tracking_fss_v5_table.png` | `q3/run2_Cpeak_histograms.npz`, `q3/run2_chipeak_histograms.npz`, `q3/run2_Dpeak_histograms.npz` | n_meas = 1e4, meas_steps = 1 |
+
+Command and output (verbatim, run from `Numba_Optimized/`):
+
+```
+python fss_plot_peaks.py 3 ../figures/Print/UniformJ/q3/q3_peak_tracking_fss_v5.svg C=../data/ConstantJ/q3/run2_Cpeak_histograms.npz chi=../data/ConstantJ/q3/run2_chipeak_histograms.npz D=../data/ConstantJ/q3/run2_Dpeak_histograms.npz table=../figures/Print/UniformJ/q3/q3_peak_tracking_fss_v5_table.png background=off
+saved ../figures/Print/UniformJ/q3/q3_peak_tracking_fss_v5.svg
+saved ../figures/Print/UniformJ/q3/q3_peak_tracking_fss_v5_table.png
+```
+
+## Uniform J, q = 4 (run 3): no power-law-plus-background fit (`_v5`)
+
+User decision (2026-11-29), as for q = 3: the heat-capacity panel and table leave out the
+three-parameter fit A L^(alpha/nu) + B (`background=off`). Every other panel and row is as in `_v4`.
+No workers were edge-flagged in the three run-3 peak runs. Use the `_v5` files for q = 4.
+
+| figure (in `figures/Print/UniformJ/`) | raw data (in `data/ConstantJ/`) | sweeps |
+|---|---|---|
+| `q4/q4_run3_peak_tracking_fss_v5.svg`, `q4/q4_run3_peak_tracking_fss_v5_table.png` | `q4/run3_Cpeak_histograms.npz`, `q4/run3_chipeak_histograms.npz`, `q4/run3_Dpeak_histograms.npz` | n_meas = 1e5, meas_steps = 5 |
+
+Command and output (verbatim, run from `Numba_Optimized/`):
+
+```
+python fss_plot_peaks.py 4 ../figures/Print/UniformJ/q4/q4_run3_peak_tracking_fss_v5.svg C=../data/ConstantJ/q4/run3_Cpeak_histograms.npz chi=../data/ConstantJ/q4/run3_chipeak_histograms.npz D=../data/ConstantJ/q4/run3_Dpeak_histograms.npz table=../figures/Print/UniformJ/q4/q4_run3_peak_tracking_fss_v5_table.png background=off
+saved ../figures/Print/UniformJ/q4/q4_run3_peak_tracking_fss_v5.svg
+saved ../figures/Print/UniformJ/q4/q4_run3_peak_tracking_fss_v5_table.png
+```
+
+## Uniform J, q = 4 (run 3): heat capacity vs log-corrected theory
+
+`UniformJ/q4/q4_run3_C_logcorr.svg`, a single panel (no panel label), made by the new script
+`Numba_Optimized/fss_plot_q4_logcorr.py` from `data/ConstantJ/q4/run3_{C,chi,D}peak_histograms.npz`
+(n_meas = 1e5, meas_steps = 5; 8 workers per L; no workers edge-flagged). Data and power-law fits
+(L >= 32) exactly as in panel (a) of `q4_run3_peak_tracking_fss_v5.svg`. Theory curves (grey) from
+Salas & Sokal, J. Stat. Phys. 88, 567 (1997), Eq. (3.23), C ~ L (ln L)^(-3/2) [1 - (3/4) ln ln L/ln L
++ k'/ln L + ...] (universal log power and ln ln L coefficient; k' and the amplitude nonuniversal):
+L^1 (dashed), L (ln L)^(-3/2) (dotted), and with the ln ln L term (solid); k'/ln L not included.
+Amplitudes anchored at the C-peak value at L = 128. The script also prints each theory curve's
+effective log-log slope over the simulated L >= 32. Command and output (verbatim, from
+`Numba_Optimized/`):
+
+```
+$ python fss_plot_q4_logcorr.py ../figures/Print/UniformJ/q4/q4_run3_C_logcorr.svg C=../data/ConstantJ/q4/run3_Cpeak_histograms.npz chi=../data/ConstantJ/q4/run3_chipeak_histograms.npz D=../data/ConstantJ/q4/run3_Dpeak_histograms.npz
+q = 4 heat capacity c = C/L^2; fits over L >= 32
+  C peak     fitted alpha/nu = 0.760 +- 0.007
+  $\chi$ peak fitted alpha/nu = 0.764 +- 0.009
+  D peak     fitted alpha/nu = 0.748 +- 0.006
+  theory with 0 log-correction term(s): effective alpha/nu over L >= 32 = 1.000
+  theory with 1 log-correction term(s): effective alpha/nu over L >= 32 = 0.634
+  theory with 2 log-correction term(s): effective alpha/nu over L >= 32 = 0.658
+saved ../figures/Print/UniformJ/q4/q4_run3_C_logcorr.svg
+```
+
+## Uniform J, q = 4 (run 3): two-parameter fit of the log-corrected form
+
+`UniformJ/q4/q4_run3_C_logcorr_fit.svg` (single panel), from `fss_plot_q4_logcorr.py ... mode=kfit`
+and the same run-3 histograms. Per peak, c = A L (ln L)^(-3/2) [1 - (3/4) ln ln L/ln L + k'/ln L] with
+alpha/nu = 1 and the universal pieces fixed (Salas & Sokal 1997, Eq. 3.23) and A, k' free, over all
+L including L = 24 (user decision, to keep 3 dof). Weighted linear least squares; errors from the
+fit covariance. The script also prints a free power law over the same L (also two parameters) for
+comparison. Command and output (verbatim, from `Numba_Optimized/`):
+
+```
+$ python fss_plot_q4_logcorr.py ../figures/Print/UniformJ/q4/q4_run3_C_logcorr_fit.svg C=../data/ConstantJ/q4/run3_Cpeak_histograms.npz chi=../data/ConstantJ/q4/run3_chipeak_histograms.npz D=../data/ConstantJ/q4/run3_Dpeak_histograms.npz mode=kfit
+q = 4 heat capacity c = C/L^2; fit c = A L (ln L)^(-3/2) [1 - (3/4) ln ln L/ln L + k'/ln L], all L
+  C peak     A = 5.5825 +- 0.0849, k' = -0.870 +- 0.025, chi2_red = 0.53 (3 dof)
+             for comparison, free power law c ~ L^(alpha/nu) over the same L: alpha/nu = 0.761 +- 0.005, chi2_red = 0.06 (3 dof)
+  $\chi$ peak A = 5.3371 +- 0.0988, k' = -0.834 +- 0.035, chi2_red = 1.46 (3 dof)
+             for comparison, free power law c ~ L^(alpha/nu) over the same L: alpha/nu = 0.757 +- 0.007, chi2_red = 2.74 (3 dof)
+  D peak     A = 4.2914 +- 0.0608, k' = -0.877 +- 0.022, chi2_red = 4.88 (3 dof)
+             for comparison, free power law c ~ L^(alpha/nu) over the same L: alpha/nu = 0.760 +- 0.005, chi2_red = 2.75 (3 dof)
+saved ../figures/Print/UniformJ/q4/q4_run3_C_logcorr_fit.svg
+```
+
+## Truncated-Gaussian and uniform random J, q = 3, peak-tracking FSS
+
+Models (`tools.generate_gaussian_J`, `tools.generate_uniform_J`): Gaussian N(5, sigma^2) truncated to
+[1, 9] by redrawing, sigma = 1 or 3; uniform on [1, 9]. Realization modes as in
+`gaussian_simulate.py`: `permuted` (one coupling multiset per L, realizations are permutations of it)
+or `indep` (independent draws). All runs: L = 24, 32, 64, 96, 128; n_therm = 1000, n_meas = 1e4,
+meas_steps = 1; C, chi and D peak runs. Note: `data/UniformJ/` is uniform *random* J; its Print
+figures go to `figures/Print/UniformRandomJ/` (mirroring `figures/UniformRandomJ/`), while
+`figures/Print/UniformJ/` holds the constant-J figures.
+
+### Selection
+
+Same cut as for bimodal J, from each run's L = 128 autocorrelation npz (`gaussian_autocorrelation.py`
+output, 9 realizations). `q3_mu5_s1_n63_indep` has no autocorrelation data of its own; it uses the
+sigma = 1 npz of `q3_mu5_s1_n45` (same distribution and beta0; that npz's realizations are
+permutations of one base set rather than independent draws). Output (verbatim):
+
+```
+$ python print_selection.py ../data/ConstantJ/autocorrelation_L128/tau_table.csv 3:GaussianJ/q3_mu5_s1_n45:../data/GaussianJ/q3_mu5_s1_n45/Cpeak.csv:../data/GaussianJ/q3_mu5_s1_n45/autocorrelation_L128/q3_mu5_s1_beta0.203_m1e4.npz 3:GaussianJ/q3_mu5_s1_n63_indep:../data/GaussianJ/q3_mu5_s1_n63_indep/Cpeak.csv:../data/GaussianJ/q3_mu5_s1_n45/autocorrelation_L128/q3_mu5_s1_beta0.203_m1e4.npz 3:GaussianJ/q3_mu5_s3_n63_indep:../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak.csv:../data/GaussianJ/q3_mu5_s3_n63_indep/autocorrelation_L128/q3_mu5_s3_beta0.210_m1e4.npz 3:UniformJ/q3_J1_9_n63_indep:../data/UniformJ/q3_J1_9_n63_indep/Cpeak.csv:../data/UniformJ/q3_J1_9_n63_indep/autocorrelation_L128/q3_uniform_J1_9_beta0.213_m1e4.npz
+tau table: ../data/ConstantJ/autocorrelation_L128/tau_table.csv
+criterion: independent measurements per worker at L = 128 > 100
+ q  run                                   n_meas  meas_steps  tau_int,max(L=128)  independent/worker  included  tau source
+ 3  GaussianJ/q3_mu5_s1_n45                10000           1               24.27               206.0  yes       ../data/GaussianJ/q3_mu5_s1_n45/autocorrelation_L128/q3_mu5_s1_beta0.203_m1e4.npz
+ 3  GaussianJ/q3_mu5_s1_n63_indep          10000           1               24.27               206.0  yes       ../data/GaussianJ/q3_mu5_s1_n45/autocorrelation_L128/q3_mu5_s1_beta0.203_m1e4.npz
+ 3  GaussianJ/q3_mu5_s3_n63_indep          10000           1               16.09               310.7  yes       ../data/GaussianJ/q3_mu5_s3_n63_indep/autocorrelation_L128/q3_mu5_s3_beta0.210_m1e4.npz
+ 3  UniformJ/q3_J1_9_n63_indep             10000           1               17.09               292.5  yes       ../data/UniformJ/q3_J1_9_n63_indep/autocorrelation_L128/q3_uniform_J1_9_beta0.213_m1e4.npz
+```
+
+All four runs pass and are included. `GaussianJ/q3_mu5_s5` has only seed-peak-finding data (no
+FSS runs) and is not considered.
+
+### Figures
+
+Made by `Numba_Optimized/gaussian_plot_peaks.py` with `table=` (average of realization peaks,
+error bars std/sqrt(n) over realizations, edge-flagged peaks dropped; Lmin = 32). The script was
+given the Print options of `random_plot_peaks.py` for this: `table=`, `latex=`, panel labels (a)-(e),
+value ± fit standard error, and the five-panel layout. The table has both an Ising and a pure q = 3
+reference column; there is no exact T_c (not self-dual). Inputs are the `*_summary.csv` files that
+`gaussian_fss_analysis.py` wrote from the run's `*_histograms.npz`.
+
+| figure | raw data | realizations |
+|---|---|---|
+| `GaussianJ/q3/gaussian_q3_mu5_s1_n45_peak_tracking_fss.svg`, `..._table.png` | `data/GaussianJ/q3_mu5_s1_n45/{C,chi,D}peak_summary.csv` from `{C,chi,D}peak_histograms.npz` | 45, permuted |
+| `GaussianJ/q3/gaussian_q3_mu5_s1_n63_indep_peak_tracking_fss.svg`, `..._table.png` | `data/GaussianJ/q3_mu5_s1_n63_indep/{C,chi,D}peak_summary.csv` from `{C,chi,D}peak_histograms.npz` | 63, independent |
+| `GaussianJ/q3/gaussian_q3_mu5_s3_n63_indep_peak_tracking_fss.svg`, `..._table.png` | `data/GaussianJ/q3_mu5_s3_n63_indep/{C,chi,D}peak_summary.csv` from `{C,chi,D}peak_histograms.npz` | 63, independent |
+| `UniformRandomJ/q3/uniform_q3_J1_9_n63_indep_peak_tracking_fss.svg`, `..._table.png` | `data/UniformJ/q3_J1_9_n63_indep/{C,chi,D}peak_summary.csv` from `{C,chi,D}peak_histograms.npz` | 63, independent |
+
+Commands (from `Numba_Optimized/`; each printed only its "saved" lines):
+
+```
+python gaussian_plot_peaks.py 3 5 1 1 9 ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s1_n45_peak_tracking_fss.svg C=../data/GaussianJ/q3_mu5_s1_n45/Cpeak_summary.csv chi=../data/GaussianJ/q3_mu5_s1_n45/chipeak_summary.csv D=../data/GaussianJ/q3_mu5_s1_n45/Dpeak_summary.csv table=../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s1_n45_peak_tracking_fss_table.png
+python gaussian_plot_peaks.py 3 5 1 1 9 ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s1_n63_indep_peak_tracking_fss.svg C=../data/GaussianJ/q3_mu5_s1_n63_indep/Cpeak_summary.csv chi=../data/GaussianJ/q3_mu5_s1_n63_indep/chipeak_summary.csv D=../data/GaussianJ/q3_mu5_s1_n63_indep/Dpeak_summary.csv table=../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s1_n63_indep_peak_tracking_fss_table.png
+python gaussian_plot_peaks.py 3 5 3 1 9 ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s3_n63_indep_peak_tracking_fss.svg C=../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_summary.csv chi=../data/GaussianJ/q3_mu5_s3_n63_indep/chipeak_summary.csv D=../data/GaussianJ/q3_mu5_s3_n63_indep/Dpeak_summary.csv table=../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s3_n63_indep_peak_tracking_fss_table.png
+python gaussian_plot_peaks.py 3 - - 1 9 ../figures/Print/UniformRandomJ/q3/uniform_q3_J1_9_n63_indep_peak_tracking_fss.svg C=../data/UniformJ/q3_J1_9_n63_indep/Cpeak_summary.csv chi=../data/UniformJ/q3_J1_9_n63_indep/chipeak_summary.csv D=../data/UniformJ/q3_J1_9_n63_indep/Dpeak_summary.csv distribution=uniform table=../figures/Print/UniformRandomJ/q3/uniform_q3_J1_9_n63_indep_peak_tracking_fss_table.png
+```
+
+Dropped realizations (edge-flagged peaks), from each run's `fits.txt` ("NOTE" lines): none, except
+`q3_mu5_s3_n63_indep`, C run, L = 128: 2 dropped (61 of 63 used). Realizations stopped at max_iters
+are kept (`q3_mu5_s1_n45`: in all three runs at several L; `q3_mu5_s3_n63_indep`: C run, L = 128, 2;
+`q3_J1_9_n63_indep`: C run, L = 128, 1).
+
+Provenance check: the same commands without `table=`, run with the script as committed before the
+Print changes (`git show HEAD:Numba_Optimized/gaussian_plot_peaks.py`) and written to the
+scratchpad as PNG, against the earlier figures. Output (verbatim):
+
+```
+q3_mu5_s1_n63_indep vs ../figures/GaussianJ/q3/gaussian_q3_mu5_s1_n63_indep_peak_tracking_fss_v2.png: pixel-identical
+q3_mu5_s3_n63_indep vs ../figures/GaussianJ/q3/gaussian_q3_mu5_s3_n63_indep_peak_tracking_fss.png: pixel-identical
+q3_J1_9_n63_indep vs ../figures/UniformRandomJ/q3/uniform_q3_J1_9_n63_indep_peak_tracking_fss.png: pixel-identical
+```
+
+### `_v2`: fits only, no reference slopes
+
+User request (2026-11-29): the same four figures without the Ising (grey dashed) and pure q = 3
+(red dash-dotted) reference slopes in the plot panels, so the panels show only the data and fits.
+New option `references=off` in `gaussian_plot_peaks.py`; the dotted a + b ln L curves in panel (a)
+are fits and stay. Same data, selection and dropped realizations as above. The `_v2_table.png`
+files are byte-identical to the first-version tables (still with the Ising and pure q = 3 reference
+columns). Commands and output (verbatim, from `Numba_Optimized/`; matplotlib's "layout has changed
+to tight" warnings omitted):
+
+```
+$ python gaussian_plot_peaks.py 3 5 1 1 9 ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s1_n45_peak_tracking_fss_v2.svg C=../data/GaussianJ/q3_mu5_s1_n45/Cpeak_summary.csv chi=../data/GaussianJ/q3_mu5_s1_n45/chipeak_summary.csv D=../data/GaussianJ/q3_mu5_s1_n45/Dpeak_summary.csv table=../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s1_n45_peak_tracking_fss_v2_table.png references=off
+saved ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s1_n45_peak_tracking_fss_v2.svg
+saved ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s1_n45_peak_tracking_fss_v2_table.png
+$ python gaussian_plot_peaks.py 3 5 1 1 9 ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s1_n63_indep_peak_tracking_fss_v2.svg C=../data/GaussianJ/q3_mu5_s1_n63_indep/Cpeak_summary.csv chi=../data/GaussianJ/q3_mu5_s1_n63_indep/chipeak_summary.csv D=../data/GaussianJ/q3_mu5_s1_n63_indep/Dpeak_summary.csv table=../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s1_n63_indep_peak_tracking_fss_v2_table.png references=off
+saved ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s1_n63_indep_peak_tracking_fss_v2.svg
+saved ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s1_n63_indep_peak_tracking_fss_v2_table.png
+$ python gaussian_plot_peaks.py 3 5 3 1 9 ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s3_n63_indep_peak_tracking_fss_v2.svg C=../data/GaussianJ/q3_mu5_s3_n63_indep/Cpeak_summary.csv chi=../data/GaussianJ/q3_mu5_s3_n63_indep/chipeak_summary.csv D=../data/GaussianJ/q3_mu5_s3_n63_indep/Dpeak_summary.csv table=../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s3_n63_indep_peak_tracking_fss_v2_table.png references=off
+saved ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s3_n63_indep_peak_tracking_fss_v2.svg
+saved ../figures/Print/GaussianJ/q3/gaussian_q3_mu5_s3_n63_indep_peak_tracking_fss_v2_table.png
+$ python gaussian_plot_peaks.py 3 - - 1 9 ../figures/Print/UniformRandomJ/q3/uniform_q3_J1_9_n63_indep_peak_tracking_fss_v2.svg C=../data/UniformJ/q3_J1_9_n63_indep/Cpeak_summary.csv chi=../data/UniformJ/q3_J1_9_n63_indep/chipeak_summary.csv D=../data/UniformJ/q3_J1_9_n63_indep/Dpeak_summary.csv distribution=uniform table=../figures/Print/UniformRandomJ/q3/uniform_q3_J1_9_n63_indep_peak_tracking_fss_v2_table.png references=off
+saved ../figures/Print/UniformRandomJ/q3/uniform_q3_J1_9_n63_indep_peak_tracking_fss_v2.svg
+saved ../figures/Print/UniformRandomJ/q3/uniform_q3_J1_9_n63_indep_peak_tracking_fss_v2_table.png
+```

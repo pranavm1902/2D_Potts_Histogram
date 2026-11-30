@@ -28,10 +28,14 @@ Error bars: std/sqrt(n) over realizations (avgpk) or bootstrap (pkavg), as in th
 Normalizations: c = C/L^2 (C total), per-spin chi = L^2 * chi, D uses the total energy.
 
 Usage: python random_plot_peaks.py q J1 J2 out_png C=<summary.csv> chi=<summary.csv> D=<summary.csv>
-                                   [scheme=avgpk|pkavg] [Lmin=<L>] [table=<png>]
+                                   [scheme=avgpk|pkavg] [Lmin=<L>] [table=<png>] [latex=<tex>] [pure=on|off]
+       The reference column holds the 2D Ising exponents only; the exact self-dual T_c is printed, not
+       tabulated. pure=on adds a column with the exact exponents of the pure (uniform-J) q-state model (q <= 4;
+       T_c and, for q = 2, the c row have no pure reference: "-").
        Any non-empty subset of C, chi, D may be given; only those peaks are plotted.
        The figure format follows the extension of out_png (e.g. .svg for figures/Print); the table
-       is written as given (PNG). Neither file is overwritten if it exists.
+       is written as given (PNG). latex=<tex> also writes the table as a LaTeX tabular (booktabs),
+       the tabular only, with the same values as the image. No file is overwritten if it exists.
 '''
 
 observables = ["beta", "C", "chi", "M2", "D"]
@@ -55,7 +59,9 @@ if __name__ == "__main__":
     scheme = inputs.pop("scheme", "avgpk")
     L_min = int(inputs.pop("Lmin", 32 if q > 2 else 0))
     table_png = inputs.pop("table", None)
-    for path in (out_png, table_png):
+    latex_path = inputs.pop("latex", None)
+    show_pure = inputs.pop("pure", "off") == "on"
+    for path in (out_png, table_png, latex_path):
         if path is not None and os.path.exists(path):
             raise FileExistsError(f"{path} already exists; refusing to overwrite.")
     T_c_exact = 1/bimodal_beta_c(q, J1, J2)
@@ -80,7 +86,7 @@ if __name__ == "__main__":
         grid = fig.add_gridspec(2, 6)
         slots = [grid[0, 0:2], grid[0, 2:4], grid[0, 4:6], grid[1, 1:3], grid[1, 3:5]]
         ax_list = {key: fig.add_subplot(slot) for key, slot in zip(["c", "chi", "M2", "D", "T"], slots)}
-        table_fig, table_ax = plt.subplots(figsize = (2.8 + 1.6*len(active), 3.6))
+        table_fig, table_ax = plt.subplots(figsize = (2.8 + 1.2*show_pure + 1.6*len(active), 3.6))
         ax_list["table"] = table_ax
     fitted = {p: {} for p in active}
 
@@ -182,10 +188,22 @@ if __name__ == "__main__":
     ax.axis("off")
     rows = [("c", r"$b$ in $a + b\ln L$" if q == 2 else r"$\alpha/\nu$", None, 1),
             ("chi", r"$\gamma/\nu$", 7/4, 1), ("M2", r"$\beta/\nu$", 1/8, -0.5),
-            ("D", r"$\nu$", 1.0, None), ("T_c", r"$T_c$", T_c_exact, 0)]
+            ("D", r"$\nu$", 1.0, None), ("T_c", r"$T_c$", None, 0)]
+    # the exact self-dual T_c is not a table entry (the reference column holds the Ising exponents);
+    # it is printed here and drawn in the peak-shift panel
+    print(f"exact self-dual T_c = {T_c_exact:.5f} (q = {q}, J1 = {J1:g}, J2 = {J2:g}; not in the table)")
+    # exact exponents of the pure (uniform-J) q-state model, for the optional extra column (q <= 4)
+    if show_pure:
+        from fss_analysis import exact as pure_exact
+        from fss_histogram_analysis import nu_exact as pure_nu
+        pure_alpha_nu, pure_gamma_nu, pure_beta_nu = pure_exact[q]
+        pure = {"c": pure_alpha_nu if q > 2 else None, "chi": pure_gamma_nu, "M2": pure_beta_nu,
+                "D": pure_nu[q], "T_c": None}
     cell_text = []
     for key, name, ref, scale in rows:
         cells = [name, "-" if ref is None else (f"{ref:.5f}" if key == "T_c" else f"{ref:.4f}")]
+        if show_pure:
+            cells.append("-" if pure[key] is None else f"{pure[key]:.4f}")
         for point in active:
             v, e = fitted[point][key]
             if key == "D":
@@ -197,10 +215,23 @@ if __name__ == "__main__":
             else:
                 cells.append(f"{v:.5f} ± {e:.5f}" if key == "T_c" else f"{v:.3f} ± {e:.3f}")
         cell_text.append(cells)
-    table = ax.table(cellText = cell_text, colLabels = ["", "Ising / exact"] + [s[0] for s in active.values()],
+    if latex_path is not None:
+        # the same cells as a LaTeX tabular (booktabs), values as printed in the table image
+        to_tex = lambda cell: cell if "$" in cell or cell == "-" else f"${cell.replace('±', r'\pm')}$"
+        header = ["", "Ising"] + ([f"pure $q = {q}$"] if show_pure else []) + [r"$\chi$ peak" if p == "chipk" else s[0] for p, s in active.items()]
+        lines = [r"\begin{tabular}{l" + "c"*(len(header) - 1) + "}", r"\toprule",
+                 " & ".join(header) + r" \\", r"\midrule"]
+        lines += [" & ".join(to_tex(cell) for cell in row) + r" \\" for row in cell_text]
+        lines += [r"\bottomrule", r"\end{tabular}"]
+        with open(latex_path, "w") as f:
+            f.write("\n".join(lines) + "\n")
+        print(f"saved {latex_path}")
+    n_ref = 2 if show_pure else 1
+    table = ax.table(cellText = cell_text, colLabels = ["", "Ising"] + ([f"pure $q = {q}$"] if show_pure else [])
+                     + [s[0] for s in active.values()],
                      loc = "center", cellLoc = "center",
-                     colWidths = [0.2]*(2 + len(active)) if table_png is None
-                     else list(np.array([1.0, 1.0] + [1.45]*len(active))/(2 + 1.45*len(active))))
+                     colWidths = [0.2]*(1 + n_ref + len(active)) if table_png is None
+                     else list(np.array([1.0]*(1 + n_ref) + [1.45]*len(active))/(1 + n_ref + 1.45*len(active))))
     table.auto_set_font_size(False)
     table.set_fontsize(8.5)
     table.scale(1.05, 1.7)
