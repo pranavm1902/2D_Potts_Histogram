@@ -18,6 +18,9 @@ transition temperature and extracting critical exponents via finite-size scaling
   `Numba_Optimized/Wolff2DHistogram.py` may be edited, but only after asking the user.
 - **New analysis code goes in new files.** Write a new `.py` file or `.ipynb` notebook; do not
   build on `2DPotts_analysisN.ipynb`.
+- **Local-only files.** The scratch notebooks and the biased (pre-`a820af6`) data and figure are
+  untracked and gitignored (listed in `.gitignore`). They stay on disk at their original paths and
+  remain in git history. The data rules above still apply to them: never modify, move or delete them.
 - **Ask before long simulations.** Quick sanity checks at small L (L ≤ 32, modest `n_meas`) are
   fine. Ask before running L ≥ 64 or anything expected to take more than a few minutes.
 
@@ -35,14 +38,14 @@ transition temperature and extracting critical exponents via finite-size scaling
   flips, energy, order parameter, direct thermodynamic averages).
 - `Numba_Optimized/Wolff2DHistogram.py`: single-histogram collection, reweighting to nearby β,
   C/χ peak finding (`seek_transition_temperature`, `converge_transition_temperature`).
-- `Numba_Optimized/2DPotts_analysisN.ipynb`: informal scratch/test notebook the user used to check
-  that the extracted values look right. It's not a reference implementation. Its cell state is
-  inconsistent (e.g. `q` and the save path disagree, and the `results_array` has 9 columns while
-  the save header has 5), so never re-run its save cell.
-- `data/ConstantJ/q{2,3,4}/beta_and_C.csv`: extracted peak values for uniform J = 1, with columns
-  `L, beta, beta_std, C, C_std`, for L ∈ {24, 32, 64, 96, 128}.
-- `2D_qstate_potts_Nitha.ipynb`, `Numba_Optimized/ipynb_implementation/`: earlier pure-Python and
-  early-Numba versions. Historical only.
+- `Numba_Optimized/2DPotts_analysisN.ipynb` (local only, untracked): informal scratch/test notebook
+  the user used to check that the extracted values look right. It's not a reference implementation.
+  Its cell state is inconsistent (e.g. `q` and the save path disagree, and the `results_array` has
+  9 columns while the save header has 5), so never re-run its save cell.
+- `data/ConstantJ/q{2,3,4}/beta_and_C.csv` (local only, untracked; biased): extracted peak values
+  for uniform J = 1, with columns `L, beta, beta_std, C, C_std`, for L ∈ {24, 32, 64, 96, 128}.
+- `2D_qstate_potts_Nitha.ipynb`, `Numba_Optimized/ipynb_implementation/` (local only, untracked):
+  earlier pure-Python and early-Numba versions. Historical only.
 
 ## Finite-size scaling routine (per q): peak-tracking
 
@@ -83,7 +86,8 @@ found from the data, so no prior knowledge of β_c is needed and the method carr
 (`fss_critical_point.py`, `measure_at_beta`; the `bc=` input of the analysis) and are kept as a
 cross-check. `seek_transition_temperature` seeded at β_c reports values at the C peak, not at β_c,
 so never use its CSV output for fixed-β exponents. `fss_compare.py` gives the q = 2
-biased-vs-fixed figure.
+biased-vs-fixed figure (`figures/UniformJ/q2/q2_compare_biased_vs_fixed.png`, local only; it reads
+the local-only biased files).
 
 ## Random-bond routine (bimodal J)
 
@@ -159,9 +163,11 @@ Keep the physics conventions below consistent across all new code.
     states towards order: at L=4 it gave c about 40% low.
   - All data produced before this fix, including the original `beta_and_C.csv` files, carry
     that bias.
-    - Biased q=2 files: `beta_and_C.csv`, `beta_C_chi_M2.csv` and `at_beta_c_biased.csv`.
+    - Biased q=2 files: `beta_and_C.csv`, `beta_C_chi_M2.csv`, `seek_at_beta_c_biased.csv` and
+      `at_beta_c_biased.csv`.
     - Fixed q=2 files: `*_fixedsweep.csv`.
-    - The biased files are kept for comparison only.
+    - The biased files (these four and `q{3,4}/beta_and_C.csv`) are kept locally for comparison
+      only: untracked and gitignored, still in git history.
   - `Numba_Optimized/test_exact_L4.py` checks sampling against exact 4×4 enumeration. Re-run it
     after any change to the update or measurement loop.
 - **Order parameter:** m = (q·ρ_max − 1)/(q − 1), where ρ_max is the fraction of spins in the
