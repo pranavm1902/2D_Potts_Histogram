@@ -33,10 +33,11 @@ Normalizations: c = C/L^2 (C total), per-spin chi = L^2 * chi, D uses the total 
 
 Usage: python gaussian_plot_peaks.py q mu sigma J_min J_max out_png C=<summary.csv> chi=<summary.csv> D=<summary.csv>
                                    [scheme=avgpk|pkavg] [Lmin=<L>] [distribution=gaussian|uniform]
-                                   [table=<png>] [latex=<tex>] [references=on|off]
+                                   [table=<png>] [latex=<tex>] [references=on|off] [table_refs=on|off]
        references=off leaves out the Ising (grey dashed) and pure q (red dash-dotted) reference
        slopes from the plot panels, so they show only the data and fits; the table keeps both
-       reference columns.
+       reference columns. table_refs=off leaves the Ising and pure q columns out of the table (image
+       and LaTeX), so it holds only the fitted values.
        distribution=uniform (uniform random bonds on [J_min, J_max]): give mu and sigma as '-'.
        Any non-empty subset of C, chi, D may be given; only those peaks are plotted.
        The figure format follows the extension of out_png (e.g. .svg for figures/Print); the table
@@ -72,6 +73,8 @@ if __name__ == "__main__":
     table_png = inputs.pop("table", None)
     latex_path = inputs.pop("latex", None)
     show_references = inputs.pop("references", "on") != "off"
+    table_refs = inputs.pop("table_refs", "on") != "off"
+    n_ref = 2 if table_refs else 0
     for path in (out_png, table_png, latex_path):
         if path is not None and os.path.exists(path):
             raise FileExistsError(f"{path} already exists; refusing to overwrite.")
@@ -97,7 +100,7 @@ if __name__ == "__main__":
         grid = fig.add_gridspec(2, 6)
         slots = [grid[0, 0:2], grid[0, 2:4], grid[0, 4:6], grid[1, 1:3], grid[1, 3:5]]
         ax_list = {key: fig.add_subplot(slot) for key, slot in zip(["c", "chi", "M2", "D", "T"], slots)}
-        table_fig, table_ax = plt.subplots(figsize = (4.0 + 1.6*len(active), 3.6))
+        table_fig, table_ax = plt.subplots(figsize = (1.6 + 1.2*n_ref + 1.6*len(active), 3.6))
         ax_list["table"] = table_ax
     fitted = {p: {} for p in active}
 
@@ -212,7 +215,8 @@ if __name__ == "__main__":
     cell_text = []
     for key, name, ref, scale in rows:
         ref_pure = None if q == 2 and key == "c" else pure_value(key, scale)
-        cells = [name, "-" if ref is None else f"{ref:.4f}", "-" if ref_pure is None else f"{ref_pure:.4f}"]
+        cells = [name] + (["-" if ref is None else f"{ref:.4f}", "-" if ref_pure is None else f"{ref_pure:.4f}"]
+                          if table_refs else [])
         for point in active:
             v, e = fitted[point][key]
             if key == "D":
@@ -227,7 +231,7 @@ if __name__ == "__main__":
     if latex_path is not None:
         # the same cells as a LaTeX tabular (booktabs), values as printed in the table image
         to_tex = lambda cell: cell if "$" in cell or cell == "-" else f"${cell.replace('±', r'\pm')}$"
-        header = ["", "Ising", f"pure $q = {q}$"] + [r"$\chi$ peak" if p == "chipk" else s[0] for p, s in active.items()]
+        header = [""] + (["Ising", f"pure $q = {q}$"] if table_refs else []) + [r"$\chi$ peak" if p == "chipk" else s[0] for p, s in active.items()]
         lines = [r"\begin{tabular}{l" + "c"*(len(header) - 1) + "}", r"\toprule",
                  " & ".join(header) + r" \\", r"\midrule"]
         lines += [" & ".join(to_tex(cell) for cell in row) + r" \\" for row in cell_text]
@@ -235,10 +239,11 @@ if __name__ == "__main__":
         with open(latex_path, "w") as f:
             f.write("\n".join(lines) + "\n")
         print(f"saved {latex_path}")
-    table = ax.table(cellText = cell_text, colLabels = ["", "Ising", f"pure q = {q}"] + [s[0] for s in active.values()],
+    table = ax.table(cellText = cell_text, colLabels = [""] + (["Ising", f"pure q = {q}"] if table_refs else [])
+                     + [s[0] for s in active.values()],
                      loc = "center", cellLoc = "center",
-                     colWidths = [0.19]*(3 + len(active)) if table_png is None
-                     else list(np.array([1.0]*3 + [1.45]*len(active))/(3 + 1.45*len(active))))
+                     colWidths = [0.19]*(1 + n_ref + len(active)) if table_png is None
+                     else list(np.array([1.0]*(1 + n_ref) + [1.45]*len(active))/(1 + n_ref + 1.45*len(active))))
     table.auto_set_font_size(False)
     table.set_fontsize(8.5)
     table.scale(1.05, 1.7)
