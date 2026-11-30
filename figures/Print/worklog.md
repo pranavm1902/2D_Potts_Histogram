@@ -483,3 +483,34 @@ $ python gaussian_plot_peaks.py 3 - - 1 9 ../figures/Print/UniformRandomJ/q3/uni
 saved ../figures/Print/UniformRandomJ/q3/uniform_q3_J1_9_n63_indep_peak_tracking_fss_v2.svg
 saved ../figures/Print/UniformRandomJ/q3/uniform_q3_J1_9_n63_indep_peak_tracking_fss_v2_table.png
 ```
+
+### `q3_mu5_s1_n45` excluded (2026-11-29)
+
+User decision: `GaussianJ/q3_mu5_s1_n45` is removed from Print although it passes the reliability
+cut. It is a permuted-mode run: at each L all 45 realizations are permutations of one base set of
+2L^2 couplings, so that set's sample mean and std are common to every realization and are not
+averaged out over disorder. Each L therefore carries its own offset of the effective coupling
+scale, of random sign and typical size std/(sqrt(2L^2) mean) (shrinking only as 1/L). To first order
+T_c is proportional to the mean coupling, so the offsets shift T_peak by amounts comparable to the
+finite-size shift between neighbouring L; the C-peak T_peak rises from L = 96 to L = 128, where the
+base-set mean goes from below mu to above it. The independent-draw runs (`*_n63_indep`) do not have
+this problem (the offsets average as 1/sqrt(n 2L^2)); bimodal runs fix the mean exactly
+(`fixed_fraction=True`). Output (verbatim, from `Numba_Optimized/`):
+
+```
+$ python gaussian_multiset_offsets.py 5 1 1 9 ../data/GaussianJ/q3_mu5_s1_n45/Cpeak_summary.csv
+N(5, 1^2) truncated to [1, 9]: mean = 5.00000, std = 0.99946
+T_peak from ../data/GaussianJ/q3_mu5_s1_n45/Cpeak_summary.csv (1/beta_avgpk)
+   L   base-set mean J   (mean - mu)/mu   base-set std J   std/(sqrt(2L^2) mean)   T_peak
+  24           4.99209         -0.00158           0.9909                 0.00589   4.96666
+  32           4.99778         -0.00044           1.0180                 0.00442   4.95346
+  64           4.99663         -0.00067           1.0122                 0.00221   4.92882
+  96           4.99585         -0.00083           1.0075                 0.00147   4.92427
+ 128           5.00515         +0.00103           1.0008                 0.00110   4.92866
+```
+
+Removed with `git rm` (they remain in the git history, commit `7def143`):
+`GaussianJ/q3/gaussian_q3_mu5_s1_n45_peak_tracking_fss.svg`, `..._table.png`,
+`..._v2.svg`, `..._v2_table.png`. The run's data in `data/GaussianJ/q3_mu5_s1_n45/` and its earlier
+figures outside Print are unchanged. The Print set for q = 3 Gaussian J is now `q3_mu5_s1_n63_indep`
+and `q3_mu5_s3_n63_indep` (both versions).
